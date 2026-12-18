@@ -31,6 +31,74 @@ def main():
         assert page.locator('#miniProductStatic #punching-report-69j').count()==0
         expect(p.get_by_role('textbox',name='Aktif proje analiz girdileri',exact=True)).to_be_hidden()
         expect(p.get_by_role('button',name='Aktif proje girdi şablonu',exact=True,include_hidden=True)).to_be_hidden()
+        # Active-modal product: same approved data, separate fixed-contact free vibration diagnostic.
+        modal=page.locator('#miniProductModal')
+        modal_run=modal.get_by_role('button',name='Aktif projeyi modal çöz',exact=True)
+        modal_count=modal.get_by_role('spinbutton',name='Hesaplanacak mod sayısı')
+        modal_download=modal.get_by_role('button',name='Modal tanı JSON indir',exact=True,include_hidden=True)
+        modal_results=modal.locator('#miniModalResults')
+        expect(modal).to_be_visible()
+        modal_run.click()
+        expect(modal.get_by_role('status')).to_contain_text('Mod sayısı')
+        expect(modal_download).to_be_disabled()
+        modal_count.fill('6')
+        modal_run.click()
+        expect(modal_download).to_be_enabled(timeout=120000)
+        expect(modal_results).to_be_visible()
+        expect(modal_results).to_contain_text('Kesin tasarım kapalı')
+        expect(modal_results.locator('tbody tr')).to_have_count(6)
+        with page.expect_download() as d:
+            modal_download.click()
+        modal_doc=json.loads(d.value.path().read_text())
+        assert modal_doc['scope']=='ACTIVE_PROJECT_FREE_VIBRATION_DIAGNOSTIC'
+        assert all(modal_doc[k] is False for k in ['designAllowed','dynamicDesignAllowed','modalAdequacyConfirmed','combinationTransferAllowed'])
+        assert all(x['periodS']>0 and x['residual']<1e-6 for x in modal_doc['modes'])
+        # Mode edit invalidates both result and receipt; static form stays prepared.
+        modal_count.fill('4')
+        expect(modal_download).to_be_disabled()
+        expect(modal_results).to_be_hidden()
+        expect(p).to_be_visible()
+        modal_run.click()
+        expect(modal_download).to_be_enabled(timeout=120000)
+        expect(modal_results.locator('tbody tr')).to_have_count(4)
+        # Explicit source spectrum form, actual X/Y/Z worker and compact CQC download.
+        spectrum=page.locator('#miniProductSpectrum')
+        sd=spectrum.get_by_role('button',name='Spektrum tanı JSON indir',exact=True,include_hidden=True)
+        sr=spectrum.get_by_role('button',name='X/Y/Z spektrum tanısını çöz',exact=True)
+        result=spectrum.locator('#miniSpectrumResults')
+        sr.click()
+        expect(spectrum.get_by_role('status')).to_contain_text('RED:')
+        expect(sd).to_be_disabled()
+        for key,value in [('Spektrum ve sistem veri kaynağı','Sentetik kabul profili'),('SDS','1'),('SD1','.4'),('Spektrum mod sayısı','6')]:
+            spectrum.get_by_label(key,exact=True).fill(value)
+        for key,value in [('X sistemi','A11'),('Y sistemi','A15'),('BKS','BKS3')]:
+            spectrum.get_by_label(key,exact=True).select_option(value)
+        spectrum.get_by_role('checkbox').check()
+        sr.click()
+        expect(sd).to_be_enabled(timeout=180000)
+        expect(result).to_contain_text('Kesin tasarım kapalı')
+        for axis in ['X','Y','Z']:
+            expect(result).to_contain_text(axis+' doğrultusu')
+        with page.expect_download() as d:
+            sd.click()
+        spectrum_doc=json.loads(d.value.path().read_text())
+        assert [x['axis'] for x in spectrum_doc['dirs']]==['X','Y','Z']
+        assert spectrum_doc['designAllowed'] is False and spectrum_doc['combinationTransferAllowed'] is False
+        assert all(x['referenceInertiaKN']>=0 and len(x['parts'])>0 for x in spectrum_doc['dirs'])
+        spectrum.get_by_label('SD1',exact=True).fill('.45')
+        expect(sd).to_be_disabled()
+        expect(result).to_be_hidden()
+        expect(modal_download).to_be_enabled()
+        # Editing static source data invalidates the modal result too.
+        form.locator('input[data-field="psi"]').fill('.4')
+        expect(modal_download).to_be_disabled()
+        expect(modal_results).to_be_hidden()
+        expect(modal_download).to_have_count(1)
+        expect(modal_download).to_be_hidden()
+        expect(modal).to_be_hidden()
+        expect(spectrum).to_be_hidden()
+        expect(sd).to_be_disabled()
+        prepare_form(form)
         p.get_by_role('button',name='G / G+Q deney durumlarını hazırla',exact=True).click()
         cases=json.loads(p.get_by_role('textbox',name='Aktif statik yük durumları JSON').input_value())
         assert cases==[{'id':'G','G':1,'Q':0},{'id':'GQ','G':1,'Q':1}]
@@ -107,16 +175,19 @@ def main():
             lifecycle=page.evaluate('''action=>{
                 const panel=document.querySelector('#miniProductStatic #active-gravity-69j');
                 const button=(root,name)=>Array.from(root.querySelectorAll('button')).find(b=>b.textContent===name);
+                const modal=document.querySelector('#miniProductModal');
                 const old=Worker.prototype.terminate;let terminated=0;
                 Worker.prototype.terminate=function(){terminated++;return old.call(this)};
                 try{
                     button(panel,'Aktif projeyi statik çöz').click();
-                    const running=!button(panel,'Statik hesabı iptal et').disabled;
+                    const count=modal.querySelector('input');count.value='6';count.dispatchEvent(new Event('input'));
+                    button(modal,'Aktif projeyi modal çöz').click();
+                    const running=!button(panel,'Statik hesabı iptal et').disabled&&!button(modal,'Modal hesabı iptal et').disabled;
                     button(document.querySelector('#miniProductStatic'),action).click();
-                    return {running,terminated,detached:!panel.isConnected};
+                    return {running,terminated,detached:!panel.isConnected&&!modal.isConnected};
                 }finally{Worker.prototype.terminate=old}
             }''',action)
-            assert lifecycle['running'] and lifecycle['terminated']>=1 and lifecycle['detached'],lifecycle
+            assert lifecycle['running'] and lifecycle['terminated']>=2 and lifecycle['detached'],lifecycle
             if action=='Modele dön':
                 expect(page.locator('#miniProductStatic')).to_be_hidden()
                 page.locator('#miniProductStaticOpen').click()
@@ -124,8 +195,10 @@ def main():
             expect(p).to_be_hidden()
             expect(form.locator('input[data-field="source"]').first).to_have_value('')
             assert page.locator('#miniProductStatic [data-product-summary]:visible').count()==0
+            expect(page.locator('#miniProductModal')).to_be_hidden()
+            expect(page.locator('#miniModalResults')).to_be_hidden()
         page.get_by_role('button',name='Modele dön',exact=True).click()
         expect(page.locator('#miniProductStatic')).to_be_hidden()
         browser.close()
-        print('R1 mobile viewport: single/batch worker, locked downloads, case/element inspection, Q-only rejection, scoped invalidation, synchronous Worker cleanup and fresh reopen')
+        print('R1 mobile viewport: active-modal worker, locked modal download, mode and material invalidation; single/batch worker, locked downloads, case/element inspection, Q-only rejection, scoped invalidation, synchronous Worker cleanup and fresh reopen')
 if __name__=='__main__': main()

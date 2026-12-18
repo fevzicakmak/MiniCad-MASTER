@@ -347,3 +347,22 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 ## Ürün önizlemesi 4 — Chromium kabulü doğrulandı (18.12.2026)
 8a4c0105 kaynaklarında GitHub Actions 50186617053 / job 154772910125 başarılı: R1 ve W2-offset Node form-motor testleri, HTML build, R1 390×844 Chromium tekil/çoklu Worker, JSON indirme, durum/eleman inceleme, Q-only reddi, kapsamlı geçersizleştirme, eşzamanlı Worker sonlandırma ve temiz yeniden açma geçti. Aynı commit 31/31 CI başarılı; abe9d9d5 belge commitinde 30/30 diğer CI başarılı, ürün workflow'u tetiklenmedi. HTML SHA256 7b3dba87a1938f8352e06757372b3e83958c9e0ce9a1d745ee149b88bc5698af. Kanıt: https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50186617053 . Statik önizleme kabulü kapandı; sonraki ürün kapısı aktif model dinamik/deprem entegrasyonu. Fiziksel iOS, bağımsız fiziksel ve normatif doğrulama açık; kesin tasarım kilitli.
+
+
+## Ürün önizlemesi 5 — aktif model doğal titreşim (18.12.2026, doğrulama adayı)
+Statik formdan 2–18 doğal titreşim modu; mevcut modal motor ve kaynak eşleşmeli statik montaj, ayrı G+Q ön-çözümü temasları sabit. X/Y/Z etkin kütle (t), periyot (s), yönsel birikimli oran, sayısal denetim, kaynak kimliği, JSON; ayrı Worker ve iptal/girdi değişimi/yenileme koruması. R1/W2-offset altışar mod, orijinal motor paritesi, bağımsız matris özdeğer artığı (<1e-6), normalizasyon, yönsel kütle, tekrarlanabilirlik ve Worker handler/parite; 20 olumsuz sonuç kimlik/kapsam kontrolü/model. Statik Node tekrar 4 FEM/8 inceleme geçti. Kanıt `product-preview/modal_evidence.json`. Yerel Chromium başlatılamadı (/usr/lib/chromium/chromium mevcut değil); workflow yeni browser kabulünü çalıştıracak. Ana modelleme HTML/motor değişmedi. Serbest titreşim deprem yükü/spektrum veya tasarım uygunluğu değildir; fiziksel iOS ve kesin tasarım kilitli.
+
+
+## Ürün önizlemesi 5 — Chromium ilk kabulü ve test sorgusu düzeltmesi
+1102b9e6 PR #1 Actions 50237175436 / job 154940835041: iki Node statik test, Node modal test, build başarılı. Chromium iki farklı mod sayısında gerçek Worker sonucunu ve ilk JSON indirmeyi kontrol etti; statik form girdi değişiminden sonra gizli modal indirme kontrolü satır 66 rol sorgusunda bulunamadı. `include_hidden=True` ve varlık/gizlilik kontrolleri eklendi; motor/HTML değişmedi. Yeniden gerçek Chromium kabulü bekleniyor.
+
+
+## Ürün önizlemesi 5 — Chromium yeniden kabulü (18.12.2026)
+9fcfa480 PR #1, Actions 50237638452 / job 154942344732: tüm adımlar başarılı, Node statik R1/W2-offset, Node modal R1/W2-offset, HTML build ve Chromium 390×844. 6/4 mod gerçek Worker sonucu, JSON, girdi değiştirme, tekil/çoklu statik, iki Worker yaşam döngüsü geçti. Kanıt https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50237638452 . PR development'a henüz birleştirilmedi.
+
+## Ürün önizlemesi 6 — merkezli spektrum tanısı (18.12.2026, doğrulama adayı)
+Açık SDS/SD1, kaynak, hesaplanan mod sayısı, X/Y A11/A15 ve BKS1/2/3 deney profilleri, kullanıcı kapsam onayı. Aynı statik montajdan yarı rijit X/Y merkezli ve global Z spektrum çözümleri; 3 yön CQC atalet bileşkesi (taban kesmesi değil), kütle oranı, analitik eleman/sıralama/birimli istasyon genlikleri JSON. R1/W2-offset altışar mod ve her yönde 512/1136 istasyon; 6 gerçek yön çözümü ve CQC bağımsız yeniden hesap (maks fark 8.89e-15). Motor, tasarım formülleri ve ana HTML değişmedi. Gerçek yapı sistemi uygunluğu, AFAD sahası, ± dışmerkezlik, ölçekleme, yerel düşey modlar, eşzamanlı işaretli birleşimler, normatif ve fiziksel cihaz doğrulaması açık. Yeni Chromium kabulü bekleniyor.
+
+
+## Ürün önizlemesi 6 — Chromium kabulü doğrulandı (18.12.2026)
+4b9e3254 PR #1 Actions 50238354209 / job 154944679680 başarı: R1/W2-offset Node statik, doğal titreşim, X/Y/Z spektrum ve bağımsız CQC kontrolü; HTML build ve 390×844 gerçek Chromium statik, modal, üç yön spektrum Worker/JSON, girdi geçersizleştirme ve önceki yaşam döngüsü regresyonu geçti. Kanıt: https://github.com/fevzicakmak/MiniCad-MASTER/actions/runs/50238354209 . Sonraki ürün kapısı gerçek saha ve taşıyıcı sistem uygunluğu, modal kapsam, gerçek bina tabanı, dışmerkezlik ve işaretli eşzamanlı birleşim. Spektrum tanısı tamamlandı, deprem tasarımı tamamlanmadı; kesin RC ve fiziksel iOS doğrulaması kilitli. PR development'a birleştirilmedi.
