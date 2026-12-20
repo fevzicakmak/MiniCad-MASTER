@@ -341,6 +341,9 @@ def main():
                     assert abs(b['weightedRatio']-lam*z['maxEffectiveRatio'])<1e-8
                     assert b['limitRatio']==.016
                     assert abs(b['utilization']-b['weightedRatio']/.016)<1e-8
+        geo=final['geometricSecondOrder']
+        assert not geo['designAllowed'] and not geo['geometricNonlinearSolvePerformed']
+        expect(panel.locator('[data-geometric-second-order]')).to_contain_text('P–Δ')
         so=final['secondOrder']
         assert so['status']=='CONDITIONAL_SECOND_ORDER_INDICATOR',so.get('reason')
         assert not so['designAllowed'] and not so['normVerified']

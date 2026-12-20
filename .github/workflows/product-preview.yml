@@ -62,6 +62,9 @@ jobs:
       - run: node product-preview/special_vertical_gap_recovery_test.mjs
       - run: node product-preview/special_vertical_coverage_test.mjs
       - run: node product-preview/special_vertical_asymmetric_test.mjs
+      - run: node product-preview/special_vertical_prefix_test.mjs
+      - run: node product-preview/geometric_second_order_test.mjs R1
+      - run: node product-preview/geometric_second_order_test.mjs W2-offset
       - run: node product-preview/special_vertical_scaled_test.mjs
       - run: node product-preview/special_vertical_eccentric_test.mjs
       - run: node product-preview/special_vertical_engine_test.mjs Long

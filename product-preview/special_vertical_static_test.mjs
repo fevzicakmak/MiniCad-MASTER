@@ -125,7 +125,7 @@ const main=`{
  eq(original===center65a.canonical(M),'Project mutated');
  return {name,actualCandidates,syntheticCandidate,status:report.status,matched:report.matchedCaseCount,contactStates,Sdirect,Hdirect,count,maxError,negatives};
 }`;
-const modules=['../v69j-vertical-shell-gravity/live_gravity.js','../v69j-vertical-shell-gravity/active_gravity.js','eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','second_order.js','vertical_requirement.js','special_vertical_modes.js','dynamic_form.js','static_form.js'];
+const modules=['../v69j-vertical-shell-gravity/live_gravity.js','../v69j-vertical-shell-gravity/active_gravity.js','eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','second_order.js','vertical_requirement.js','special_vertical_modes.js','special_vertical_prefix.js','geometric_second_order.js','dynamic_form.js','static_form.js'];
 const code=modules.map(read).join('\n');
 const result=new Function('self','postMessage','name',worker+'\n'+code+'\n'+main)({},()=>{},name);
 if(name!=='R1'){assert.ok(result.count>1000&&result.negatives.length>=13,result);assert.ok(result.maxError<1e-6,result);}

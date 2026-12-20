@@ -1,0 +1,258 @@
+{
+  "baseCommit": "9de8fc63b66d172c321089827d7dcfc369359739",
+  "scope": "DIAGNOSTIC_ONLY",
+  "nodeWorkflow": {
+    "passed": 51,
+    "total": 51,
+    "note": "Full suite plus separate latest geometric test reruns and active asymmetric prefix integration."
+  },
+  "geometric": [
+    {
+      "model": "R1",
+      "status": "FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC",
+      "frames": 16,
+      "shells": 160,
+      "entries": 1510,
+      "cases": [
+        {
+          "axis": "X",
+          "sign": -1,
+          "mode": 2,
+          "firstMaxM": 0.0004949588145919079,
+          "secondMaxM": 0.0004950265608831802,
+          "ratio": 1.0001368725826776,
+          "elasticError": 1.8412578150876777e-11,
+          "residual0": 1.2305899946474443e-10,
+          "residual1": 9.278682239336728e-11,
+          "localResidual": 1.0551214614255508e-10
+        },
+        {
+          "axis": "X",
+          "sign": 1,
+          "mode": 2,
+          "firstMaxM": 0.0004949588145919079,
+          "secondMaxM": 0.0004950265608831802,
+          "ratio": 1.0001368725826776,
+          "elasticError": 1.8412578150876777e-11,
+          "residual0": 1.2305899946474443e-10,
+          "residual1": 9.278682239336728e-11,
+          "localResidual": 1.0551214614255508e-10
+        },
+        {
+          "axis": "Y",
+          "sign": -1,
+          "mode": 3,
+          "firstMaxM": 0.000494958814413078,
+          "secondMaxM": 0.0004950265607138676,
+          "ratio": 1.0001368726019557,
+          "elasticError": 6.980598692530548e-12,
+          "residual0": 8.340596634455862e-11,
+          "residual1": 8.619411446956878e-11,
+          "localResidual": 1.1156679308197012e-10
+        },
+        {
+          "axis": "Y",
+          "sign": 1,
+          "mode": 3,
+          "firstMaxM": 0.000494958814413078,
+          "secondMaxM": 0.0004950265607138676,
+          "ratio": 1.0001368726019557,
+          "elasticError": 6.980598692530548e-12,
+          "residual0": 8.340596634455862e-11,
+          "residual1": 8.619411446956878e-11,
+          "localResidual": 1.1156679308197012e-10
+        }
+      ],
+      "largeRejected": 4
+    },
+    {
+      "model": "W2-offset",
+      "status": "FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC",
+      "frames": 52,
+      "shells": 344,
+      "entries": 4797,
+      "cases": [
+        {
+          "axis": "X",
+          "sign": -1,
+          "mode": 3,
+          "firstMaxM": 0.0007583670783158453,
+          "secondMaxM": 0.0007588286903992407,
+          "ratio": 1.0006086921447337,
+          "elasticError": 4.3833340433449634e-11,
+          "residual0": 2.8141951460277645e-10,
+          "residual1": 2.1486669325419253e-10,
+          "localResidual": 2.47838333206865e-10
+        },
+        {
+          "axis": "X",
+          "sign": 1,
+          "mode": 3,
+          "firstMaxM": 0.0007583670783158453,
+          "secondMaxM": 0.0007588286903992407,
+          "ratio": 1.0006086921447337,
+          "elasticError": 4.3833340433449634e-11,
+          "residual0": 2.8141951460277645e-10,
+          "residual1": 2.1486669325419253e-10,
+          "localResidual": 2.47838333206865e-10
+        },
+        {
+          "axis": "Y",
+          "sign": -1,
+          "mode": 2,
+          "firstMaxM": 0.0008184154766036321,
+          "secondMaxM": 0.000819180616705183,
+          "ratio": 1.0009349042429234,
+          "elasticError": 3.672853206885799e-11,
+          "residual0": 2.798198356664982e-10,
+          "residual1": 2.461895681458554e-10,
+          "localResidual": 2.6199473769487083e-10
+        },
+        {
+          "axis": "Y",
+          "sign": 1,
+          "mode": 2,
+          "firstMaxM": 0.0008184154766036321,
+          "secondMaxM": 0.000819180616705183,
+          "ratio": 1.0009349042429234,
+          "elasticError": 3.672853206885799e-11,
+          "residual0": 2.798198356664982e-10,
+          "residual1": 2.461895681458554e-10,
+          "localResidual": 2.6199473769487083e-10
+        }
+      ],
+      "largeRejected": 4
+    }
+  ],
+  "globalPrefix": {
+    "diagonalComparisons": 1599,
+    "analyticInSpectrumCount": 38,
+    "analyticExcludedCount": 2,
+    "analyticMassRatio": 0.8002583979325879,
+    "negativeCount": 25,
+    "negatives": [
+      {
+        "label": "unlocked model",
+        "reason": "Aynı kilitli proje/girdi/seçenek/temas/geometri kimliği gerekli"
+      },
+      {
+        "label": "unlocked request",
+        "reason": "Aynı kilitli proje/girdi/seçenek/temas/geometri kimliği gerekli"
+      },
+      {
+        "label": "missing contact identity",
+        "reason": "Aynı kilitli proje/girdi/seçenek/temas/geometri kimliği gerekli"
+      },
+      {
+        "label": "wrong vertical period profile",
+        "reason": "Düşey spektrum köşe değerleri"
+      },
+      {
+        "label": "wrong damping",
+        "reason": "Elastik düşey spektrum ve çözüm profili"
+      },
+      {
+        "label": "duplicate physical part",
+        "reason": "Fiziksel aday çubuk kapsamı/çıktı sınırı"
+      },
+      {
+        "label": "wrong DOF",
+        "reason": "Fiziksel çubuk kimliği"
+      },
+      {
+        "label": "bad operator axis",
+        "reason": "Çubuk ekseni/istasyon kapsamı"
+      },
+      {
+        "label": "bad operator values",
+        "reason": "Global önek işaretli fiziksel çubuk uçları"
+      },
+      {
+        "label": "changed mass ledger",
+        "reason": "Global fiziksel/kısıtlı kütle uyuşmuyor"
+      },
+      {
+        "label": "solver failed",
+        "reason": "search unavailable"
+      },
+      {
+        "label": "stale signature",
+        "reason": "Aynı global önek arama kimliği/boyutu"
+      },
+      {
+        "label": "short mode list",
+        "reason": "Aynı global önek arama kimliği/boyutu"
+      },
+      {
+        "label": "wrong requested count",
+        "reason": "Aynı global önek arama kimliği/boyutu"
+      },
+      {
+        "label": "wrong physical mass",
+        "reason": "Aynı global önek arama kimliği/boyutu"
+      },
+      {
+        "label": "wrong Z cumulative",
+        "reason": "Dönen global Z kütle katılımı kapanışı"
+      },
+      {
+        "label": "wrong reduced vector",
+        "reason": "Kütle normu/özdeğer"
+      },
+      {
+        "label": "wrong full vector",
+        "reason": "Fiziksel tam özvektör/Z dönüşümü"
+      },
+      {
+        "label": "wrong Z participation",
+        "reason": "Global özçift/işaretli Z katılımı"
+      },
+      {
+        "label": "wrong effective mass",
+        "reason": "Global özçift/işaretli Z katılımı"
+      },
+      {
+        "label": "wrong eigenvalue",
+        "reason": "Kütle normu/özdeğer"
+      },
+      {
+        "label": "wrong period",
+        "reason": "Global özçift/işaretli Z katılımı"
+      },
+      {
+        "label": "non-converged result",
+        "reason": "Global mod sırası/yakınsama"
+      },
+      {
+        "label": "duplicated root/vector",
+        "reason": "Global yeniden denetlenen kütle/rijitlik dikliği"
+      },
+      {
+        "label": "promoted search",
+        "reason": "Aynı global önek arama kimliği/boyutu"
+      }
+    ],
+    "real": {
+      "reducedDofs": 1282,
+      "parts": 10,
+      "stationComponents": 120,
+      "modeCount": 40,
+      "excludedCount": 0,
+      "massRatio": 0.9995131366420692,
+      "maxMyKNm": 55.428343522765395,
+      "comparisons": 4923
+    },
+    "count": 6522,
+    "maxError": 1.2196811898706783e-11
+  },
+  "browser": {
+    "passed": 0,
+    "attempted": 3,
+    "reason": "Local chromium launch failed (exit 127), real browser tests pending GitHub Actions."
+  },
+  "buildSha256": "b62d1a886bfcf5d2d79c2610ecd544560854852463fae7b8fc1e290110c452f5",
+  "designAllowed": false,
+  "normVerified": false,
+  "completeModeSetVerified": false,
+  "nonlinearContactIterationVerified": false
+}

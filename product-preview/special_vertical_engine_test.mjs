@@ -406,7 +406,7 @@ const main=`{
  }
  return {doc,req,count,maxError,checks,negatives,sameProject:original===center65a.canonical(M),staleOptionsRejected:!api.matches(req,api.request(input,{...opts,effects:{...effects,snow:snow.map(v=>({...v,pressureKNm2:v.pressureKNm2+.1}))}}))};
 }`;
-const modules=['../v69j-vertical-shell-gravity/live_gravity.js','../v69j-vertical-shell-gravity/active_gravity.js','eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','second_order.js','vertical_requirement.js','special_vertical_modes.js','dynamic_form.js','static_form.js'];
+const modules=['../v69j-vertical-shell-gravity/live_gravity.js','../v69j-vertical-shell-gravity/active_gravity.js','eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','second_order.js','vertical_requirement.js','special_vertical_modes.js','special_vertical_prefix.js','geometric_second_order.js','dynamic_form.js','static_form.js'];
 const result=new Function('self','postMessage','dts','fixtureName',worker+'\n'+modules.map(read).join('\n')+'\n'+main)({},()=>{},dts,name);
 const {doc,req,count,maxError,checks,negatives,sameProject,staleOptionsRejected}=result,v=doc.specialVertical;
 assert.equal(sameProject,true);assert.equal(staleOptionsRejected,true);

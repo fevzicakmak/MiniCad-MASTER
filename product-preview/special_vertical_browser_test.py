@@ -71,6 +71,9 @@ def main():
         assert v['status']=='PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC',v.get('reason',[(s['seed'],s.get('reason')) for s in v['systems']])
         assert v['candidateCount']==2 and len(v['systems'])==2 and not v['skipped']
         assert v['profile']['RoverI']==v['profile']['D']==1
+        gp=v['globalPrefix']
+        assert not gp['designAllowed'] and not gp['combinationTransferAllowed']
+        expect(panel.locator('[data-vertical-global-prefix]')).to_contain_text('global mod taraması')
         assert doc['additionalEffects']['status']=='BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED'
         assert not any(v[k] for k in ('designAllowed','normVerified','verticalSpecialModalVerified','combinedContactVerified','combinationTransferAllowed'))
         assert all(s['status']=='PARTIAL_RETAINED_GLOBAL_MODES' and s['contactHash']==v['contactHash'] and s['parts'] for s in v['systems'])
