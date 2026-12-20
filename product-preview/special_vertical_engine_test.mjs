@@ -199,8 +199,41 @@ const main=`{
      }
     }
    }
-   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{inertia:target.inertia,independentInertiaChecks:checkedCounts,reducedDofs:d.reducedDofs,status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,clusters:target.clusters,matchedClusterCount:target.matchedClusterCount,conditionalBoundComponents:boundCount,largestIndependentAbsoluteSumToBoundRatio:maxBoundRatio,maxMyFullUpper,independentChecks:count-beforeTargetCount}});
+   // The new gap-only searches use rank-derived counts and a separate global
+   // solver. Cross-check against the independent 40-mode calculation; no
+   // impact on the existing Ritz or combination arrays.
+   const gp=target.gapPlan,gr=target.gapRecovery;
+   eq(gp?.status==='GAP_PREFIX_SEARCH_PLANNED'&&gp.lowCount<gp.highCount&&gp.highCount<=40,'Gap prefix plan: '+JSON.stringify(gp));
+   eq(gr?.status==='MATCHED_GAP_MODES_DIAGNOSTIC','Gap recovery: '+JSON.stringify({reason:gr?.reason,gaps:gr?.gaps?.map(v=>({status:v.status,reason:v.reason}))}));
+   eq(gr.designAllowed===false&&gr.completeModeSetVerified===false&&gr.omittedStationForceBoundVerified===false&&gr.eigenvectorLocalizationVerified===false,'Gap recovery locks');
+   let recovered=0,gapStationChecks=0;
+   for(const gap of gr.gaps){
+    if(gap.status!=='MATCHED_GAP_MODES_DIAGNOSTIC')continue;
+    const refs=allReferenceModes.filter(({v})=>v.lambda>gap.lowerLambda&&v.lambda<gap.upperLambda);
+    eq(refs.length===gap.modes.length&&refs.length===gap.multiplicity,'Independent gap rank');
+    eq(gap.records.length===sys.parts.length&&gap.modes.every(m=>m.lambda>gap.lowerLambda&&m.lambda<gap.upperLambda),'Gap mode/part coverage');
+    recovered+=refs.length;
+    gap.modes.forEach((m,i)=>{close(m.lambda,refs[i].v.lambda,1e-6);close(m.periodS,refs[i].v.periodS,1e-6);eq(m.residual<1e-6,'Gap residual')});
+    close(gap.modes.reduce((q,m)=>q+m.gammaLocal**2,0),refs.reduce((q,m)=>q+m.L**2,0),1e-5);
+    close(gap.modes.reduce((q,m)=>q+m.gammaFull**2,0),refs.reduce((q,m)=>q+m.F**2,0),1e-5);
+    for(const part of gap.records){
+     const f=byPart.get(part.id);eq(f?.element===sys.seed,'Gap physical part');
+     const modes=refs.map(({v,L,F})=>{
+      const force=Array.from({length:4},(_,k)=>mv(f.axes,mv(f.Kglobal,f.dofs.map(id=>v.fullVector[id-1])).slice(k*3,k*3+3))).flat().map((x,j)=>j<6?-x:x),factor=Sa(v.periodS)*g/v.lambda;
+      return {L:force.map(x=>x*factor*L),F:force.map(x=>x*factor*F)};
+     });
+     for(const [i,st] of part.stations.entries())for(const [k,c] of st.components.entries()){
+      const periods=refs.map(v=>v.v.periodS),L=modes.map(v=>v.L[6*i+k]),F=modes.map(v=>v.F[6*i+k]);
+      eq(c.localVectors.length===refs.length&&c.fullVectors.length===refs.length,'Gap signed vectors');
+      close(c.localCqc,cqc(L,periods),1e-5);close(c.fullCqc,cqc(F,periods),1e-5);gapStationChecks+=2;
+     }
+    }
+   }
+   eq(recovered===gr.recoveredCount&&recovered===gapTotal&&gapStationChecks>0,'Recovered all known counted gaps in fixture');
+   const gapSummary={plannedCounts:[gp.lowCount,gp.highCount],recoveredCount:recovered,gapStationChecks,intervals:gr.gaps.map(v=>({lowerLambda:v.lowerLambda,upperLambda:v.upperLambda,status:v.status,modes:v.modes?.map(m=>({lambda:m.lambda,periodS:m.periodS,gammaFull:m.gammaFull,gammaLocal:m.gammaLocal})),maxMy:v.records?.length?Math.max(...v.records.flatMap(p=>p.stations.flatMap(st=>st.components.filter(c=>c.key==='My').map(c=>c.fullCqc)))):null}))};
+   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{gapRecovery:gapSummary,inertia:target.inertia,independentInertiaChecks:checkedCounts,reducedDofs:d.reducedDofs,status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,clusters:target.clusters,matchedClusterCount:target.matchedClusterCount,conditionalBoundComponents:boundCount,largestIndependentAbsoluteSumToBoundRatio:maxBoundRatio,maxMyFullUpper,independentChecks:count-beforeTargetCount}});
   }
+  eq(doc.specialVertical.gapGlobalSearches?.length>=2&&doc.specialVertical.gapGlobalSearches.length<=4&&doc.specialVertical.gapGlobalSearches.every(v=>v.status==='SOLVED'),'Shared bounded global search cache');
   // Re-solve the two literal S/H load cases on the original physical mesh.
   // No approximate EZ factor; check the recorded recovered forces and the
   // actual contact status independently of the candidate bridge.

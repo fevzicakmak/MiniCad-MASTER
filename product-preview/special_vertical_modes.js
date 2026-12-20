@@ -289,7 +289,7 @@ function specialVerticalInertiaCoverage({K,M,selected,clusters,profile,budget={w
   return {...result,status:result.brackets.length&&matched.length===result.brackets.length&&outside!==null?'OBSERVED_INTERVAL_COUNTS_MATCHED':checked.length?'PARTIAL_INTERVAL_COUNTS':'UNRESOLVED',stiffness,cutoffLambda,cutoff,outsideSpectrumLongPeriodCount:outside,representationCountThroughHighestBracket:representedBelowLast,inDomainCountThroughHighestBracket:inDomainThroughLast,observedModeCountInDomainBrackets:countedObserved,unrepresentedInDomainThroughHighestBracket:omitted,minimumUnrepresentedByModeCount,gaps,minimumEigenvaluesInVerifiedGaps,largestVerifiedCheckpoint,certifiedDoublePivots,certifiedDoublePivotShifts,matchedBracketCount:matched.length,checkedBracketCount:checked.length,intervalVerified:checked.length>0,work:budget.work,reason:matched.length===result.brackets.length?null:'Bazı özdeğer aralıkları eşleşmedi veya sayım belirsiz.'};
  }catch(err){return {...result,reason:err.message}}
 }
-function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRitz,massBound,maxCount=32}={}){
+function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRitz,massBound,solveGlobal,maxCount=32}={}){
  const locks={designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,dynamicDesignAllowed:false,combinationTransferAllowed:false,normVerified:false,verticalSpecialModalVerified:false,localAdequacyConfirmed:false,combinedContactVerified:false,simultaneousVector:false};
  const result={...locks,status:'BLOCKED',modes:[],records:[],excluded:[],scope:'Yerel komşuluk düşey kütle uyarısına özel iki Ritz aramasında eşleşmiş ve yeniden denetlenmiş global özmodlar ve gözlenen özuzaylar. Sınır rijitliği mevcut G+Q teğetinden gelir; tam yerel mod kapsamı, özdeğer çokluğunun eksiksizliği, kalan mod kuvvetleri ve normatif yeterlilik doğrulanmadı.'};
  const need=(v,m)=>{if(!v)throw Error(m)},finite=Number.isFinite,dot=sparse63eDot,norm=x=>Math.sqrt(dot(x,x)),mv=sparse63eMV;
@@ -360,9 +360,22 @@ function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRi
   const matched=specialVerticalClusterMatches({low,high,limits,TLD:profile.TLD,dot,localMassUpper:physicalUpper,fullMassUpper:fullPhysicalUpper});
   const selected=matched.matches.map(h=>({...h,SaG:vertical69j.ordinate(profile,h.periodS)})),{excluded,clusters}=matched;
   const inertia=specialVerticalInertiaCoverage({K,M,selected,clusters,profile});
+  // A second, independent block-search path for verified nonempty gaps.
+  // It is deliberately separate from the retained local Ritz response and
+  // the existing combination bridge; no recovered CQC is added or promoted.
+  const gapPlan=specialVerticalGapPlan({inertia,dimension:n,maxModes:40});
+  let gapRecovery={...locks,status:'NOT_REQUESTED',recoveredCount:0,recoveredGapCount:0,gaps:[],completeModeSetVerified:false,omittedStationForceBoundVerified:false,eigenvectorLocalizationVerified:false,clusterCompleteMultiplicityVerified:false};
+  if(gapPlan.status==='GAP_PREFIX_SEARCH_PLANNED'&&typeof solveGlobal==='function'){
+   try{
+    const a=solveGlobal(d,gapPlan.lowCount),b=solveGlobal(d,gapPlan.highCount);
+    gapRecovery=specialVerticalGapRecovery({plan:gapPlan,d,K,M,fLocal,fFull,low:a,high:b,profile,g,physicalUpper,fullPhysicalUpper,selected,parts,operator});
+   }catch(err){gapRecovery={...gapRecovery,status:'BLOCKED',reason:err.message}}
+  }else if(gapPlan.status==='GAP_PREFIX_SEARCH_PLANNED')gapRecovery={...gapRecovery,status:'BLOCKED',reason:'Bağımsız global mod araması sağlanmadı.'};
+  else gapRecovery={...gapRecovery,status:gapPlan.status,reason:gapPlan.reason??null};
+
   const capturedMassT=selected.reduce((s,v)=>s+v.gammaLocal*v.gammaLocal,0);
   need(capturedMassT<=estimate*(1+1e-5)+1e-10,'Eşleşmiş katılım kütlesi aşımı');
-  const common={...result,lowCount,highCount:maxCount,lowReturned:low.length,highReturned:high.length,limits,excluded,clusters,inertia,matchedClusterCount:clusters.filter(c=>c.status==='MATCHED').length,clusterCompleteMultiplicityVerified:false,capturedMassT,constrainedMassEstimateT:estimate,retainedLocalMassRatio:capturedMassT/estimate,omittedMassEstimateT:Math.max(0,estimate-capturedMassT),massSolveResidual:exactResidual,massSolveIterations:iterations,completeModeSetVerified:false,omittedStationForceBoundVerified:false,physicalLocalMassUpperT:physicalUpper,physicalFullMassUpperT:fullPhysicalUpper,conditionalForceBoundScope:'Yalnız spektrum alanındaki toplam veya kalan herhangi bir mod altkümesi için koşullu, geniş üst sınır; fiziksel PSD eleman ve toplam rijitlik üstünlüğü gerekir. Yaklaşık Ritz payı çıkarılmaz.'};
+  const common={...result,lowCount,highCount:maxCount,lowReturned:low.length,highReturned:high.length,limits,excluded,clusters,inertia,gapPlan,gapRecovery,matchedClusterCount:clusters.filter(c=>c.status==='MATCHED').length,clusterCompleteMultiplicityVerified:false,capturedMassT,constrainedMassEstimateT:estimate,retainedLocalMassRatio:capturedMassT/estimate,omittedMassEstimateT:Math.max(0,estimate-capturedMassT),massSolveResidual:exactResidual,massSolveIterations:iterations,completeModeSetVerified:false,omittedStationForceBoundVerified:false,physicalLocalMassUpperT:physicalUpper,physicalFullMassUpperT:fullPhysicalUpper,conditionalForceBoundScope:'Yalnız spektrum alanındaki toplam veya kalan herhangi bir mod altkümesi için koşullu, geniş üst sınır; fiziksel PSD eleman ve toplam rijitlik üstünlüğü gerekir. Yaklaşık Ritz payı çıkarılmaz.'};
   if(!selected.length)return {...common,status:'NO_STABLE_RITZ_MODES',reason:'İki aramada yakınsamış tekil mod veya bütün gözlenen özuzay eşleşmesi bulunamadı.'};
   const correlation=selected.map(a=>selected.map(b=>spectrum63gRho(a.periodS,b.periodS))),Mids=new Set();
   for(const h of selected)h.full=T.map(row=>row.reduce((s,[j,c])=>s+c*h.v[j],0));
@@ -615,5 +628,197 @@ function specialVerticalCombinationCandidates({special,staticBaselines,actions,c
   result.candidateCount=total;
   if(!total)return {...result,reason:'Hiçbir özel düşey sistemin hedeflenmiş Ritz adayı güvenle eşleşmedi'};
   return {...result,status:'CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES',contactHash,geometryHash,matchedSystemCount:result.systems.filter(v=>v.status==='MATCHED_SYSTEM_PARTIAL_COMPONENT_CANDIDATES').length};
+ }catch(err){return {...result,reason:err.message}}
+}
+// A prefix SEARCH PLAN from verified represented-pencil gap endpoints.
+// It requests two finite global Ritz prefixes with a guard beyond every
+// targeted upper rank. Neither a count nor a requested prefix proves
+// recovered eigenvector identity, completeness, tail force or design.
+function specialVerticalGapPlan({inertia,dimension,maxModes=40}={}){
+ const locks={designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,dynamicDesignAllowed:false,combinationTransferAllowed:false,normVerified:false,verticalSpecialModalVerified:false,localAdequacyConfirmed:false,combinedContactVerified:false,simultaneousVector:false,clusterCompleteMultiplicityVerified:false,completeModeSetVerified:false,omittedStationForceBoundVerified:false,eigenvectorLocalizationVerified:false};
+ const result={...locks,status:'BLOCKED',scope:'VERIFIED_REPRESENTED_GAP_GLOBAL_PREFIX_SEARCH_PLAN_ONLY',gaps:[],lowCount:null,highCount:null,cutoffHigh:null,targetedGapCount:0,deferredGapCount:0,targetedMultiplicity:0,deferredMultiplicity:0};
+ const need=(ok,reason)=>{if(!ok)throw Error(reason)},finite=Number.isFinite,int=Number.isSafeInteger;
+ try{
+  need(int(dimension)&&dimension>0&&dimension<=2400&&int(maxModes)&&maxModes>=1&&maxModes<=40,'Boşluk önek arama boyut/bütçe sınırı');
+  need(inertia?.scope==='REPRESENTED_GLOBAL_PENCIL_COUNTS_NOT_LOCAL_DESIGN'&&['OBSERVED_INTERVAL_COUNTS_MATCHED','PARTIAL_INTERVAL_COUNTS','UNRESOLVED'].includes(inertia.status)&&['designAllowed','clusterCompleteMultiplicityVerified','completeModeSetVerified','omittedStationForceBoundVerified'].every(k=>inertia[k]===false),'Temsil edilen inertia kapsamı/kilidi');
+  const counts=new Map();
+  const check=(row,shift)=>{
+   need(row&&finite(shift)&&shift>=0,'Inertia sayım ucu');
+   if(row.intervalVerified===false){
+    need(row.status==='UNRESOLVED'&&row.negative===null&&row.positive===null,'Belirsiz inertia sayısı sayı içeriyor');return null;
+   }
+   need(row.intervalVerified===true&&row.status==='INTERVAL_COUNT'&&row.scope==='REPRESENTED_FLOATING_PENCIL_ONLY'&&int(row.negative)&&int(row.positive)&&row.negative>=0&&row.positive>=0&&row.negative+row.positive===dimension&&int(row.singlePivots)&&int(row.doublePivots)&&row.singlePivots>=0&&row.doublePivots>=0&&row.singlePivots+2*row.doublePivots===dimension&&row.doublePivots<=Math.min(row.negative,row.positive)&&finite(row.minimumPivotMargin)&&row.minimumPivotMargin>0&&(row.doublePivots?finite(row.minimumDoubleDeterminantMargin)&&row.minimumDoubleDeterminantMargin>0:row.minimumDoubleDeterminantMargin===null),'Inertia uç pivot/sayım doğrulaması');
+   need(!counts.has(shift)||counts.get(shift)===row.negative,'Aynı inertia ucunda çelişkili sayım');counts.set(shift,row.negative);return row.negative;
+  };
+  need(check(inertia.stiffness,0)===0&&inertia.stiffness.positive===dimension,'Temsil edilen K pozitifliği doğrulanmadı');
+  const c=inertia.cutoff,cut=(2*Math.PI/3)**2;
+  need(c&&inertia.cutoffLambda===cut&&c.lowerLambda===cut*(1-1e-12)&&c.upperLambda===cut*(1+1e-12)&&c.lowerLambda<cut&&cut<c.upperLambda,'3 s spektrum kesim bandı');
+  const ca=check(c.lower,c.lowerLambda),cb=check(c.upper,c.upperLambda);
+  need(ca!==null&&ca===cb&&c.count===cb&&inertia.outsideSpectrumLongPeriodCount===cb,'3 s kesim sayımı belirsiz');
+  need(Array.isArray(inertia.brackets)&&inertia.brackets.length<=40&&Array.isArray(inertia.gaps)&&inertia.gaps.length<=40,'Inertia aralık/boşluk kapsamı');
+  const seen=new Set(),seenClusters=new Set(),reconstructed=[];let previousUpper=0,previousCount=null,checked=0,matched=0;
+  for(const b of inertia.brackets){
+   need(b&&finite(b.lowerLambda)&&finite(b.upperLambda)&&b.lowerLambda>previousUpper&&b.upperLambda>b.lowerLambda&&Array.isArray(b.modes)&&b.modes.length>=1&&b.expected===b.modes.length&&b.eigenvectorLocalizationVerified===false,'Inertia sıralı ayrık aralıklar');
+   for(const id of b.modes){need(int(id)&&id>0&&!seen.has(id),'Inertia mod kimliği tekrarı');seen.add(id)}
+   need(seen.size<=40,'Inertia gözlenen mod sınırı');
+   if(b.clusterId!=null){need(typeof b.clusterId==='string'&&b.clusterId.length>0&&!seenClusters.has(b.clusterId),'Inertia küme kimliği tekrarı');seenClusters.add(b.clusterId)}
+   else need(b.modes.length===1,'Tekil inertia aralığı');
+   const a=check(b.lower,b.lowerLambda),z=check(b.upper,b.upperLambda),valid=a!==null&&z!==null;
+   need(!valid||z>=a,'Inertia aralık sayım sırası');
+   const n=valid?z-a:null,status=!valid?'UNRESOLVED':n===b.expected?'MATCHED_INTERVAL_MULTIPLICITY':'MULTIPLICITY_MISMATCH';
+   need(b.status===status&&b.multiplicity===n,'Inertia aralık özeti uçlardan farklı');
+   if(valid)checked++;if(status==='MATCHED_INTERVAL_MULTIPLICITY')matched++;
+   const lowerLambda=Math.max(previousUpper,c.upperLambda);
+   if(b.lowerLambda>lowerLambda){
+    const lowerNegative=lowerLambda===c.upperLambda?cb:previousCount,upperNegative=a,ok=lowerNegative!==null&&upperNegative!==null;
+    need(!ok||upperNegative>=lowerNegative,'Inertia boşluk sayım sırası');
+    reconstructed.push({lowerLambda,upperLambda:b.lowerLambda,lowerNegative,upperNegative,multiplicity:ok?upperNegative-lowerNegative:null,status:ok?'INTERVAL_GAP_COUNT':'UNRESOLVED'});
+   }
+   previousUpper=b.upperLambda;previousCount=z;
+  }
+  // Validate also counts whose endpoint is not itself a selected gap. A
+  // nonmonotonic verified prefix rank is inconsistent with SPD K, PSD M.
+  const sorted=[...counts].sort((a,b)=>a[0]-b[0]);
+  for(let i=1;i<sorted.length;i++)need(sorted[i][1]>=sorted[i-1][1],'Inertia global sayım sırası');
+  const outer=inertia.brackets.length&&matched===inertia.brackets.length?'OBSERVED_INTERVAL_COUNTS_MATCHED':checked?'PARTIAL_INTERVAL_COUNTS':'UNRESOLVED';
+  need(inertia.status===outer&&inertia.intervalVerified===(checked>0)&&inertia.checkedBracketCount===checked&&inertia.matchedBracketCount===matched,'Inertia aralık sayım özeti');
+  need(inertia.gaps.length===reconstructed.length&&reconstructed.every((g,i)=>Object.keys(g).every(k=>inertia.gaps[i]?.[k]===g[k])),'Inertia boşluk özeti özgün uçlardan farklı');
+  const verified=reconstructed.filter(g=>g.status==='INTERVAL_GAP_COUNT');
+  need(inertia.minimumEigenvaluesInVerifiedGaps===(verified.length?verified.reduce((s,g)=>s+g.multiplicity,0):null),'Inertia boşluk çokluk özeti');
+  const cap=Math.min(dimension,maxModes,40);
+  const gaps=verified.filter(g=>g.multiplicity>0).map(g=>({...g,status:g.upperNegative+2<=cap?'TARGETED':'DEFERRED'}));
+  const targeted=gaps.filter(g=>g.status==='TARGETED'),deferred=gaps.filter(g=>g.status==='DEFERRED');
+  const summary={...result,gaps,cutoffHigh:c.upperLambda,targetedGapCount:targeted.length,deferredGapCount:deferred.length,targetedMultiplicity:targeted.reduce((s,g)=>s+g.multiplicity,0),deferredMultiplicity:deferred.reduce((s,g)=>s+g.multiplicity,0)};
+  if(!gaps.length)return {...summary,status:'NO_VERIFIED_GAPS',reason:'Sınırları sayılmış, spektrum içinde ve pozitif çokluklu boşluk yok.'};
+  if(!targeted.length)return {...summary,status:'BLOCKED',reason:'Doğrulanmış boşluklar iki ayrı önek ve sınır ötesi koruma modu bütçesini aşıyor.'};
+  const rank=Math.max(...targeted.map(g=>g.upperNegative));
+  const lowCount=Math.min(cap-1,Math.max(8,rank+2)),highCount=Math.min(cap,lowCount+6);
+  need(rank<lowCount&&lowCount<highCount&&highCount<=cap,'Boşluk önek sayısı/koruma modu');
+  return {...summary,status:'GAP_PREFIX_SEARCH_PLANNED',lowCount,highCount,reason:deferred.length?'Bazı doğrulanmış boşluklar önek bütçesi dışında; arama eksik kalabilir.':null};
+ }catch(err){return {...result,reason:err.message}}
+}
+// A separate bounded global low-prefix search may numerically identify modes
+// in inertia-counted gaps. Exact represented-pencil interval counts are not
+// rigorous numerical eigenvector localization. Never union independently
+// recovered sets (or their CQC amplitudes) with targeted Ritz diagnostics.
+function specialVerticalGapRecovery({plan,d,K,M,fLocal,fFull,low,high,profile,g,physicalUpper,fullPhysicalUpper,selected,parts,operator}={}){
+ const locks={designAllowed:false,realDesignAllowed:false,dynamicDesignAllowed:false,rcDesignAllowed:false,combinationTransferAllowed:false,normVerified:false,adequacyConfirmed:false,fullShiftAuthorized:false,verticalSpecialModalVerified:false,localAdequacyConfirmed:false,combinedContactVerified:false,simultaneousVector:false,completeModeSetVerified:false,eigenvectorLocalizationVerified:false,omittedStationForceBoundVerified:false,clusterCompleteMultiplicityVerified:false};
+ const result={...locks,status:'BLOCKED',gaps:[],recoveredCount:0,recoveredGapCount:0,scope:'Yalnız sayımı doğrulanan açık spektral boşluk içinde iki ayrı global düşük-mod önek aramasının sayısal eşleşmesi. Her boşluğun kendi işaretli CQC altkümesi ayrıdır; hedeflenmiş Ritz modları veya başka boşluklarla toplanmaz. Özvektörün kesin aralıkta bulunması, tam mod kapsamı, tasarım ve kalan kuvvet doğrulanmadı.'};
+ const finite=Number.isFinite,need=(v,m)=>{if(!v)throw Error(m)},dot=(a,b)=>sparse63eDot(a,b),norm=v=>Math.sqrt(dot(v,v)),mv=(A,v)=>sparse63eMV(A,v);
+ const close=(a,b,t=1e-8)=>finite(a)&&finite(b)&&Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b)),rel=(a,b)=>Math.abs(a-b)/Math.max(Math.abs(a),Math.abs(b),1e-30);
+ const vector=(v,n)=>v?.length===n&&typeof v.every==='function'&&v.every(finite),equal=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+ const sameLocks=v=>v&&Object.keys(locks).every(k=>!(k in v)||v[k]===false);
+ try{
+  need(plan?.status==='GAP_PREFIX_SEARCH_PLANNED'&&sameLocks(plan)&&d?.realDesignAllowed===false&&d.dynamicDesignAllowed===false&&d.rcDesignAllowed===false,'Kilitli boşluk arama planı gerekli');
+  const n=d.reducedDofs,N=d.fullDofs,T=d.T;
+  need(Number.isInteger(n)&&n>0&&n<=12000&&Number.isInteger(N)&&N>=n&&N<=100000&&Array.isArray(T)&&T.length===N&&vector(d.fullMassDiagonal,N)&&vector(d.translationAxes,N)&&d.fullMassDiagonal.every(v=>v>=0)&&d.translationAxes.every(v=>[-1,0,1,2].includes(v)),'Tam/kısıtlı model boyutu');
+  need(Number.isInteger(plan.lowCount)&&Number.isInteger(plan.highCount)&&plan.lowCount>0&&plan.highCount>plan.lowCount&&plan.highCount<=Math.min(n,40)&&(!('dimension' in plan)||plan.dimension===n)&&finite(plan.cutoffHigh)&&plan.cutoffHigh>0,'İki farklı sınırlı global arama');
+  need(profile?.TLD===3&&profile.RoverI===1&&profile.D===1&&profile.damping===.05&&finite(g)&&g>0,'Düşey spektrum profili');
+  const p=vertical69j.parameters(profile.SDS,profile.SD1);
+  need(close(p.TAD,profile.TAD,1e-12)&&close(p.TBD,profile.TBD,1e-12)&&plan.cutoffHigh>=(2*Math.PI/p.TLD)**2&&rel(plan.cutoffHigh,(2*Math.PI/p.TLD)**2)<1e-8,'Düşey spektrum köşeleri/alt özdeğer sınırı');
+  need(vector(fLocal,n)&&vector(fFull,n)&&norm(fLocal)>0&&finite(physicalUpper)&&physicalUpper>0&&finite(fullPhysicalUpper)&&fullPhysicalUpper>=physicalUpper,'Yerel ve tam düşey uyarı kapsamı');
+  const expectedFull=new Float64Array(n);let upperFull=0,work=0;
+  for(let i=0;i<N;i++){
+   const row=T[i],a=d.fullMassDiagonal[i];
+   need(Array.isArray(row)&&row.every(v=>Array.isArray(v)&&v.length===2&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<n&&finite(v[1]))&&new Set(row.map(v=>v[0])).size===row.length,'Kısıt dönüşüm satırı');
+   work+=row.length+1;need(work<=10000000,'Kısıt dönüşüm işlem sınırı');
+   if(d.translationAxes[i]===2){upperFull+=a;for(const [j,c] of row)expectedFull[j]+=a*c}
+  }
+  need(close(upperFull,fullPhysicalUpper,1e-8)&&expectedFull.every((v,i)=>close(v,fFull[i],1e-8)),'Tam düşey uyarı/kütle kimliği');
+  const matchMatrix=(A,source)=>{
+   need(Array.isArray(A)&&A.length===n&&A.every(row=>row instanceof Map),'Seyrek özdeğer matrisi');
+   const rows=sparse63eRows(source,n);
+   for(let i=0;i<n;i++)for(const j of new Set([...A[i].keys(),...rows[i].keys()])){
+    const v=A[i].get(j)??0,w=rows[i].get(j)??0;
+    need(Number.isInteger(j)&&j>=0&&j<n&&finite(v)&&v===w&&v===(A[j].get(i)??0),'Kısıtlı özdeğer matrisi kimliği/simetri');
+   }
+  };
+  matchMatrix(K,d.K);matchMatrix(M,d.M);
+  need(Array.isArray(selected)&&selected.length<=40&&selected.every(m=>finite(m.lambda)&&m.lambda>0),'Önceki hedeflenmiş özdeğerler');
+  need(Array.isArray(plan.gaps)&&plan.gaps.length>0&&plan.gaps.length<=40,'Sayılmış boşluk kapsamı');
+  let prevUpper=0,prevNegative=0;
+  for(const a of plan.gaps){
+   need(['TARGETED','DEFERRED'].includes(a.status)&&finite(a.lowerLambda)&&finite(a.upperLambda)&&a.lowerLambda>=plan.cutoffHigh&&a.upperLambda>a.lowerLambda&&a.lowerLambda>=prevUpper&&Number.isInteger(a.lowerNegative)&&Number.isInteger(a.upperNegative)&&a.lowerNegative>=prevNegative&&a.upperNegative>a.lowerNegative&&a.upperNegative<=n&&a.multiplicity===a.upperNegative-a.lowerNegative,'Plan boşluğu/sayım kimliği');
+   if(a.status==='TARGETED')need(plan.lowCount>a.upperNegative&&plan.highCount>a.upperNegative,'Boşluk üstündeki bağımsız kontrol özmodu eksik');
+   prevUpper=a.upperLambda;prevNegative=a.upperNegative;
+  }
+  const checkSearch=(search,count)=>{
+   need(search&&search.realDesignAllowed===false&&search.dynamicDesignAllowed===false&&sameLocks(search)&&search.fullDofs===N&&search.reducedDofs===n&&search.requested===count&&search.signature===(d.signature??null)&&Array.isArray(search.modes)&&search.modes.length===count,'Global önek arama kimliği/boyutu');
+   const checked=[];let capturedLocal=0,capturedFull=0;
+   for(const [i,m] of search.modes.entries()){
+    const v=m.reducedVector;
+    need(m.mode===i+1&&vector(v,n)&&vector(m.fullVector,N)&&finite(m.lambda)&&m.lambda>0&&finite(m.residual)&&m.residual>=0&&m.residual<1e-6,'Global özvektör kimliği/yakınsama');
+    const vm=mv(M,v),vk=mv(K,v),massNorm=dot(v,vm),lambda=dot(v,vk)/massNorm;
+    need(close(massNorm,1,1e-6)&&finite(lambda)&&lambda>0&&rel(lambda,m.lambda)<1e-6,'Global özvektör kütle normu/özdeğer');
+    const periodS=2*Math.PI/Math.sqrt(lambda),residual=norm(vk.map((x,k)=>x-lambda*vm[k]))/Math.max(Number.MIN_VALUE,norm(vk)+lambda*norm(vm)),gammaLocal=dot(v,fLocal),gammaFull=dot(v,fFull);
+    need([periodS,residual,gammaLocal,gammaFull].every(finite)&&residual<1e-6&&rel(periodS,m.periodS)<1e-6&&close(m.residual,residual,1e-7)&&m.participation?.length===3&&m.participation.every(finite)&&close(gammaFull,m.participation[2],1e-6),'Yeniden hesaplanan global özçift/katılım');
+    const full=T.map(row=>row.reduce((s,[j,c])=>s+c*v[j],0));
+    need(full.every(finite)&&full.every((x,k)=>close(x,m.fullVector[k],1e-7))&&norm(full.map((x,k)=>x-m.fullVector[k]))<=1e-6*Math.max(1e-30,norm(full),norm(m.fullVector)),'Tam özvektör dönüşüm kimliği');
+    need(!checked.length||lambda>=checked.at(-1).lambda*(1-1e-8),'Global özdeğer sırası');
+    for(const prev of checked)need(Math.abs(dot(prev.v,vm))<1e-6&&Math.abs(dot(prev.v,vk))/Math.sqrt(prev.lambda*lambda)<1e-6,'Global kütle/rijitlik dikliği');
+    capturedLocal+=gammaLocal**2;capturedFull+=gammaFull**2;
+    checked.push({mode:m.mode,lambda,periodS,residual,gammaLocal,gammaFull,gammaExternal:gammaFull-gammaLocal,v,vm,full});
+   }
+   need(capturedLocal<=physicalUpper*(1+1e-5)+1e-10&&capturedFull<=fullPhysicalUpper*(1+1e-5)+1e-10,'Global uyarı katılım kütlesi aşımı');
+   return checked;
+  };
+  const L=checkSearch(low,plan.lowCount),H=checkSearch(high,plan.highCount);
+  const extract=(modes,a)=>{
+   need(!modes.some(v=>v.lambda===a.lowerLambda||v.lambda===a.upperLambda),'Özdeğer boşluk sınırında');
+   const below=modes.filter(v=>v.lambda<a.lowerLambda),through=modes.filter(v=>v.lambda<a.upperLambda),inside=modes.filter(v=>v.lambda>a.lowerLambda&&v.lambda<a.upperLambda);
+   need(below.length===a.lowerNegative&&through.length===a.upperNegative&&inside.length===a.multiplicity&&inside.every((v,i)=>v.mode===a.lowerNegative+i+1&&v.periodS<=profile.TLD)&&modes[a.upperNegative]?.lambda>a.upperLambda,'Global önek ve sayılmış aralığın sırası/çokluğu uyuşmuyor');
+   return inside;
+  };
+  const lowerMAC=B=>{
+   const C=B[0].map((_,j)=>B.map(row=>row[j])),lower=A=>Math.min(...A.map((a,i)=>dot(a,a)-A.reduce((s,b,j)=>s+(i===j?0:Math.abs(dot(a,b))),0)));
+   return Math.min(lower(B),lower(C));
+  };
+  const order=['N','Vy','Vz','T','My','Mz'],units=['kN','kN','kN','kNm','kNm','kNm'];
+  need(Array.isArray(parts)&&parts.length>0&&new Set(parts.map(f=>f.id)).size===parts.length&&typeof operator==='function','Fiziksel boşluk modal çubuk kapsamı');
+  const meta=parts.map(f=>{
+   need(typeof f.id==='string'&&f.id.length>0&&f.kind==='frame'&&Array.isArray(f.dofs)&&f.dofs.length===12&&new Set(f.dofs).size===12&&f.dofs.every(i=>Number.isInteger(i)&&i>=1&&i<=N),'Fiziksel boşluk çubuk kimliği');
+   const op=operator(f),xyz=[f.from,f.to];
+   need(equal(op.order,order)&&equal(op.units,units)&&Array.isArray(op.stations)&&op.stations.length===2&&op.stations.every((s,i)=>s.at===['I','J'][i]&&s.xyzM?.length===3&&s.xyzM.every((v,k)=>close(v,xyz[i]?.[k],1e-9)))&&op.axes?.length===3&&op.axes.every((row,i)=>row.length===3&&row.every((v,k)=>close(v,f.axes?.[i]?.[k],1e-9))),'Fiziksel boşluk çubuk eksen/istasyon kapsamı');
+   return {f,op};
+  });
+  let workOut=0;
+  result.gaps=plan.gaps.map(a=>{
+   const summary={...a,plannedStatus:a.status,status:a.status==='DEFERRED'?'DEFERRED':'BLOCKED',modes:[],records:[],recoveredCount:0,eigenvectorLocalizationVerified:false};
+   if(a.status==='DEFERRED')return {...summary,reason:'Sınırlı global önek planı dışında'};
+   try{
+    need(!selected.some(v=>v.lambda>=a.lowerLambda&&v.lambda<=a.upperLambda),'Boşluk önceki hedeflenmiş Ritz özdeğeriyle çakışıyor');
+    const l=extract(L,a),h=extract(H,a);
+    const change=Math.max(...l.map((v,i)=>rel(v.lambda,h[i].lambda)));
+    need(change<=1e-5,'İki global arama özdeğerleri kararlı değil');
+    const B=l.map(v=>h.map(w=>dot(v.v,w.vm))),lower=lowerMAC(B);
+    need(finite(lower)&&lower>=.999&&lower<=1+1e-6&&B.every(row=>row.every(v=>finite(v)&&Math.abs(v)<=1+1e-6)),'İki global arama kütle özuzayı kararlı değil');
+    const projectionChecks=['gammaLocal','gammaFull'].map((key,i)=>{
+     const u=l.map(v=>v[key]),v=h.map(w=>w[key]),massLow=dot(u,u),massHigh=dot(v,v),forward=norm(v.map((gamma,j)=>gamma-B.reduce((s,row,k)=>s+row[j]*u[k],0))),reverse=norm(u.map((gamma,k)=>gamma-dot(B[k],v))),tolerance=(Math.sqrt(Math.max(0,1-lower)+1e-6)+1e-6)*Math.sqrt(i?fullPhysicalUpper:physicalUpper)+1e-10;
+     need([massLow,massHigh,forward,reverse,tolerance].every(finite)&&forward<=tolerance&&reverse<=tolerance,'Boşluk uyarı özuzayı kapanışı');
+     return {key,massLow,massHigh,forward,reverse,tolerance};
+    });
+    const output=meta.length*h.length*12;
+    need(workOut+output<=100000,'Boşluk modal istasyon çıktı sınırı');
+    const modes=h.map(v=>({...v,SaG:vertical69j.ordinate(profile,v.periodS)})),correlation=modes.map(v=>modes.map(w=>spectrum63gRho(v.periodS,w.periodS)));
+    const records=meta.map(({f,op})=>{
+     const q=modes.map(v=>op.evaluate(f.dofs.map(id=>v.full[id-1])).values);
+     need(q.every(v=>v?.length===2&&v.every(row=>row.length===6&&row.every(finite))),'Boşluk modal işaretli çubuk uçları');
+     return {id:f.id,parent:f.parent??f.id,element:f.element,order:op.order,units:op.units,stations:op.stations.map((s,i)=>({...s,components:op.order.map((key,k)=>{
+      const localVectors=modes.map((v,j)=>q[j][i][k]*v.gammaLocal*v.SaG*g/v.lambda),fullVectors=modes.map((v,j)=>q[j][i][k]*v.gammaFull*v.SaG*g/v.lambda);
+      need(localVectors.every(finite)&&fullVectors.every(finite),'Boşluk işaretli spektral kuvvet taşması');
+      const localCqc=spectrum63gCombine(localVectors,correlation).cqc,fullCqc=spectrum63gCombine(fullVectors,correlation).cqc;
+      need([localCqc,fullCqc].every(v=>finite(v)&&v>=0),'Boşluk CQC genliği');
+      return {key,unit:op.units[k],localVectors,fullVectors,localCqc,fullCqc};
+     })}))};
+    });
+    workOut+=output;
+    return {...summary,status:'MATCHED_GAP_MODES_DIAGNOSTIC',recoveredCount:modes.length,modes:modes.map(({v,vm,full,...m})=>m),lowModes:l.map(v=>v.mode),highModes:h.map(v=>v.mode),correlation,records,minMassMACLowerBound:Math.min(1,lower),lambdaRelativeChange:change,projectionChecks,capturedLocalMassT:projectionChecks[0].massHigh,capturedFullMassT:projectionChecks[1].massHigh};
+   }catch(err){return {...summary,reason:err.message}}
+  });
+  const recovered=result.gaps.filter(a=>a.status==='MATCHED_GAP_MODES_DIAGNOSTIC');
+  result.recoveredCount=recovered.reduce((s,a)=>s+a.recoveredCount,0);
+  result.recoveredGapCount=recovered.length;
+  if(recovered.length)return {...result,status:'MATCHED_GAP_MODES_DIAGNOSTIC',lowCount:plan.lowCount,highCount:plan.highCount};
+  return {...result,reason:'Hiçbir sayılmış spektral boşluk iki global önekte güvenle eşleşmedi'};
  }catch(err){return {...result,reason:err.message}}
 }

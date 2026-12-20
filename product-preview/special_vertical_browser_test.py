@@ -43,6 +43,10 @@ def main():
         expect(section).to_contain_text('2×2 pivotlu doğrulanmış kaydırma')
         expect(section).to_contain_text('Doğrulanan aralık boşluklarında')
         expect(section).to_contain_text('My koşullu toplam / kalan mod üst sınırı')
+        expect(section).to_contain_text('Doğrulanmış boşluklardan eksik mod araması')
+        expect(section).to_contain_text('ek global özmod boşluklarda sayısal olarak eşleşti')
+        expect(section).to_contain_text('yalnız boşluk My Z CQC')
+
         combination=panel.locator('[data-special-vertical-combination]')
         expect(combination).to_be_visible()
         expect(combination).to_contain_text('Yaklaşık EZ/G kullanılmaz')
@@ -72,6 +76,16 @@ def main():
             assert ir['matchedBracketCount']>=8 and ir['certifiedDoublePivotShifts']>0 and ir['minimumEigenvaluesInVerifiedGaps']>=1 and not ir['completeModeSetVerified'] and not ir['clusterCompleteMultiplicityVerified']
             assert all(c['conditionalForceBound']['scope']=='CONDITIONAL_IN_DOMAIN_TOTAL_AND_TAIL' and not c['conditionalForceBound']['omittedStationForceBoundVerified'] for p in tm['records'] for st in p['stations'] for c in st['components'])
             assert len(tm['records'])==len(s['parts']) and tm['highReturned']==len(tm['modes'])+len(tm['excluded'])
+            gp,gr=tm['gapPlan'],tm['gapRecovery']
+            assert gp['status']=='GAP_PREFIX_SEARCH_PLANNED' and gp['lowCount']<gp['highCount']<=40
+            assert gr['status']=='MATCHED_GAP_MODES_DIAGNOSTIC',gr.get('reason')
+            assert gr['recoveredCount']==ir['minimumEigenvaluesInVerifiedGaps'] and not any(gr[k] for k in ('designAllowed','eigenvectorLocalizationVerified','completeModeSetVerified','omittedStationForceBoundVerified'))
+            for gap in gr['gaps']:
+                if gap['status']!='MATCHED_GAP_MODES_DIAGNOSTIC': continue
+                assert len(gap['modes'])==gap['multiplicity'] and len(gap['records'])==len(s['parts'])
+                assert all(gap['lowerLambda']<m['lambda']<gap['upperLambda'] for m in gap['modes'])
+        assert 2<=len(v['gapGlobalSearches'])<=4
+
         for s in v['systems']:
             for p in s['parts']:
                 for st in p['stations']:

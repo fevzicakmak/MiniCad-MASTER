@@ -1237,6 +1237,17 @@ const miniCadDynamicProduct=(()=>{
    need(sub.systems.length===candidates.length&&new Set(sub.systems.map(v=>v.seed)).size===candidates.length,'Aday alt ağ kapsamı');
    const stat=new Map(base.frames.map(v=>[v.id,v])),act=new Map(actions.parts.map(v=>[v.id,v]));
    const systems=[],skipped=sub.systems.slice(4).map(v=>v.seed);
+   // One frozen tangent per product run, shared bounded block-search cache
+   // across local owners. Never cache across option/model revisions.
+   const gapSolves=new Map(),solveGapGlobal=(model,count)=>{
+    need(model===d&&Number.isInteger(count)&&count>=2&&count<=40,'Düşey boşluk araması model/mod kimliği');
+    if(!gapSolves.has(count)){
+     need(gapSolves.size<4,'Düşey boşluk global arama oturum sınırı');
+     try{gapSolves.set(count,{result:sparse68tnSolve(d,count)})}catch(err){gapSolves.set(count,{reason:err.message})}
+    }
+    const v=gapSolves.get(count);need(v.result,v.reason??'Düşey boşluk global araması engellendi');return v.result;
+   };
+
    for(const sys of sub.systems.slice(0,4)){
     try{
      const selected=new Set(sys.elements),localMass=new Float64Array(N);
@@ -1252,7 +1263,7 @@ const miniCadDynamicProduct=(()=>{
      let ritz;try{const z=verticalRitz69j(d,local,Math.min(32,Math.max(16,e.modes.length)));ritz={status:'RESIDUAL_DIAGNOSTIC_ONLY',requested:z.requested,returned:z.modes.length,resolved:z.modes.filter(v=>v.converged).length,capturedMassT:z.capturedMassT,modes:z.modes,designAllowed:false}}catch(err){ritz={status:'BLOCKED',reason:err.message,designAllowed:false}}
      const frames=p.els.filter(f=>f.element===sys.seed);
      need(frames.length>0&&frames.every(f=>f.kind==='frame'&&sys.parts.includes(f.id))&&frames.length*e.modes.length*12<=100000,'Aday çubuk ağı/kaynak sınırı');
-     const targetedModes=specialVerticalModeDiagnostic({d,local,profile,g,parts:frames,operator:modalElementOperator,solveRitz:verticalRitz69j,massBound:verticalMassBound69j,maxCount:40});
+     const targetedModes=specialVerticalModeDiagnostic({d,local,profile,g,parts:frames,operator:modalElementOperator,solveRitz:verticalRitz69j,massBound:verticalMassBound69j,solveGlobal:solveGapGlobal,maxCount:40});
      const parts=frames.map(f=>{
       const modal=act.get(f.id),st=stat.get(f.id),op=modalElementOperator(f);
       need(modal?.element===f.element&&modal.parent===(f.parent??f.id)&&modal.dofs.join()===f.dofs.join()&&modal.order.join()===op.order.join()&&modal.units.join()===op.units.join()&&op.axes.every((v,i)=>vector(v,modal.axes[i]))&&st?.element===f.element&&st.sectionLoad?.lengthM===f.lengthM&&[st.I,st.J].every(v=>v.length===6&&v.every(finite)),'Aday fiziksel parça/eksen/statik uç eşleşmesi');
@@ -1272,7 +1283,7 @@ const miniCadDynamicProduct=(()=>{
      systems.push({...locks,seed:sys.seed,elements:sys.elements,reasons:sys.reasons,status:'PARTIAL_RETAINED_GLOBAL_MODES',parts,modes:responseModes,contactHash:pattern.hash,geometryHash:combinations.geometryHash,localMassT:coverage.referenceMassT,capturedMassT:coverage.capturedMassT,constrainedMassEstimateT:bound.estimateT,retainedLocalMassRatio:coverage.capturedMassT/bound.estimateT,ritz,targetedModes:{...targetedModes,...req,contactHash:pattern.hash,geometryHash:combinations.geometryHash}});
     }catch(err){systems.push({...locks,seed:sys.seed,elements:sys.elements,status:'BLOCKED',reason:err.message,parts:[]})}
    }
-   return {...result,status:systems.some(v=>v.status==='PARTIAL_RETAINED_GLOBAL_MODES')?'PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC':'BLOCKED',systems,skipped,candidateCount:candidates.length,profile,correlation,contactHash:pattern.hash,geometryHash:combinations.geometryHash,source:o.source,
+   return {...result,status:systems.some(v=>v.status==='PARTIAL_RETAINED_GLOBAL_MODES')?'PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC':'BLOCKED',systems,skipped,candidateCount:candidates.length,profile,correlation,contactHash:pattern.hash,geometryHash:combinations.geometryHash,source:o.source,gapGlobalSearches:[...gapSolves].map(([count,v])=>({count,status:v.result?'SOLVED':'BLOCKED',reason:v.reason??null})),
     missingTerms:['0.2S','E_H','4.12 static baseline','unretained modes','verified local vibration modes','combined contact'],partialCandidateScope:'Yalnız işaretli G+Q ±0.3 tutulan global modlarda tüm kütle uyarısı Z CQC bileşeni; yerel pay CQC ayrı ve toplanmaz; tam 4.11/4.12 veya tasarım zarfı değildir.'};
   }catch(err){return {...result,status:'BLOCKED',reason:err.message}}
  }
@@ -1533,6 +1544,22 @@ const miniCadDynamicProduct=(()=>{
         const coverage=ir.unrepresentedInDomainThroughHighestBracket!=null?'Son sayım sınırına kadar gözlenen aralıklar dışındaki özdeğer: '+ir.unrepresentedInDomainThroughHighestBracket+'.':ir.minimumUnrepresentedByModeCount!=null?'Son sayım sınırına kadar sayısal kapasite farkı en az '+ir.minimumUnrepresentedByModeCount+' özdeğer.':'Eksik mod sayısı kesinleştirilemedi.';
         el('p','Aralıklı özdeğer sayımı: '+(ir.matchedBracketCount??0)+'/'+ir.brackets.length+' aralık sayısı eşleşti. '+stiffness+' '+domain+' '+pivot+gap+coverage+' Özvektör ve tam yerel yeterlilik doğrulanmadı.',section);
        }
+       const gr=tm.gapRecovery,gp=tm.gapPlan;
+       if(gp?.status==='GAP_PREFIX_SEARCH_PLANNED'){
+        const box=el('section','',section);box.dataset.specialVerticalGap='true';
+        el('h5','Doğrulanmış boşluklardan eksik mod araması',box);
+        el('p',gp.lowCount+' ve '+gp.highCount+' global modlu iki ayrı blok araması. Yalnız sayımı doğrulanan boşluklar hedeflendi.',box);
+        if(gr?.status==='MATCHED_GAP_MODES_DIAGNOSTIC'){
+         el('p',gr.recoveredCount+' ek global özmod boşluklarda sayısal olarak eşleşti · mevcut Ritz ve birleşim sonuçlarına eklenmedi.',box);
+         for(const v of gr.gaps??[]){
+          if(v.status!=='MATCHED_GAP_MODES_DIAGNOSTIC'){el('p',v.status==='DEFERRED'?'Kaynak sınırı: arama ertelendi.':'Arama engellendi: '+(v.reason??v.status),box);continue}
+          const myGap=v.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(c=>c.key==='My')})));
+          const peak=myGap.reduce((a,b)=>b.c.fullCqc>a.c.fullCqc?b:a);
+          el('p','λ '+v.lowerLambda.toFixed(3)+'–'+v.upperLambda.toFixed(3)+' s⁻² · '+v.modes.length+' mod · yalnız boşluk My Z CQC '+peak.c.fullCqc.toFixed(3)+' kNm ('+peak.id+' / '+peak.at+')',box);
+         }
+        }else el('p','Ek mod araması engellendi: '+(gr?.reason??gr?.status??'Sonuç yok'),box);
+        el('p','Bu ayrı kısmi tanıdır. Tüm eksik modlar, yerel titreşim yeterliliği ve kuvvet hatası doğrulanmadı; tasarım aktarımı kapalı.',box);
+       }else if(gp?.status==='BLOCKED')el('p','Boşluk arama planı engellendi: '+gp.reason,section);
        const my=tm.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(v=>v.key==='My')})));
        const lc=my.reduce((a,b)=>b.c.localCqc>a.c.localCqc?b:a),fc=my.reduce((a,b)=>b.c.fullCqc>a.c.fullCqc?b:a);
        el('p','Eşleşmiş modlar · My yerel kütle uyarısı CQC '+lc.c.localCqc.toFixed(3)+' kNm ('+lc.id+' / '+lc.at+') · tüm kütle uyarısı CQC '+fc.c.fullCqc.toFixed(3)+' kNm ('+fc.id+' / '+fc.at+'). Genlikler toplanmaz.',section);

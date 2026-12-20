@@ -33571,14 +33571,16 @@
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
+    "product-preview/special_vertical_gap_recovery_test.mjs": "192bf49a04cd65499a0e3a1eacbf3f4643193ea3453447646d063cdcc7c37790",
+    "product-preview/special_vertical_gap_plan_test.mjs": "b055bdf1a0a7e355cb29706bcd11e1b8ac5c56e404ac19b0438c74481f46983a",
     "product-preview/special_vertical_combination_test.mjs": "85dbd46eb0ed5642a1a8c5ddb28ab066219dc4d5fa7e63a70a89448bac03c9a1",
     "product-preview/special_vertical_static_test.mjs": "a50cf7cb9773b8781ae8bdb7cf9dafe2ce2091428f904e902b8a2c371e893004",
-    "product-preview/dynamic_form.js": "5b11ef2473793042ed787c4d004e9213ec2a059639e983becb4fbe4c40ad4750",
+    "product-preview/dynamic_form.js": "6a7ce54fdeedc43884a43f800974a54d3b7fd2f107fe88d9350e2c63aecda954",
     "product-preview/reduction_engine_test.mjs": "11e3490fc1fdcc744937b678fe9423373ecb1d6f46c844b8708b3ef832af35f0",
     "product-preview/dynamic_browser_test.py": "74260658cb68334c7ed39249bbdcd89df1d811ae9aa8a5b8c05218c5652af636",
-    ".github/workflows/product-preview.yml": "0b0cf630a9919bc63b634783516d9a6272a670bb59def7cffa15909aa0816f55",
+    ".github/workflows/product-preview.yml": "d8503de952881b99484ea06e6f608b9782d777c8ec08b3e725b23ce7acfbf0ed",
     "v69j-vertical-review/worker_test.py": "c50d415311a57a609e18b9f4aa177d6fd76709af594cd66a6bb3b09b433dd3cc",
-    "product-preview/index.html": "b8eed64aa06ef3c540c465a469614765790025f3fe7fd90b6386944fedd4a022",
+    "product-preview/index.html": "86c4cb6ec72522d436c0e38327a76c1e3f6ab95b61daa8462f9490f79650adfa",
     "product-preview/build.py": "ef231abf97b84299055ff0c42ae3f0232551e7c27f1cc106a761d414b508bd43",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
     "product-preview/dynamic_engine_test.mjs": "0d7f72367ebff7b97f4646c88eb33e382a495bd499871aa6c55695a461bd4e3d",
@@ -33612,9 +33614,9 @@
     "product-preview/special_vertical_force_bound_test.mjs": "f258792e0183350762a6a9d9289ae78fbbecbab086ce0a08f08ab9320addf8e8",
     "product-preview/special_vertical_cluster_test.mjs": "96e9d0aff26a0c806f29b0cbe19eccdd9ee122cdb4767fe25daee781b5ad547a",
     "product-preview/special_vertical_modes_test.mjs": "9cceb985746b71c9e544beed2925c7cc8711da67d5f9c8a6bea89292a2e5f992",
-    "product-preview/special_vertical_modes.js": "81654890977cfaf8d502d11bb6bc1b876281c5afd5e2e35d32e87a81a9d11c19",
-    "product-preview/special_vertical_browser_test.py": "b17f35d65f8ba2af3defaf51d8cded9877f10eb888dfdba3e707f3bb08b7bf4d",
-    "product-preview/special_vertical_engine_test.mjs": "4507da9658183eec6ea5ac5c153cd3dbb0c3ebe0c9e05b762a52eda61e84d873"
+    "product-preview/special_vertical_modes.js": "6c11d355396db6187730f034eb0e295f9734948f971a7df28843ffc17581182a",
+    "product-preview/special_vertical_browser_test.py": "cce7277ab2de6f13ffacc40306dcce0c6cdc92d3251de4508e412f3c6d358b21",
+    "product-preview/special_vertical_engine_test.mjs": "c0964a685d3899a24c74b16aacaa4ef853fbb5aa648d0d60d9e51a304133cddd"
   },
   "previousModelEvidenceSource": "20963272d3aaa6c104cb60c24d227516c02a3f52",
   "reductionModels": [
@@ -51332,6 +51334,859 @@
       "reductionApplied": false,
       "completeModeSetVerified": false,
       "omittedStationForceBoundVerified": false
+    }
+  },
+  "specialVerticalGapPrefix20261220": {
+    "baseCommit": "6a92f2a0d9526442bfa2c87cc7ff94df185e9046",
+    "priorActions": {
+      "success": 31,
+      "total": 31,
+      "productPreviewRun": 50627297172,
+      "productPreviewConclusion": "success"
+    },
+    "stageCount": 3,
+    "source": "https://www.resmigazete.gov.tr/eskiler/2018/03/20180318M1-2-1.pdf#page=62",
+    "long": {
+      "model": "Long",
+      "dts": "1",
+      "status": "PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC",
+      "candidates": 2,
+      "approximation": "BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED",
+      "count": 26113,
+      "maxError": 2.986155278904769e-10,
+      "snowMassT": 1.3378880657513021,
+      "sameProject": true,
+      "staleOptionsRejected": true
+    },
+    "longGapSystems": [
+      {
+        "seed": "0:5:R1-0-5",
+        "oldModeCount": 15,
+        "gapRecovery": {
+          "plannedCounts": [
+            14,
+            20
+          ],
+          "recoveredCount": 1,
+          "gapStationChecks": 240,
+          "intervals": [
+            {
+              "lowerLambda": 2634.6000000000004,
+              "upperLambda": 4656.8,
+              "status": "MATCHED_GAP_MODES_DIAGNOSTIC",
+              "modes": [
+                {
+                  "lambda": 4574.445535294518,
+                  "periodS": 0.09289891415628725,
+                  "gammaFull": 2.4286600508460765e-11,
+                  "gammaLocal": -8.152443997655467e-12
+                }
+              ],
+              "maxMy": 8.816761706098763e-11
+            }
+          ]
+        }
+      },
+      {
+        "seed": "0:7:R1-0-7",
+        "oldModeCount": 15,
+        "gapRecovery": {
+          "plannedCounts": [
+            14,
+            20
+          ],
+          "recoveredCount": 2,
+          "gapStationChecks": 240,
+          "intervals": [
+            {
+              "lowerLambda": 2235.4,
+              "upperLambda": 4656.8,
+              "status": "MATCHED_GAP_MODES_DIAGNOSTIC",
+              "modes": [
+                {
+                  "lambda": 2629.2821609874354,
+                  "periodS": 0.1225353148254877,
+                  "gammaFull": 2.863681514142513e-13,
+                  "gammaLocal": -6.424374920932507e-13
+                },
+                {
+                  "lambda": 4574.445535294518,
+                  "periodS": 0.09289891415628725,
+                  "gammaFull": 2.4286600508460765e-11,
+                  "gammaLocal": -3.3245829700323526e-11
+                }
+              ],
+              "maxMy": 8.819562346045212e-11
+            }
+          ]
+        }
+      }
+    ],
+    "longCombination": {
+      "specialCombination": true,
+      "staticCases": [
+        {
+          "id": "GQ_S",
+          "status": "STATIC_EFFECTS_CONTACT_MATCHED",
+          "reason": null,
+          "weights": {
+            "G": 1,
+            "Q": 1,
+            "S": 0.2,
+            "H": 0
+          }
+        },
+        {
+          "id": "G09_H",
+          "status": "STATIC_EFFECTS_CONTACT_MATCHED",
+          "reason": null,
+          "weights": {
+            "G": 0.9,
+            "Q": 0,
+            "S": 0,
+            "H": 1
+          }
+        }
+      ],
+      "candidateCount": 7680,
+      "matchedCases": [
+        "GQ_S",
+        "G09_H"
+      ],
+      "systems": [
+        {
+          "seed": "0:5:R1-0-5",
+          "candidateCount": 3840,
+          "parts": 10
+        },
+        {
+          "seed": "0:7:R1-0-7",
+          "candidateCount": 3840,
+          "parts": 10
+        }
+      ]
+    },
+    "planTest": {
+      "cases": [
+        {
+          "name": "repeat and omitted two in-domain modes, singular M",
+          "status": "GAP_PREFIX_SEARCH_PLANNED",
+          "low": 8,
+          "high": 9,
+          "gaps": [
+            {
+              "lowerLambda": 8.0008,
+              "upperLambda": 99.8,
+              "lowerNegative": 4,
+              "upperNegative": 6,
+              "multiplicity": 2,
+              "status": "TARGETED"
+            }
+          ]
+        },
+        {
+          "name": "hidden repeated eigenvalue outside a verified omitted interval",
+          "status": "GAP_PREFIX_SEARCH_PLANNED",
+          "gaps": [
+            {
+              "lowerLambda": 8.016,
+              "upperLambda": 99.8,
+              "lowerNegative": 4,
+              "upperNegative": 6,
+              "multiplicity": 2,
+              "status": "TARGETED"
+            }
+          ]
+        },
+        {
+          "name": "several feasible gaps and rank beyond forty",
+          "status": "GAP_PREFIX_SEARCH_PLANNED",
+          "low": 33,
+          "high": 39,
+          "gaps": [
+            {
+              "lowerLambda": 4.38649084493299,
+              "upperLambda": 7.984,
+              "lowerNegative": 4,
+              "upperNegative": 7,
+              "multiplicity": 3,
+              "status": "TARGETED"
+            },
+            {
+              "lowerLambda": 8.016,
+              "upperLambda": 15.968,
+              "lowerNegative": 8,
+              "upperNegative": 15,
+              "multiplicity": 7,
+              "status": "TARGETED"
+            },
+            {
+              "lowerLambda": 16.032,
+              "upperLambda": 31.936,
+              "lowerNegative": 16,
+              "upperNegative": 31,
+              "multiplicity": 15,
+              "status": "TARGETED"
+            },
+            {
+              "lowerLambda": 32.064,
+              "upperLambda": 43.912,
+              "lowerNegative": 32,
+              "upperNegative": 43,
+              "multiplicity": 11,
+              "status": "DEFERRED"
+            }
+          ]
+        },
+        {
+          "name": "explicit prefix budget",
+          "status": "BLOCKED",
+          "deferred": 4
+        },
+        {
+          "name": "cutoff-straddling observed interval, later verified gap only",
+          "status": "GAP_PREFIX_SEARCH_PLANNED",
+          "gaps": [
+            {
+              "lowerLambda": 4.3954,
+              "upperLambda": 15.968,
+              "lowerNegative": 2,
+              "upperNegative": 3,
+              "multiplicity": 1,
+              "status": "TARGETED"
+            }
+          ]
+        },
+        {
+          "name": "uncertified gap endpoints under inertia budget",
+          "status": "NO_VERIFIED_GAPS"
+        },
+        {
+          "name": "uncertain cutoff count",
+          "status": "BLOCKED"
+        }
+      ],
+      "comparisons": 84,
+      "negatives": [
+        {
+          "label": "forged gap multiplicity",
+          "reason": "Inertia boşluk özeti özgün uçlardan farklı"
+        },
+        {
+          "label": "forged upper count",
+          "reason": "Inertia boşluk özeti özgün uçlardan farklı"
+        },
+        {
+          "label": "mismatching endpoint",
+          "reason": "Inertia boşluk özeti özgün uçlardan farklı"
+        },
+        {
+          "label": "gap omitted from summary",
+          "reason": "Inertia boşluk özeti özgün uçlardan farklı"
+        },
+        {
+          "label": "spurious gap appended",
+          "reason": "Inertia boşluk özeti özgün uçlardan farklı"
+        },
+        {
+          "label": "unverified gap endpoint",
+          "reason": "Belirsiz inertia sayısı sayı içeriyor"
+        },
+        {
+          "label": "unverified endpoint with numeric count",
+          "reason": "Belirsiz inertia sayısı sayı içeriyor"
+        },
+        {
+          "label": "inertia count dimension",
+          "reason": "Inertia uç pivot/sayım doğrulaması"
+        },
+        {
+          "label": "pivot dimension",
+          "reason": "Inertia uç pivot/sayım doğrulaması"
+        },
+        {
+          "label": "zero pivot margin",
+          "reason": "Inertia uç pivot/sayım doğrulaması"
+        },
+        {
+          "label": "impossible 2x2 inertia",
+          "reason": "Inertia uç pivot/sayım doğrulaması"
+        },
+        {
+          "label": "wrong cutoff count",
+          "reason": "3 s kesim sayımı belirsiz"
+        },
+        {
+          "label": "wrong cutoff endpoint",
+          "reason": "3 s spektrum kesim bandı"
+        },
+        {
+          "label": "nonpositive K",
+          "reason": "Temsil edilen K pozitifliği doğrulanmadı"
+        },
+        {
+          "label": "stale bracket summary",
+          "reason": "Inertia aralık özeti uçlardan farklı"
+        },
+        {
+          "label": "inconsistent interval status",
+          "reason": "Inertia aralık özeti uçlardan farklı"
+        },
+        {
+          "label": "overlapping intervals",
+          "reason": "Inertia sıralı ayrık aralıklar"
+        },
+        {
+          "label": "duplicate mode",
+          "reason": "Inertia mod kimliği tekrarı"
+        },
+        {
+          "label": "nonmonotone independently verified counts",
+          "reason": "Inertia boşluk sayım sırası"
+        },
+        {
+          "label": "invalid global summary",
+          "reason": "Inertia boşluk çokluk özeti"
+        },
+        {
+          "label": "unsafe certificate",
+          "reason": "Temsil edilen inertia kapsamı/kilidi"
+        },
+        {
+          "label": "wrong dimension",
+          "reason": "Inertia uç pivot/sayım doğrulaması"
+        },
+        {
+          "label": "oversized mode cap",
+          "reason": "Boşluk önek arama boyut/bütçe sınırı"
+        },
+        {
+          "label": "fractional mode cap",
+          "reason": "Boşluk önek arama boyut/bütçe sınırı"
+        }
+      ]
+    },
+    "recoveryTest": {
+      "comparisons": 600,
+      "maxError": 3.5527136788004883e-15,
+      "recoveredCount": 3,
+      "recoveredGapCount": 2,
+      "realSparsePrefixSolverCompared": true,
+      "tamperTests": 27,
+      "tamper": [
+        {
+          "name": "invalid global status",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Kilitli boşluk arama planı gerekli",
+          "gaps": []
+        },
+        {
+          "name": "plan budget guard missing",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Boşluk üstündeki bağımsız kontrol özmodu eksik",
+          "gaps": []
+        },
+        {
+          "name": "plan wrong ordinal cardinality",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Plan boşluğu/sayım kimliği",
+          "gaps": []
+        },
+        {
+          "name": "plan dimension stale",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "İki farklı sınırlı global arama",
+          "gaps": []
+        },
+        {
+          "name": "plan cutoff stale",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Düşey spektrum köşeleri/alt özdeğer sınırı",
+          "gaps": []
+        },
+        {
+          "name": "overlapping plan intervals",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Plan boşluğu/sayım kimliği",
+          "gaps": []
+        },
+        {
+          "name": "plan lock open",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Kilitli boşluk arama planı gerekli",
+          "gaps": []
+        },
+        {
+          "name": "first gap has old selected eigenvalue",
+          "status": "MATCHED_GAP_MODES_DIAGNOSTIC",
+          "recoveredCount": 1,
+          "reason": null,
+          "gaps": [
+            {
+              "status": "BLOCKED",
+              "reason": "Boşluk önceki hedeflenmiş Ritz özdeğeriyle çakışıyor"
+            },
+            {
+              "status": "MATCHED_GAP_MODES_DIAGNOSTIC",
+              "reason": null
+            },
+            {
+              "status": "DEFERRED",
+              "reason": "Sınırlı global önek planı dışında"
+            }
+          ]
+        },
+        {
+          "name": "second gap has old selected eigenvalue",
+          "status": "MATCHED_GAP_MODES_DIAGNOSTIC",
+          "recoveredCount": 2,
+          "reason": null,
+          "gaps": [
+            {
+              "status": "MATCHED_GAP_MODES_DIAGNOSTIC",
+              "reason": null
+            },
+            {
+              "status": "BLOCKED",
+              "reason": "Boşluk önceki hedeflenmiş Ritz özdeğeriyle çakışıyor"
+            },
+            {
+              "status": "DEFERRED",
+              "reason": "Sınırlı global önek planı dışında"
+            }
+          ]
+        },
+        {
+          "name": "both gaps overlap old target",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Hiçbir sayılmış spektral boşluk iki global önekte güvenle eşleşmedi",
+          "gaps": [
+            {
+              "status": "BLOCKED",
+              "reason": "Boşluk önceki hedeflenmiş Ritz özdeğeriyle çakışıyor"
+            },
+            {
+              "status": "BLOCKED",
+              "reason": "Boşluk önceki hedeflenmiş Ritz özdeğeriyle çakışıyor"
+            },
+            {
+              "status": "DEFERRED",
+              "reason": "Sınırlı global önek planı dışında"
+            }
+          ]
+        },
+        {
+          "name": "wrong low prefix request",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Global önek arama kimliği/boyutu",
+          "gaps": []
+        },
+        {
+          "name": "wrong signature",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Global önek arama kimliği/boyutu",
+          "gaps": []
+        },
+        {
+          "name": "incomplete prefix",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Global önek arama kimliği/boyutu",
+          "gaps": []
+        },
+        {
+          "name": "wrong reduced matrix identity",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Kısıtlı özdeğer matrisi kimliği/simetri",
+          "gaps": []
+        },
+        {
+          "name": "wrong full influence",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Tam düşey uyarı/kütle kimliği",
+          "gaps": []
+        },
+        {
+          "name": "wrong full physical mass",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Tam düşey uyarı/kütle kimliği",
+          "gaps": []
+        },
+        {
+          "name": "wrong physical upper bound",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Global uyarı katılım kütlesi aşımı",
+          "gaps": []
+        },
+        {
+          "name": "tampered reported eigenvalue",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Global özvektör kütle normu/özdeğer",
+          "gaps": []
+        },
+        {
+          "name": "tampered reduced eigenvector",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Global özvektör kütle normu/özdeğer",
+          "gaps": []
+        },
+        {
+          "name": "tampered full eigenvector",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Tam özvektör dönüşüm kimliği",
+          "gaps": []
+        },
+        {
+          "name": "tampered reported residual",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Global özvektör kimliği/yakınsama",
+          "gaps": []
+        },
+        {
+          "name": "tampered reported participation",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Yeniden hesaplanan global özçift/katılım",
+          "gaps": []
+        },
+        {
+          "name": "missing low-order eigenpair despite individually valid vectors",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Hiçbir sayılmış spektral boşluk iki global önekte güvenle eşleşmedi",
+          "gaps": [
+            {
+              "status": "BLOCKED",
+              "reason": "Global önek ve sayılmış aralığın sırası/çokluğu uyuşmuyor"
+            },
+            {
+              "status": "BLOCKED",
+              "reason": "Global önek ve sayılmış aralığın sırası/çokluğu uyuşmuyor"
+            },
+            {
+              "status": "DEFERRED",
+              "reason": "Sınırlı global önek planı dışında"
+            }
+          ]
+        },
+        {
+          "name": "reused eigendirection despite valid eigenpair",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Global kütle/rijitlik dikliği",
+          "gaps": []
+        },
+        {
+          "name": "invalid actual operator station metadata",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Fiziksel boşluk çubuk eksen/istasyon kapsamı",
+          "gaps": []
+        },
+        {
+          "name": "nonfinite signed station operator",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Hiçbir sayılmış spektral boşluk iki global önekte güvenle eşleşmedi",
+          "gaps": [
+            {
+              "status": "BLOCKED",
+              "reason": "Boşluk modal işaretli çubuk uçları"
+            },
+            {
+              "status": "BLOCKED",
+              "reason": "Boşluk modal işaretli çubuk uçları"
+            },
+            {
+              "status": "DEFERRED",
+              "reason": "Sınırlı global önek planı dışında"
+            }
+          ]
+        },
+        {
+          "name": "mismatched observed repeated subspaces",
+          "status": "BLOCKED",
+          "recoveredCount": 0,
+          "reason": "Hiçbir sayılmış spektral boşluk iki global önekte güvenle eşleşmedi",
+          "gaps": [
+            {
+              "status": "BLOCKED",
+              "reason": "İki global arama kütle özuzayı kararlı değil"
+            }
+          ]
+        }
+      ]
+    },
+    "sharedPrefixCounts": [
+      14,
+      20
+    ],
+    "differentGlobalEigenvaluesCount": 2,
+    "regression": [
+      {
+        "command": "node product-preview/form_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 1.53
+      },
+      {
+        "command": "node product-preview/form_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 3.73
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.0
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 11.45
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs R1 0.6",
+        "exit": 0,
+        "seconds": 2.13
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 16",
+        "exit": 0,
+        "seconds": 2.25
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 32",
+        "exit": 0,
+        "seconds": 3.81
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs W2-offset 16",
+        "exit": 0,
+        "seconds": 11.35
+      },
+      {
+        "command": "node product-preview/story_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.46
+      },
+      {
+        "command": "node product-preview/story_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 16.29
+      },
+      {
+        "command": "node product-preview/modal_actions_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.88
+      },
+      {
+        "command": "node product-preview/modal_actions_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 17.16
+      },
+      {
+        "command": "node product-preview/combination_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.37
+      },
+      {
+        "command": "node product-preview/combination_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 10.94
+      },
+      {
+        "command": "node product-preview/reduction_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.25
+      },
+      {
+        "command": "node product-preview/reduction_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 18.3
+      },
+      {
+        "command": "node product-preview/physical_base_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.54
+      },
+      {
+        "command": "node product-preview/physical_base_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 15.72
+      },
+      {
+        "command": "node product-preview/additional_effects_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.16
+      },
+      {
+        "command": "node product-preview/additional_effects_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 17.25
+      },
+      {
+        "command": "node product-preview/eccentric_candidates_test.mjs",
+        "exit": 0,
+        "seconds": 0.1
+      },
+      {
+        "command": "node product-preview/story_irregularity_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/modal_sufficiency_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/drift_limit_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/a1_amplification_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/b3_geometry_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/second_order_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/vertical_requirement_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/special_vertical_cluster_test.mjs",
+        "exit": 0,
+        "seconds": 0.15
+      },
+      {
+        "command": "node product-preview/special_vertical_inertia_test.mjs",
+        "exit": 0,
+        "seconds": 0.1
+      },
+      {
+        "command": "node product-preview/special_vertical_inertia_coverage_test.mjs",
+        "exit": 0,
+        "seconds": 0.09
+      },
+      {
+        "command": "node product-preview/special_vertical_force_bound_test.mjs",
+        "exit": 0,
+        "seconds": 0.17
+      },
+      {
+        "command": "node product-preview/special_vertical_modes_test.mjs",
+        "exit": 0,
+        "seconds": 0.16
+      },
+      {
+        "command": "node product-preview/special_vertical_static_test.mjs Long",
+        "exit": 0,
+        "seconds": 3.02
+      },
+      {
+        "command": "node product-preview/special_vertical_static_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 4.15
+      },
+      {
+        "command": "node product-preview/special_vertical_static_test.mjs R1",
+        "exit": 0,
+        "seconds": 1.21
+      },
+      {
+        "command": "node product-preview/special_vertical_combination_test.mjs",
+        "exit": 0,
+        "seconds": 0.11
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 1.81
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs R1 3",
+        "exit": 0,
+        "seconds": 1.99
+      },
+      {
+        "command": "node product-preview/full_eccentric_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.8
+      },
+      {
+        "command": "node product-preview/full_eccentric_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 16.18
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 24",
+        "exit": 0,
+        "seconds": 2.92
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs Long",
+        "exit": 0
+      },
+      {
+        "command": "node product-preview/special_vertical_gap_plan_test.mjs",
+        "exit": 0
+      },
+      {
+        "command": "node product-preview/special_vertical_gap_recovery_test.mjs",
+        "exit": 0
+      }
+    ],
+    "nodePassed": 45,
+    "nodeTotal": 45,
+    "htmlBuildVerified": true,
+    "htmlMatchesBuild": true,
+    "localBrowser": {
+      "status": "BLOCKED_MISSING_CHROMIUM_BINARY",
+      "launcherExit": 127,
+      "ciAcceptanceAdded": true,
+      "currentCommitCi": "PENDING_COMMIT"
+    },
+    "locks": {
+      "designAllowed": false,
+      "realDesignAllowed": false,
+      "rcDesignAllowed": false,
+      "dynamicDesignAllowed": false,
+      "combinationTransferAllowed": false,
+      "normVerified": false,
+      "verticalSpecialModalVerified": false,
+      "combinedContactVerified": false,
+      "simultaneousVector": false,
+      "completeModeSetVerified": false,
+      "omittedStationForceBoundVerified": false,
+      "eigenvectorLocalizationVerified": false
     }
   }
 }
