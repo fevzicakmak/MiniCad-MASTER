@@ -1252,6 +1252,7 @@ const miniCadDynamicProduct=(()=>{
      let ritz;try{const z=verticalRitz69j(d,local,Math.min(32,Math.max(16,e.modes.length)));ritz={status:'RESIDUAL_DIAGNOSTIC_ONLY',requested:z.requested,returned:z.modes.length,resolved:z.modes.filter(v=>v.converged).length,capturedMassT:z.capturedMassT,modes:z.modes,designAllowed:false}}catch(err){ritz={status:'BLOCKED',reason:err.message,designAllowed:false}}
      const frames=p.els.filter(f=>f.element===sys.seed);
      need(frames.length>0&&frames.every(f=>f.kind==='frame'&&sys.parts.includes(f.id))&&frames.length*e.modes.length*12<=100000,'Aday çubuk ağı/kaynak sınırı');
+     const targetedModes=specialVerticalModeDiagnostic({d,local,profile,g,parts:frames,operator:modalElementOperator,solveRitz:verticalRitz69j,massBound:verticalMassBound69j,maxCount:40});
      const parts=frames.map(f=>{
       const modal=act.get(f.id),st=stat.get(f.id),op=modalElementOperator(f);
       need(modal?.element===f.element&&modal.parent===(f.parent??f.id)&&modal.dofs.join()===f.dofs.join()&&modal.order.join()===op.order.join()&&modal.units.join()===op.units.join()&&op.axes.every((v,i)=>vector(v,modal.axes[i]))&&st?.element===f.element&&st.sectionLoad?.lengthM===f.lengthM&&[st.I,st.J].every(v=>v.length===6&&v.every(finite)),'Aday fiziksel parça/eksen/statik uç eşleşmesi');
@@ -1268,7 +1269,7 @@ const miniCadDynamicProduct=(()=>{
        })};
       })};
      });
-     systems.push({...locks,seed:sys.seed,elements:sys.elements,reasons:sys.reasons,status:'PARTIAL_RETAINED_GLOBAL_MODES',parts,modes:responseModes,contactHash:pattern.hash,geometryHash:combinations.geometryHash,localMassT:coverage.referenceMassT,capturedMassT:coverage.capturedMassT,constrainedMassEstimateT:bound.estimateT,retainedLocalMassRatio:coverage.capturedMassT/bound.estimateT,ritz});
+     systems.push({...locks,seed:sys.seed,elements:sys.elements,reasons:sys.reasons,status:'PARTIAL_RETAINED_GLOBAL_MODES',parts,modes:responseModes,contactHash:pattern.hash,geometryHash:combinations.geometryHash,localMassT:coverage.referenceMassT,capturedMassT:coverage.capturedMassT,constrainedMassEstimateT:bound.estimateT,retainedLocalMassRatio:coverage.capturedMassT/bound.estimateT,ritz,targetedModes:{...targetedModes,...req,contactHash:pattern.hash,geometryHash:combinations.geometryHash}});
     }catch(err){systems.push({...locks,seed:sys.seed,elements:sys.elements,status:'BLOCKED',reason:err.message,parts:[]})}
    }
    return {...result,status:systems.some(v=>v.status==='PARTIAL_RETAINED_GLOBAL_MODES')?'PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC':'BLOCKED',systems,skipped,candidateCount:candidates.length,profile,correlation,contactHash:pattern.hash,geometryHash:combinations.geometryHash,source:o.source,
@@ -1517,6 +1518,14 @@ const miniCadDynamicProduct=(()=>{
      for(const sys of sv.systems){
       if(sys.status!=='PARTIAL_RETAINED_GLOBAL_MODES'){el('p',sys.seed+' · engellendi: '+sys.reason,section);continue}
       el('p',sys.seed+' · '+sys.parts.length+' çubuk parçası · yerel uyarı kütle kapsamı %'+(100*sys.retainedLocalMassRatio).toFixed(2)+' · Ritz artık denetimi '+(sys.ritz.status==='RESIDUAL_DIAGNOSTIC_ONLY'?sys.ritz.resolved+'/'+sys.ritz.returned+' yakınsamış vektör':'engellendi'),section);
+      const tm=sys.targetedModes;
+      if(tm?.status==='MATCHED_RITZ_PARTIAL_SPECTRUM'){
+       el('p','Yerel uyarı: '+tm.modes.length+' iki aramada eşleşen mod · kısıtlı yerel kütle payı %'+(100*tm.retainedLocalMassRatio).toFixed(2)+' · '+tm.excluded.length+' dışlanan mod. Tam yerel talep değildir.',section);
+       const my=tm.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(v=>v.key==='My')})));
+       const lc=my.reduce((a,b)=>b.c.localCqc>a.c.localCqc?b:a),fc=my.reduce((a,b)=>b.c.fullCqc>a.c.fullCqc?b:a);
+       el('p','Eşleşmiş modlar · My yerel kütle uyarısı CQC '+lc.c.localCqc.toFixed(3)+' kNm ('+lc.id+' / '+lc.at+') · tüm kütle uyarısı CQC '+fc.c.fullCqc.toFixed(3)+' kNm ('+fc.id+' / '+fc.at+'). Genlikler toplanmaz.',section);
+      }
+      else if(tm)el('p','Yerel uyarı modu tanısı: '+(tm.reason??tm.status),section);
       for(const p of sys.parts)for(const st of p.stations){const c=st.components.find(v=>v.key==='My');el('p',p.id+' / '+st.at+' · My Z CQC (tüm kütle uyarısı, tutulan modlar) '+c.fullCqc.toFixed(3)+' kNm · G+Q ±0,3Z ['+c.partialMin.toFixed(3)+'; '+c.partialMax.toFixed(3)+'] kNm',section)}
      }
      if(sv.skipped.length)el('p',sv.skipped.length+' aday kaynak sınırı nedeniyle çözülmedi.',section);

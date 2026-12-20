@@ -49,6 +49,7 @@ jobs:
       - run: node product-preview/b3_geometry_test.mjs
       - run: node product-preview/second_order_test.mjs
       - run: node product-preview/vertical_requirement_test.mjs
+      - run: node product-preview/special_vertical_modes_test.mjs
       - run: node product-preview/special_vertical_engine_test.mjs Long
       - run: node product-preview/special_vertical_engine_test.mjs R1
       - run: node product-preview/special_vertical_engine_test.mjs R1 3

@@ -76,6 +76,9 @@ const main=`{
   // explicit test SDS/SD1. No extrapolation or site-data claim.
   const Sa=T=>{const TA=opts.SD1/(15*opts.SDS),TB=opts.SD1/(3*opts.SDS);eq(T>0&&T<=3,'Spectrum domain');return opts.SDS*(T<=TA?.32+.48*T/TA:T<=TB?.8:.8*TB/T)};
   const periods=e.modes.map(m=>m.periodS),basePart=new Map(base.frames.map(v=>[v.id,v]));
+  // Separate full-model sparse eigensolver, independent of local-load Ritz search.
+  const fullRef=sparse68tnSolve(d,40);
+  eq(fullRef.modes.length===40,'Independent full-model mode coverage');
   const candidateKeys=new Set(doc.verticalRequirement.candidates.map(c=>c.element));
   eq(sv.systems?.length>0,'Candidate modal results missing: '+JSON.stringify(sv));
   const evaluated=new Set();
@@ -86,7 +89,7 @@ const main=`{
    const local=Array(N).fill(0);
    for(const owner of localOwners)massByOwner.get(owner).forEach((v,i)=>local[i]+=v);
    const localGamma=[],fullGamma=[];
-   eq(sys.modes.length===e.modes.length,'Mode count');
+   eq(sys.modes?.length===e.modes.length,'Mode count: '+JSON.stringify(sys));
    for(const [i,mode] of e.modes.entries()){
     const L=sum(mode.fullVector,local.map((v,k)=>d.translationAxes[k]===2?v:0)),F=sum(mode.fullVector,mass.map((v,k)=>d.translationAxes[k]===2?v:0));
     localGamma.push(L);fullGamma.push(F);
@@ -127,7 +130,39 @@ const main=`{
      }
     }
    }
-   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size});
+   // Compare each selected isolated local-load Ritz eigenpair against the
+   // separate sparse global solver and recover all signed station vectors
+   // from physical Kglobal rather than the production action operator.
+   const target=sys.targetedModes;
+   eq(target?.status==='MATCHED_RITZ_PARTIAL_SPECTRUM','Targeted mode diagnostic: '+JSON.stringify(target));
+   eq(target.contactHash===sys.contactHash&&target.geometryHash===sys.geometryHash&&api.matches(target,req)&&target.modes.length>=10&&target.highCount===40&&target.lowCount===32,'Targeted eigenpair/identity coverage');
+   eq(target.verticalSpecialModalVerified===false&&target.completeModeSetVerified===false&&target.omittedStationForceBoundVerified===false&&target.combinationTransferAllowed===false,'Targeted safety gates');
+   const beforeTargetCount=count;
+   const referenceModes=target.modes.map(m=>{
+    const sorted=fullRef.modes.map(v=>({v,diff:Math.abs(v.lambda-m.lambda)/Math.max(v.lambda,m.lambda)})).sort((a,b)=>a.diff-b.diff);
+    eq(sorted[0].diff<1e-6&&sorted[1].diff>1e-5,'Independent unique full-model eigenpair');
+    const v=sorted[0].v,L=sum(v.fullVector,local.map((x,i)=>d.translationAxes[i]===2?x:0)),F=sum(v.fullVector,mass.map((x,i)=>d.translationAxes[i]===2?x:0));
+    close(m.periodS,v.periodS,1e-6);close(m.lambda,v.lambda,1e-6);close(m.SaG,Sa(v.periodS));close(Math.abs(m.gammaLocal),Math.abs(L),1e-5);close(Math.abs(m.gammaFull),Math.abs(F),1e-5);close(m.gammaLocal+m.gammaExternal,m.gammaFull);eq(m.residual<1e-6&&m.mac>=.999,'Targeted independent residual/MAC');
+    return {v,L,F};
+   });
+   const localMassRef=referenceModes.reduce((t,v)=>t+v.L*v.L,0);close(target.capturedMassT,localMassRef,1e-5);close(target.retainedLocalMassRatio,target.capturedMassT/target.constrainedMassEstimateT);close(target.omittedMassEstimateT,target.constrainedMassEstimateT-target.capturedMassT);
+   eq(target.highReturned===target.modes.length+target.excluded.length&&target.retainedLocalMassRatio<1,'Exclusions and incomplete local mass must remain explicit');
+   eq(target.records.length===sys.parts.length,'Targeted station coverage');
+   for(const part of target.records){
+    const f=byPart.get(part.id);eq(f?.element===sys.seed&&part.element===sys.seed,'Targeted element identity');
+    const refs=referenceModes.map(({v,L,F})=>{
+     const vec=mv(f.Kglobal,f.dofs.map(id=>v.fullVector[id-1])),force=Array.from({length:4},(_,k)=>mv(f.axes,vec.slice(k*3,k*3+3))).flat().map((x,j)=>j<6?-x:x),factor=Sa(v.periodS)*g/v.lambda;
+     return {L:force.map(x=>x*factor*L),F:force.map(x=>x*factor*F)};
+    });
+    for(const [i,st] of part.stations.entries()){
+     eq(st.at===['I','J'][i],'Targeted station identity');(i?f.to:f.from).forEach((v,k)=>close(st.xyzM[k],v));
+     for(const [k,c] of st.components.entries()){
+      const L=refs.map(v=>v.L[6*i+k]),F=refs.map(v=>v.F[6*i+k]),T=referenceModes.map(v=>v.v.periodS);
+      L.forEach((x,j)=>close(c.localVectors[j],x,1e-5));F.forEach((x,j)=>close(c.fullVectors[j],x,1e-5));close(c.localCqc,cqc(L,T),1e-5);close(c.fullCqc,cqc(F,T),1e-5);
+     }
+    }
+   }
+   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,independentChecks:count-beforeTargetCount}});
   }
   // Reconstruct the production bridge's prerequisite objects to attack
   // identity and ledger guards. These deliberately damaged variants must
@@ -148,7 +183,7 @@ const main=`{
  }
  return {doc,req,count,maxError,checks,negatives,sameProject:original===center65a.canonical(M),staleOptionsRejected:!api.matches(req,api.request(input,{...opts,effects:{...effects,snow:snow.map(v=>({...v,pressureKNm2:v.pressureKNm2+.1}))}}))};
 }`;
-const modules=['../v69j-vertical-shell-gravity/live_gravity.js','../v69j-vertical-shell-gravity/active_gravity.js','eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','second_order.js','vertical_requirement.js','dynamic_form.js','static_form.js'];
+const modules=['../v69j-vertical-shell-gravity/live_gravity.js','../v69j-vertical-shell-gravity/active_gravity.js','eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','second_order.js','vertical_requirement.js','special_vertical_modes.js','dynamic_form.js','static_form.js'];
 const result=new Function('self','postMessage','dts',worker+'\n'+modules.map(read).join('\n')+'\n'+main)({},()=>{},dts);
 const {doc,req,count,maxError,checks,negatives,sameProject,staleOptionsRejected}=result,v=doc.specialVertical;
 assert.equal(sameProject,true);assert.equal(staleOptionsRejected,true);

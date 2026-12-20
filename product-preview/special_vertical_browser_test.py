@@ -36,6 +36,7 @@ def main():
         expect(section).to_be_visible()
         expect(section).to_contain_text('R/I=1')
         expect(section).to_contain_text('tam birleşim değil')
+        expect(section).to_contain_text('iki aramada eşleşen mod')
         with page.expect_download() as d: download.click()
         doc=json.loads(d.value.path().read_text())
         v=doc['specialVertical']
@@ -45,6 +46,13 @@ def main():
         assert doc['additionalEffects']['status']=='BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED'
         assert not any(v[k] for k in ('designAllowed','normVerified','verticalSpecialModalVerified','combinedContactVerified','combinationTransferAllowed'))
         assert all(s['status']=='PARTIAL_RETAINED_GLOBAL_MODES' and s['contactHash']==v['contactHash'] and s['parts'] for s in v['systems'])
+        for s in v['systems']:
+            tm=s['targetedModes']
+            assert tm['status']=='MATCHED_RITZ_PARTIAL_SPECTRUM',tm.get('reason')
+            assert tm['modes'] and tm['highCount']==40 and tm['lowCount']==32
+            assert tm['contactHash']==s['contactHash'] and tm['geometryHash']==s['geometryHash']
+            assert not tm['completeModeSetVerified'] and not tm['omittedStationForceBoundVerified'] and not tm['combinationTransferAllowed']
+            assert len(tm['records'])==len(s['parts']) and tm['highReturned']==len(tm['modes'])+len(tm['excluded'])
         for s in v['systems']:
             for p in s['parts']:
                 for st in p['stations']:
