@@ -60,6 +60,77 @@ const signedIterativeSectionReceipt=({base,parts,final,r,p,contact,req,locks,mod
  }catch(err){return fail(err.message)}
 };
 
+// Read-only demand review for the actual signed, converged material cases.
+// An extremum is a pointer to ONE physical part/station and its complete vector,
+// never a vector formed from component extrema. No RC capacity or design transfer.
+const signedMaterialDemandRegister=({cases,parts,base,contact,req,locks,expectedLoads,classes})=>{
+ const finite=Number.isFinite,need=(v,m)=>{if(!v)throw Error(m)},equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b),
+  close=(a,b)=>finite(a)&&finite(b)&&Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(a),Math.abs(b)),vec=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(finite),
+  identity={...locks,...req,designAllowed:false,rcDesignAllowed:false,combinationTransferAllowed:false,normativeCombinationVerified:false,fullNonlinearSectionVerified:false,capacityChecked:false,reinforcementCalculated:false,simultaneousEnvelope:false};
+ const scope='Tek gerçek işaretli G+Q + tutulan modal atalet artımı başına malzeme istemleri. Çubuk elemanı analitik iç ekstremumları; kabuk Gauss kayıtları eksenleri birleştirilmeden ayrı tutulur; farklı durum/bileşen uçları vektör olarak birleştirilmez. Normatif birleşim, fiziksel tam ikinci mertebe kesiti ve betonarme kapasitesi yok.';
+ const pending=['VERIFIED_NORMATIVE_LOAD_COMBINATION','FULL_PHYSICAL_SECOND_ORDER_SECTION','LOCAL_AND_GLOBAL_STABILITY','VERTICAL_MODE_AND_FORCE_COVERAGE','INDEPENDENT_ENGINEERING_ACCEPTANCE'];
+ const fail=reason=>({...identity,scope,pending,status:'BLOCKED',reason,cases:[],acceptedCaseCount:0});
+ try{
+  need(Object.values(locks).every(v=>v===false)&&['modelHash','inputHash','optionHash'].every(k=>typeof req[k]==='string'&&req[k]&&(!['modelHash','inputHash'].includes(k)||base[k]===req[k]))&&contact.hash,'Güncel köken ve kapalı tasarım kilitleri gerekli');
+  const partById=new Map(parts.map(({f,op})=>[f.id,{f,op}])),baseById=new Map([...base.frames,...base.shells].map(v=>[v.id,v])),keys=['X:-1','X:1','Y:-1','Y:1'];
+  need(baseById.size===parts.length&&partById.size===parts.length&&parts.length>0&&parts.length<=1200&&cases.length===4&&equal(cases.map(c=>c.axis+':'+c.sign).sort(),keys.slice().sort()),'Dört benzersiz işaretli yük durumu / fiziksel parça gerekli');
+  const rows=cases.map(c=>{
+   const a=c.iterative,q=a?.signedSectionReceipt,caseKey=c.axis+':'+c.sign,caseId=c.axis+(c.sign>0?'+':'-')+':M'+c.mode;
+   const blocked=reason=>({caseKey,caseId,axis:c.axis,sign:c.sign,mode:c.mode,status:'BLOCKED',reason});
+   if(a?.status!=='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT'||q?.status!=='SIGNED_MATERIAL_SECTION_RECEIPT')return blocked(q?.reason??a?.reason??'Tam işaretli kesit kaydı yok');
+   try{
+    const load=expectedLoads[c.axis];
+    need(['modelHash','inputHash','optionHash'].every(k=>a[k]===req[k]&&q[k]===req[k])&&q.caseId===caseId&&q.source?.kind==='SIGNED_SINGLE_RETAINED_ELASTIC_MODE_INCREMENT_ON_GQ'&&q.source.axis===c.axis&&q.source.sign===c.sign&&q.source.mode===c.mode&&q.source.periodS===c.periodS&&q.source.SaG===c.SaG&&q.source.gravityWeights?.G===1&&q.source.gravityWeights?.Q===1&&a.axis===['X','Y'].indexOf(c.axis)&&a.sign===c.sign,'Duruma özgü modal/G+Q kökeni');
+    need(a.acceptedScale===1&&a.incrementalEquilibriumVerified===true&&a.history?.at(-1)?.loadFactor===1&&a.history.at(-1).residual<=5e-8&&a.history.at(-1).localResidual<=5e-7&&q.simultaneousMaterialVector===true&&q.materialOnly===true&&['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed','normVerified','normativeCombinationVerified','fullNonlinearSectionVerified','geometricSectionForcesAvailable','combinedNormativeLoadCase'].every(k=>q[k]===false),'Yakınsama veya tasarım kapsamı');
+    need(Array.isArray(load)&&load.length>0&&vec(q.signedReducedLoad,load.length)&&load.every((v,i)=>finite(v)&&q.signedReducedLoad[i]===c.sign*v)&&q.baseContactHash===contact.hash&&vec(a.incrementFull,base.displacements.length),'İşaretli yük/temas kökeni');
+    const finalById=new Map(q.finalContact.map(v=>[v.dof,v])),actualById=new Map(a.finalContact.map(v=>[v.dof,v]));
+    need(q.finalContact.length===contact.pattern.length&&a.finalContact.length===contact.pattern.length&&finalById.size===contact.pattern.length&&actualById.size===contact.pattern.length,'Temas envanteri');
+    for(const [id,k] of contact.pattern){const f=finalById.get(id),actual=actualById.get(id),u=base.displacements[id-1]+a.incrementFull[id-1];need(f&&actual&&finite(u)&&f.active===(u<0)&&f.active===actual.active&&close(f.compressionKN,-k*Math.min(0,u))&&close(f.freeGapM,Math.max(0,u))&&close(f.compressionKN,actual.compressionKN)&&close(f.freeGapM,actual.freeGapM),'Duruma ait nihai temas');}
+    need(q.partCount===parts.length&&q.records.length===parts.length&&new Set(q.records.map(v=>v.id)).size===parts.length,'Eksiksiz kesit kaydı');
+    let stationCount=0,componentCount=0,shellPartCount=0,shellStationCount=0;const members=new Map();
+    for(const v of q.records){
+     const item=partById.get(v.id),f=item?.f,op=item?.op,b=baseById.get(v.id);
+     need(f&&b?.element===f.element&&v.cls===classes[f.element]&&v.element===f.element&&v.parent===(f.parent??f.id)&&v.kind===f.kind&&equal(v.dofs,f.dofs)&&equal(v.axes,op.axes)&&equal(v.order,op.order)&&equal(v.units,op.units),'Parça/eksen/birim kökeni');
+     const frame=f.kind==='frame',n=frame?6:8;need((frame&&['beam','column'].includes(v.cls))||(!frame&&['wall','slab','raft'].includes(v.cls)),'Fiziksel kesit sınıfı');
+     need(v.order.length===n&&v.stations.length>0&&v.stations.length<64&&(!frame?v.stations.length===3:v.stations[0].s===0&&v.stations.at(-1).s===1),'Kesit istasyonu kapsamı');
+     // Recompute the sampled material vectors from the accepted displacement
+     // and the original gravity state, so a self-consistent fabricated sum
+     // or omission of a frame's critical internal station is not admitted.
+     const increment=op.evaluate(f.dofs.map(id=>a.incrementFull[id-1])).values;
+     let expected;
+     if(frame){
+      const add=(x,y)=>x.map((z,j)=>z+y[j]),L=f.lengthM,load=b.sectionLoad.qLocalKNm,at=(d,t)=>d.polynomials.map(poly=>poly.reduceRight((sum,z)=>sum*t+z,0));
+      const bg=liveGravity69j.sectionDiagram(b.I,b.J,L,load,true),ig=liveGravity69j.sectionDiagram(increment[0],increment[1],L,[0,0,0],true),tg=liveGravity69j.sectionDiagram(add(b.I,increment[0]),add(b.J,increment[1]),L,load,true);
+      const ts=[...new Set([0,.25,.5,.75,1,...Object.values(tg.extrema).flatMap(z=>[z.min.s,z.max.s])])].sort((x,y)=>x-y);
+      need(ts.length===v.stations.length&&ts.every((t,i)=>t===v.stations[i].s),'Çubuk iç ekstremum kapsamı');
+      expected=ts.map(t=>[at(bg,t),at(ig,t),at(tg,t)]);
+     }else expected=b.stations.map((st,i)=>[st.values,increment[i],st.values.map((x,j)=>x+increment[i][j])]);
+     need(expected.length===v.stations.length,'Kaynak istasyon kapsamı');
+     let member=frame?members.get(v.element):null;
+     if(!frame)shellPartCount++;
+     if(frame&&!member){member={element:v.element,cls:v.cls,kind:v.kind,axes:v.axes,partCount:0,stationCount:0,sampling:'FRAME_ANALYTICAL_COMPONENT_EXTREMA',components:v.order.map((key,j)=>({key,unit:v.units[j],min:null,max:null}))};members.set(v.element,member)}
+     if(frame){need(member.cls===v.cls&&member.kind===v.kind&&member.axes.every((a,i)=>a.every((x,j)=>close(x,v.axes[i][j])))&&equal(member.components.map(z=>z.key),v.order)&&equal(member.components.map(z=>z.unit),v.units),'Çubuk parçalarının ortak yerel eksen ve birim kapsamı');member.partCount++;}
+     for(const [i,s] of v.stations.entries()){
+      need(vec(s.xyzM,3)&&[s.baseline,s.increment,s.material].every(x=>vec(x,n))&&s.material.every((x,j)=>close(x,s.baseline[j]+s.increment[j])),'Malzeme vektör kapanışı');
+      need([s.baseline,s.increment,s.material].every((x,k)=>x.every((z,j)=>close(z,expected[i][k][j]))),'Özgün duruma ait yeniden hesaplanan kesit vektörü');
+      if(frame)need(finite(s.s)&&s.s>=0&&s.s<=1&&(!i||s.s>v.stations[i-1].s)&&close(s.xM,s.s*f.lengthM)&&s.xyzM.every((x,j)=>close(x,f.from[j]+s.s*(f.to[j]-f.from[j]))),'Çubuk istasyon konumu');
+      else need(s.at===op.stations[i].at&&s.xyzM.every((x,j)=>close(x,op.stations[i].xyzM[j])),'Kabuk Gauss konumu');
+      if(frame)for(const [j,x] of s.material.entries()){
+       const z=member.components[j],ref={value:x,partId:v.id,stationIndex:i,at:s.at,xyzM:s.xyzM};
+       if(!z.min||x<z.min.value)z.min=ref;if(!z.max||x>z.max.value)z.max=ref;
+      }
+      if(frame)member.stationCount++;else shellStationCount++;stationCount++;componentCount+=n;
+     }
+    }
+    need(stationCount===q.stationCount&&componentCount===q.componentCount&&componentCount<=120000,'İstasyon ve bileşen sayımı');
+    return {caseKey,caseId,axis:c.axis,sign:c.sign,mode:c.mode,periodS:c.periodS,SaG:c.SaG,status:'TRACEABLE_MATERIAL_DEMAND_ONLY',gravityWeights:{G:1,Q:1},baseContactHash:contact.hash,activeFinalContacts:q.finalContact.filter(v=>v.active).length,partCount:parts.length,stationCount,componentCount,shellPartCount,shellStationCount,members:[...members.values()]};
+   }catch(err){return blocked(err.message)}
+  });
+  const acceptedCaseCount=rows.filter(v=>v.status==='TRACEABLE_MATERIAL_DEMAND_ONLY').length;
+  return {...identity,scope,pending,status:acceptedCaseCount===4?'FOUR_TRACEABLE_MATERIAL_CASES':acceptedCaseCount?'PARTIAL_TRACEABLE_MATERIAL_CASES':'BLOCKED',acceptedCaseCount,cases:rows};
+ }catch(err){return fail(err.message)}
+};
+
 // Reference-geometry incremental secant equilibrium after the remeshed G+Q
 // base. This is not an energy-consistent large-displacement tangent.
 const iterativeGeometricIncrement=({d,r,p,base,contact,parts,frames,shells,K,S,F,axis,sign,locks,req,modalSource})=>{

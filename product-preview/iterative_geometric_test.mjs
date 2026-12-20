@@ -93,10 +93,56 @@ for(const a of checked){
   for(const v of a.shellPrestress){const f=partMap.get(v.id),b=baseShell.get(v.id),mat=memTri(f.xyz,f.tCm,f.E,f.nu,f.effective.slice(0,2)),disp=f.dofs.map(i=>a.incrementFull[i-1]),uv=[];for(let i=0;i<3;i++)uv.push(dot(mat.axes.u,disp.slice(6*i,6*i+3)),dot(mat.axes.v,disp.slice(6*i,6*i+3)));const eps=mat.B.map(row=>dot(row,uv)),deltaN=mat.D.map(row=>dot(row,eps)*mat.thicknessM);v.N.forEach((x,i)=>close(x,b.stations[0].values[i]+deltaN[i]));independentChecks+=3;}
  }else {assert.equal(a.status,'BLOCKED');assert.ok(!('incrementFull' in a)&&!('framePrestress' in a)&&!('signedSectionReceipt' in a));}
 }
+// Independent per-owner enumeration: each extremum must resolve to the exact
+// full signed station vector of this case, never an assembled envelope.
+const review=diag.signedDemandReview,accepted=diag.cases.filter(c=>c.iterative?.signedSectionReceipt?.status==='SIGNED_MATERIAL_SECTION_RECEIPT');
+assert.equal(review.acceptedCaseCount,accepted.length,JSON.stringify(review.cases.map(c=>({caseId:c.caseId,status:c.status,reason:c.reason}))));
+assert.equal(review.status,accepted.length===4?'FOUR_TRACEABLE_MATERIAL_CASES':accepted.length?'PARTIAL_TRACEABLE_MATERIAL_CASES':'BLOCKED');
+for(const k of ['designAllowed','rcDesignAllowed','combinationTransferAllowed','normativeCombinationVerified','fullNonlinearSectionVerified','capacityChecked','reinforcementCalculated','simultaneousEnvelope'])assert.equal(review[k],false);
+let demandChecks=0;
+for(const c of accepted){
+ const q=c.iterative.signedSectionReceipt,row=review.cases.find(v=>v.caseId===q.caseId);assert.equal(row.status,'TRACEABLE_MATERIAL_DEMAND_ONLY');
+ assert.deepEqual(row.gravityWeights,{G:1,Q:1});assert.equal(row.stationCount,q.stationCount);assert.equal(row.componentCount,q.componentCount);
+ assert.equal(row.members.length,new Set(q.records.filter(v=>v.kind==='frame').map(v=>v.element)).size);
+ assert.equal(row.shellPartCount,q.records.filter(v=>v.kind==='shell').length);assert.equal(row.shellStationCount,q.records.filter(v=>v.kind==='shell').reduce((n,v)=>n+v.stations.length,0));
+ for(const m of row.members){
+  const parts=q.records.filter(v=>v.element===m.element),samples=parts.flatMap(p=>p.stations.map((st,index)=>({p,st,index})));
+  assert.equal(m.partCount,parts.length);assert.equal(m.stationCount,samples.length);
+  assert.equal(m.kind,'frame');assert.equal(m.sampling,'FRAME_ANALYTICAL_COMPONENT_EXTREMA');
+  for(const [j,z] of m.components.entries()){
+   assert.equal(z.key,parts[0].order[j]);assert.equal(z.unit,parts[0].units[j]);
+   for(const [key,value] of [['min',Math.min(...samples.map(x=>x.st.material[j]))],['max',Math.max(...samples.map(x=>x.st.material[j]))]]){
+    const ref=z[key],sample=samples.find(x=>x.p.id===ref.partId&&x.index===ref.stationIndex);
+    assert.ok(sample);assert.equal(value,ref.value);assert.equal(sample.st.material[j],value);assert.deepEqual(ref.xyzM,sample.st.xyzM);demandChecks+=4;
+   }
+  }
+ }
+}
+const req=miniCadDynamicProduct.request(input,opts),base={...baseCase,modelHash:req.modelHash,inputHash:req.inputHash},locks={designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,dynamicDesignAllowed:false,combinationTransferAllowed:false,normVerified:false};
+const expectedLoads=Object.fromEntries(accepted.map(c=>[c.axis,c.iterative.signedSectionReceipt.signedReducedLoad.map(x=>x*c.sign)]));
+const rgArgs={cases:diag.cases,parts:mesh.els.map(f=>({f,op:miniCadDynamicProduct.modalElementOperator(f)})),base,contact:miniCadDynamicProduct.combinationContactPattern(base,mesh.m.n),req,locks,expectedLoads,classes:assembly.r.classes};
+assert.equal(signedMaterialDemandRegister(rgArgs).acceptedCaseCount,accepted.length);
+const demandNegatives=[];
+if(accepted.length){
+ const victim=accepted[0],mutate=f=>({...rgArgs,cases:rgArgs.cases.map(c=>c===victim?{...c,iterative:{...c.iterative,signedSectionReceipt:f(c.iterative.signedSectionReceipt)}}:c)});
+ const reject=(name,arg,global=false)=>{const r=signedMaterialDemandRegister(arg);assert.equal(r.acceptedCaseCount,global?0:accepted.length-1,name);if(!global){const row=r.cases.find(v=>v.caseId===victim.iterative.signedSectionReceipt.caseId);assert.equal(row.status,'BLOCKED',name);assert.ok(!('members' in row),name)}demandNegatives.push(name)};
+ reject('duplicate case',{...rgArgs,cases:[...rgArgs.cases.slice(0,3),rgArgs.cases[0]]},true);
+ reject('unlocked RC',{...rgArgs,locks:{...locks,rcDesignAllowed:true}},true);
+ reject('stale source',mutate(q=>({...q,inputHash:'wrong'})));
+ reject('wrong sign',mutate(q=>({...q,source:{...q.source,sign:-q.source.sign}})));
+ reject('wrong modal load',mutate(q=>({...q,signedReducedLoad:q.signedReducedLoad.map(x=>-x)})));
+ reject('forged normative case',mutate(q=>({...q,combinedNormativeLoadCase:true})));
+ reject('wrong contact',mutate(q=>({...q,finalContact:q.finalContact.map((v,i)=>i===0?{...v,active:!v.active}:v)})));
+ reject('missing part',mutate(q=>({...q,records:q.records.slice(1)})));
+ reject('axis reversed',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,axes:v.axes.map((a,j)=>j===0?a.map(x=>-x):a)}:v)})));
+ reject('nonclosing material',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,stations:v.stations.map((s,j)=>j===0?{...s,material:s.material.map((x,k)=>k===0?x+100:x)}:s)}:v)})));
+ reject('consistent but forged demand',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,stations:v.stations.map((s,j)=>j===0?{...s,baseline:s.baseline.map((x,k)=>k===0?x+100:x),material:s.material.map((x,k)=>k===0?x+100:x)}:s)}:v)})));
+ reject('moved station',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,stations:v.stations.map((s,j)=>j===0?{...s,xyzM:s.xyzM.map(x=>x+1)}:s)}:v)})));
+}
 assert.equal(diag.stability.designAllowed,false);
 assert.equal(diag.stability.stabilityVerified,false);
 assert.equal(miniCadDynamicProduct.matches(doc,miniCadDynamicProduct.request(input,{...opts,iterativeSecondOrder:false})),false);
-const result={model:caseName,scale:spectrumScale,independentChecks,sectionChecks,sectionStations,sectionNegatives,status:diag.status,stability:diag.stability.status,bracket:diag.stability.bracket,cases:checked.map((a,i)=>({axis:a.axis,sign:a.sign,status:a.status,reason:a.reason,acceptedScale:a.acceptedScale,signedSectionStatus:a.signedSectionReceipt?.status,signedSectionStations:a.signedSectionReceipt?.stationCount,signedSectionClosure:a.signedSectionReceipt?.maxMaterialClosure,history:a.history,attempts:a.attempts,finalChanges:a.finalContactChanges?.length,maxContactChanges:a.maxContactChanges,maxM:a.maxM,frozenRatio:diag.cases[i].secondMaxM&&a.maxM?a.maxM/diag.cases[i].secondMaxM:null,evaluations:a.evaluations,factorizations:a.factorizations}))};
+const result={model:caseName,scale:spectrumScale,independentChecks,sectionChecks,sectionStations,sectionNegatives,demandChecks,demandNegatives,demandStatus:review.status,demandAccepted:review.acceptedCaseCount,status:diag.status,stability:diag.stability.status,bracket:diag.stability.bracket,cases:checked.map((a,i)=>({axis:a.axis,sign:a.sign,status:a.status,reason:a.reason,acceptedScale:a.acceptedScale,signedSectionStatus:a.signedSectionReceipt?.status,signedSectionStations:a.signedSectionReceipt?.stationCount,signedSectionClosure:a.signedSectionReceipt?.maxMaterialClosure,history:a.history,attempts:a.attempts,finalChanges:a.finalContactChanges?.length,maxContactChanges:a.maxContactChanges,maxM:a.maxM,frozenRatio:diag.cases[i].secondMaxM&&a.maxM?a.maxM/diag.cases[i].secondMaxM:null,evaluations:a.evaluations,factorizations:a.factorizations}))};
 if(spectrumScale<=.01)assert.ok(checked.every(a=>a.status==='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT'),JSON.stringify(result));
 if((spectrumScale===3&&caseName==='W2-offset')||(spectrumScale===2.4&&caseName==='R1'))assert.ok(checked.some(a=>a.status==='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT'&&a.finalContactChanges.length>0),JSON.stringify(result));
 if(spectrumScale===3&&caseName==='R1')assert.ok(checked.some(a=>a.status==='BLOCKED'&&a.acceptedScale<1),JSON.stringify(result));

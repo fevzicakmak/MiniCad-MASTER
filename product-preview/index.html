@@ -29,10 +29,11 @@ header>button{font-size:13px;min-height:40px;padding:8px 12px;background:#263a4a
 #status{background:#1b2a39;font-size:12px;line-height:1.35;min-height:24px;max-height:46px;overflow:auto;padding:5px 10px}
 #propertyArea{background:#1b2a39;border-top:1px solid #314352;min-width:0;flex-shrink:0}
 #propertyTitle{color:#9ee2d2;font-size:12px;font-weight:600;padding:6px 10px 2px}
-#panel{background:transparent;padding:5px 10px;min-height:34px;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:thin}
+#panel{background:transparent;padding:5px 10px;min-height:34px;gap:6px;align-items:flex-end;overflow-x:auto;scrollbar-width:thin}
 #panel label{font-size:11px;color:#adc5d3;display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
-#panel label[hidden]{display:none}#panel input,#panel select{font-size:16px;min-height:33px;padding:5px 6px;background:#273a4c;width:58px;border-radius:6px}
-#panel select{width:auto;max-width:150px}#panel button{font-size:12px;min-height:34px;padding:6px 8px;flex:0 0 auto;white-space:nowrap}
+#panel label[hidden]{display:none}#panel input,#panel select{font-size:16px;height:44px;min-height:44px;padding:5px 6px;background:#273a4c;width:68px;border-radius:6px}
+#panel #offset,#panel #axisMove,#panel #grid{width:68px}
+#panel select{width:132px;max-width:150px}#panel button{font-size:12px;height:44px;min-height:44px;min-width:44px;padding:6px 8px;flex:0 0 auto;white-space:nowrap}
 #panel button[hidden]{display:none}
 #tools{order:4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px 8px 6px;background:#1b2a39;border-top:1px solid #314352;overflow:visible;flex-shrink:0}
 #tools button{min-width:0;height:48px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border:1px solid transparent;background:transparent;color:#b9d2df;font-size:11px;padding:3px 1px;line-height:1.1}
@@ -78,13 +79,14 @@ header{padding:10px 14px}#brand b{font-size:23px}#workspaceBar{flex-direction:ro
 #tools button{height:62px;font-size:13px;gap:4px}#tools button svg{width:26px;height:26px}
 #drawingArea{order:4;flex-direction:row}#propertyArea{flex:0 0 clamp(205px,24vw,300px);border-left:1px solid #314352;border-top:0;overflow:auto;scrollbar-width:thin}
 #propertyTitle{padding:14px 12px 6px;font-size:15px}
-#panel{display:flex;flex-wrap:wrap;overflow:visible;align-content:flex-start;align-items:flex-start;padding:8px 12px}
-#panel label{flex:1 1 80px;min-width:0;font-size:12px}#panel input{width:100%}
+#panel{display:flex;flex-wrap:wrap;overflow:visible;align-content:flex-start;align-items:flex-end;padding:8px 12px}
+#panel label{flex:1 1 80px;min-width:0;font-size:12px}#panel input,#panel #offset,#panel #axisMove,#panel #grid{width:100%}
 #panel select{max-width:100%;width:100%}#panel button{flex:1 1 auto;white-space:normal}
 #panel .deleteSelected{flex:1 1 100%}
 #manager:has(.floorHead){inset:14px 10px;max-width:720px}
 }
 @media(max-height:470px) and (max-width:839px){#tools button{height:36px;flex-direction:row}#tools button svg{width:17px;height:17px}#brand b{font-size:16px}#status{max-height:30px}}
+@media(max-height:470px) and (min-width:650px){#tools{grid-template-columns:repeat(10,minmax(0,1fr))}#tools button{height:44px;flex-direction:column}#tools button svg{width:18px;height:18px}}
 </style>
 <header><div id="brand"><b>MiniCad</b><span id="projectTitle">Yeni proje</span></div><button id="projectMenu">Proje</button><button id="analysisMenu" aria-expanded="false" aria-controls="analysisActions">Analiz</button><div id="analysisActions" hidden><button id="engOpen">Analiz ayarları</button><button id="amOpen">Analitik model</button><button id="controlOpen">Kontrol</button><button id="logOpen">Kütük</button></div></header><div id="workspaceBar"><div id="floorBar"><label id="floorWrap"><small>Aktif kat</small><select id="floor" aria-label="Aktif kat"></select></label><button id="addfloor">Kat yönetimi</button></div><nav id="views" aria-label="Görünüm"><button data-view="plan">Plan</button><button data-view="form" class="active">Kalıp</button><button data-view="3d">3B</button><button id="fit" title="Sığdır" aria-label="Sığdır">⛶</button><button id="undo" title="Geri al" aria-label="Geri al">↶</button></nav></div><div id="sceneControls" hidden><button id="transparencyToggle" aria-expanded="false">Saydamlık</button><button id="iso">İzometrik</button><button id="front">Ön</button><button id="topView">Üst</button><button id="allFloors">Tüm katlar</button><button id="zoomIn">+</button><button id="zoomOut">−</button><button id="edgeToggle">Kenarlar</button></div><div id="drawingArea"><div id="modelArea"><main><canvas id="c"></canvas><section id="transparencyPanel" hidden aria-label="3D saydamlık ayarları"><div class="transHead"><b>3D görünüm</b><button id="transClose">Kapat</button></div><div class="transPresets"><button data-trans="solid">Katı</button><button data-trans="review">İncele</button><button data-trans="xray">Röntgen</button><button data-trans="frame">İskelet</button></div><div id="transRows"></div><small>0% katı · 100% gizli. Yalnızca görünüm değişir.</small></section><div id="report" hidden></div><div id="manager" hidden></div></main><section id="focusBox" hidden aria-label="3B kontrol işareti"><strong id="focusTitle"></strong><small id="focusNote"></small><div class="bar"><button id="focusIsolate">Yalnız eleman</button><button id="focusPlan">Planda göster</button><button id="focusBack">Kontrole dön</button><button id="focusClear">İşareti kaldır</button></div></section><div id="status"></div></div><section id="propertyArea" aria-label="Eleman özellikleri"><div id="propertyTitle">Eleman özellikleri</div><div id="panel"></div></section></div><nav id="tools" aria-label="Modelleme araçları"></nav><footer><span>Analiz doğrulaması gerekli</span><span id="saveState" role="status">Kayıt hazırlanıyor</span><input type="file" id="file" accept=".json" hidden></footer>
 <script>
@@ -14901,6 +14903,77 @@ const signedIterativeSectionReceipt=({base,parts,final,r,p,contact,req,locks,mod
  }catch(err){return fail(err.message)}
 };
 
+// Read-only demand review for the actual signed, converged material cases.
+// An extremum is a pointer to ONE physical part/station and its complete vector,
+// never a vector formed from component extrema. No RC capacity or design transfer.
+const signedMaterialDemandRegister=({cases,parts,base,contact,req,locks,expectedLoads,classes})=>{
+ const finite=Number.isFinite,need=(v,m)=>{if(!v)throw Error(m)},equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b),
+  close=(a,b)=>finite(a)&&finite(b)&&Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(a),Math.abs(b)),vec=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(finite),
+  identity={...locks,...req,designAllowed:false,rcDesignAllowed:false,combinationTransferAllowed:false,normativeCombinationVerified:false,fullNonlinearSectionVerified:false,capacityChecked:false,reinforcementCalculated:false,simultaneousEnvelope:false};
+ const scope='Tek gerçek işaretli G+Q + tutulan modal atalet artımı başına malzeme istemleri. Çubuk elemanı analitik iç ekstremumları; kabuk Gauss kayıtları eksenleri birleştirilmeden ayrı tutulur; farklı durum/bileşen uçları vektör olarak birleştirilmez. Normatif birleşim, fiziksel tam ikinci mertebe kesiti ve betonarme kapasitesi yok.';
+ const pending=['VERIFIED_NORMATIVE_LOAD_COMBINATION','FULL_PHYSICAL_SECOND_ORDER_SECTION','LOCAL_AND_GLOBAL_STABILITY','VERTICAL_MODE_AND_FORCE_COVERAGE','INDEPENDENT_ENGINEERING_ACCEPTANCE'];
+ const fail=reason=>({...identity,scope,pending,status:'BLOCKED',reason,cases:[],acceptedCaseCount:0});
+ try{
+  need(Object.values(locks).every(v=>v===false)&&['modelHash','inputHash','optionHash'].every(k=>typeof req[k]==='string'&&req[k]&&(!['modelHash','inputHash'].includes(k)||base[k]===req[k]))&&contact.hash,'Güncel köken ve kapalı tasarım kilitleri gerekli');
+  const partById=new Map(parts.map(({f,op})=>[f.id,{f,op}])),baseById=new Map([...base.frames,...base.shells].map(v=>[v.id,v])),keys=['X:-1','X:1','Y:-1','Y:1'];
+  need(baseById.size===parts.length&&partById.size===parts.length&&parts.length>0&&parts.length<=1200&&cases.length===4&&equal(cases.map(c=>c.axis+':'+c.sign).sort(),keys.slice().sort()),'Dört benzersiz işaretli yük durumu / fiziksel parça gerekli');
+  const rows=cases.map(c=>{
+   const a=c.iterative,q=a?.signedSectionReceipt,caseKey=c.axis+':'+c.sign,caseId=c.axis+(c.sign>0?'+':'-')+':M'+c.mode;
+   const blocked=reason=>({caseKey,caseId,axis:c.axis,sign:c.sign,mode:c.mode,status:'BLOCKED',reason});
+   if(a?.status!=='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT'||q?.status!=='SIGNED_MATERIAL_SECTION_RECEIPT')return blocked(q?.reason??a?.reason??'Tam işaretli kesit kaydı yok');
+   try{
+    const load=expectedLoads[c.axis];
+    need(['modelHash','inputHash','optionHash'].every(k=>a[k]===req[k]&&q[k]===req[k])&&q.caseId===caseId&&q.source?.kind==='SIGNED_SINGLE_RETAINED_ELASTIC_MODE_INCREMENT_ON_GQ'&&q.source.axis===c.axis&&q.source.sign===c.sign&&q.source.mode===c.mode&&q.source.periodS===c.periodS&&q.source.SaG===c.SaG&&q.source.gravityWeights?.G===1&&q.source.gravityWeights?.Q===1&&a.axis===['X','Y'].indexOf(c.axis)&&a.sign===c.sign,'Duruma özgü modal/G+Q kökeni');
+    need(a.acceptedScale===1&&a.incrementalEquilibriumVerified===true&&a.history?.at(-1)?.loadFactor===1&&a.history.at(-1).residual<=5e-8&&a.history.at(-1).localResidual<=5e-7&&q.simultaneousMaterialVector===true&&q.materialOnly===true&&['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed','normVerified','normativeCombinationVerified','fullNonlinearSectionVerified','geometricSectionForcesAvailable','combinedNormativeLoadCase'].every(k=>q[k]===false),'Yakınsama veya tasarım kapsamı');
+    need(Array.isArray(load)&&load.length>0&&vec(q.signedReducedLoad,load.length)&&load.every((v,i)=>finite(v)&&q.signedReducedLoad[i]===c.sign*v)&&q.baseContactHash===contact.hash&&vec(a.incrementFull,base.displacements.length),'İşaretli yük/temas kökeni');
+    const finalById=new Map(q.finalContact.map(v=>[v.dof,v])),actualById=new Map(a.finalContact.map(v=>[v.dof,v]));
+    need(q.finalContact.length===contact.pattern.length&&a.finalContact.length===contact.pattern.length&&finalById.size===contact.pattern.length&&actualById.size===contact.pattern.length,'Temas envanteri');
+    for(const [id,k] of contact.pattern){const f=finalById.get(id),actual=actualById.get(id),u=base.displacements[id-1]+a.incrementFull[id-1];need(f&&actual&&finite(u)&&f.active===(u<0)&&f.active===actual.active&&close(f.compressionKN,-k*Math.min(0,u))&&close(f.freeGapM,Math.max(0,u))&&close(f.compressionKN,actual.compressionKN)&&close(f.freeGapM,actual.freeGapM),'Duruma ait nihai temas');}
+    need(q.partCount===parts.length&&q.records.length===parts.length&&new Set(q.records.map(v=>v.id)).size===parts.length,'Eksiksiz kesit kaydı');
+    let stationCount=0,componentCount=0,shellPartCount=0,shellStationCount=0;const members=new Map();
+    for(const v of q.records){
+     const item=partById.get(v.id),f=item?.f,op=item?.op,b=baseById.get(v.id);
+     need(f&&b?.element===f.element&&v.cls===classes[f.element]&&v.element===f.element&&v.parent===(f.parent??f.id)&&v.kind===f.kind&&equal(v.dofs,f.dofs)&&equal(v.axes,op.axes)&&equal(v.order,op.order)&&equal(v.units,op.units),'Parça/eksen/birim kökeni');
+     const frame=f.kind==='frame',n=frame?6:8;need((frame&&['beam','column'].includes(v.cls))||(!frame&&['wall','slab','raft'].includes(v.cls)),'Fiziksel kesit sınıfı');
+     need(v.order.length===n&&v.stations.length>0&&v.stations.length<64&&(!frame?v.stations.length===3:v.stations[0].s===0&&v.stations.at(-1).s===1),'Kesit istasyonu kapsamı');
+     // Recompute the sampled material vectors from the accepted displacement
+     // and the original gravity state, so a self-consistent fabricated sum
+     // or omission of a frame's critical internal station is not admitted.
+     const increment=op.evaluate(f.dofs.map(id=>a.incrementFull[id-1])).values;
+     let expected;
+     if(frame){
+      const add=(x,y)=>x.map((z,j)=>z+y[j]),L=f.lengthM,load=b.sectionLoad.qLocalKNm,at=(d,t)=>d.polynomials.map(poly=>poly.reduceRight((sum,z)=>sum*t+z,0));
+      const bg=liveGravity69j.sectionDiagram(b.I,b.J,L,load,true),ig=liveGravity69j.sectionDiagram(increment[0],increment[1],L,[0,0,0],true),tg=liveGravity69j.sectionDiagram(add(b.I,increment[0]),add(b.J,increment[1]),L,load,true);
+      const ts=[...new Set([0,.25,.5,.75,1,...Object.values(tg.extrema).flatMap(z=>[z.min.s,z.max.s])])].sort((x,y)=>x-y);
+      need(ts.length===v.stations.length&&ts.every((t,i)=>t===v.stations[i].s),'Çubuk iç ekstremum kapsamı');
+      expected=ts.map(t=>[at(bg,t),at(ig,t),at(tg,t)]);
+     }else expected=b.stations.map((st,i)=>[st.values,increment[i],st.values.map((x,j)=>x+increment[i][j])]);
+     need(expected.length===v.stations.length,'Kaynak istasyon kapsamı');
+     let member=frame?members.get(v.element):null;
+     if(!frame)shellPartCount++;
+     if(frame&&!member){member={element:v.element,cls:v.cls,kind:v.kind,axes:v.axes,partCount:0,stationCount:0,sampling:'FRAME_ANALYTICAL_COMPONENT_EXTREMA',components:v.order.map((key,j)=>({key,unit:v.units[j],min:null,max:null}))};members.set(v.element,member)}
+     if(frame){need(member.cls===v.cls&&member.kind===v.kind&&member.axes.every((a,i)=>a.every((x,j)=>close(x,v.axes[i][j])))&&equal(member.components.map(z=>z.key),v.order)&&equal(member.components.map(z=>z.unit),v.units),'Çubuk parçalarının ortak yerel eksen ve birim kapsamı');member.partCount++;}
+     for(const [i,s] of v.stations.entries()){
+      need(vec(s.xyzM,3)&&[s.baseline,s.increment,s.material].every(x=>vec(x,n))&&s.material.every((x,j)=>close(x,s.baseline[j]+s.increment[j])),'Malzeme vektör kapanışı');
+      need([s.baseline,s.increment,s.material].every((x,k)=>x.every((z,j)=>close(z,expected[i][k][j]))),'Özgün duruma ait yeniden hesaplanan kesit vektörü');
+      if(frame)need(finite(s.s)&&s.s>=0&&s.s<=1&&(!i||s.s>v.stations[i-1].s)&&close(s.xM,s.s*f.lengthM)&&s.xyzM.every((x,j)=>close(x,f.from[j]+s.s*(f.to[j]-f.from[j]))),'Çubuk istasyon konumu');
+      else need(s.at===op.stations[i].at&&s.xyzM.every((x,j)=>close(x,op.stations[i].xyzM[j])),'Kabuk Gauss konumu');
+      if(frame)for(const [j,x] of s.material.entries()){
+       const z=member.components[j],ref={value:x,partId:v.id,stationIndex:i,at:s.at,xyzM:s.xyzM};
+       if(!z.min||x<z.min.value)z.min=ref;if(!z.max||x>z.max.value)z.max=ref;
+      }
+      if(frame)member.stationCount++;else shellStationCount++;stationCount++;componentCount+=n;
+     }
+    }
+    need(stationCount===q.stationCount&&componentCount===q.componentCount&&componentCount<=120000,'İstasyon ve bileşen sayımı');
+    return {caseKey,caseId,axis:c.axis,sign:c.sign,mode:c.mode,periodS:c.periodS,SaG:c.SaG,status:'TRACEABLE_MATERIAL_DEMAND_ONLY',gravityWeights:{G:1,Q:1},baseContactHash:contact.hash,activeFinalContacts:q.finalContact.filter(v=>v.active).length,partCount:parts.length,stationCount,componentCount,shellPartCount,shellStationCount,members:[...members.values()]};
+   }catch(err){return blocked(err.message)}
+  });
+  const acceptedCaseCount=rows.filter(v=>v.status==='TRACEABLE_MATERIAL_DEMAND_ONLY').length;
+  return {...identity,scope,pending,status:acceptedCaseCount===4?'FOUR_TRACEABLE_MATERIAL_CASES':acceptedCaseCount?'PARTIAL_TRACEABLE_MATERIAL_CASES':'BLOCKED',acceptedCaseCount,cases:rows};
+ }catch(err){return fail(err.message)}
+};
+
 // Reference-geometry incremental secant equilibrium after the remeshed G+Q
 // base. This is not an energy-consistent large-displacement tangent.
 const iterativeGeometricIncrement=({d,r,p,base,contact,parts,frames,shells,K,S,F,axis,sign,locks,req,modalSource})=>{
@@ -15045,13 +15118,14 @@ const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,cont
   const f0=factor(K),f1=factor(A);need(f0&&f1,'Elastik veya öngerilmeli rijitlik pozitif LDL pivot denetiminden geçmedi');
   const solve=(f,F)=>{const x=contact61rBack(f,F.map((v,i)=>v*S[i]));need(x,'Öngerilme çözümü başarısız');return Array.from(x,(v,i)=>v*S[i])};
   const lift=q=>d.T.map(r=>r.reduce((s,[j,c])=>s+c*q[j],0)),reduce=x=>{const y=Array(n).fill(0);d.T.forEach((r,i)=>r.forEach(([j,c])=>y[j]+=c*x[i]));return y};
-  const maxU=(u,k)=>u.reduce((v,x,i)=>d.translationAxes[i]===k?Math.max(v,Math.abs(x)):v,0),cases=[];
+  const maxU=(u,k)=>u.reduce((v,x,i)=>d.translationAxes[i]===k?Math.max(v,Math.abs(x)):v,0),cases=[],expectedLoads={};
   need(sp.directions?.length===2&&e.modes.length>=2&&sp.directions.every((a,k)=>a.axis===['X','Y'][k]&&a.modes.length===e.modes.length),'Modal atalet kaynağı');
   for(let k=0;k<2;k++){
    const axis=['X','Y'][k],j=e.modes.reduce((a,m,i)=>m.effectiveMassT[k]>e.modes[a].effectiveMassT[k]?i:a,0),m=e.modes[j],sa=sp.directions[k].modes[j];
    need(m.effectiveMassT[k]>1e-12&&m.lambda>0&&m.mode===sa.mode&&sa.SaG>=0&&finite(sa.SaG)&&m.fullVector.length===N&&m.reducedVector.length===n&&rel(lift(m.reducedVector),m.fullVector)<1e-7,'Baskın modal atalet vektörü');
    const coeff=m.participation[k]*sa.SaG*g,F=reduce(m.fullVector.map((v,i)=>v*d.fullMassDiagonal[i]*coeff)),expected=m.reducedVector.map(v=>v*coeff/m.lambda);
    need(F.every(finite)&&norm(F)>1e-12,'Sıfır/geçersiz modal atalet');
+   if(iterate)expectedLoads[axis]=F;
    const q0=solve(f0,F),q1=solve(f1,F),elasticError=rel(q0,expected),residual0=rel(sparse63eMV(K,q0),F),residual1=rel(sparse63eMV(A,q1),F);
    need(elasticError<2e-5&&residual0<1e-6&&residual1<1e-6,'Elastik özvektör veya öngerilmeli denge kapanmadı');
    // Independently assemble local material + geometric force and contact spring.
@@ -15071,7 +15145,7 @@ const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,cont
      firstFull:first,secondFull:second,parts:parts.map(({f,op,H})=>{const a=f.dofs.map(i=>first[i-1]),b=f.dofs.map(i=>second[i-1]);return {id:f.id,element:f.element,kind:f.kind,order:op.order,units:op.units,firstMaterial:op.evaluate(a).values,secondMaterial:op.evaluate(b).values,geometricGlobal:mv(H,b)}})});
    }
   }
-  return {...identity,scope,status:cases.some(c=>c.status==='FIXED_PRESTRESS_INCREMENT')?'FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC':'CONTACT_CHANGE_REJECTED',contactHash:contact.hash,frameCount:frames.length,shellCount:shells.length,geometricEntries:geo.length,minScaledElasticPivot:f0.min,minScaledPrestressedPivot:f1.min,stability,cases};
+  return {...identity,scope,status:cases.some(c=>c.status==='FIXED_PRESTRESS_INCREMENT')?'FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC':'CONTACT_CHANGE_REJECTED',contactHash:contact.hash,frameCount:frames.length,shellCount:shells.length,geometricEntries:geo.length,minScaledElasticPivot:f0.min,minScaledPrestressedPivot:f1.min,stability,cases,signedDemandReview:iterate?signedMaterialDemandRegister({cases,parts,base,contact,req,locks,expectedLoads,classes:r.classes}):null};
  }catch(err){return fail(err.message)}
 };
 
@@ -16946,23 +17020,45 @@ const miniCadDynamicProduct=(()=>{
      const signed=el('section','',it);signed.dataset.signedSectionReceipt='true';
      el('h4','İşaretli eşzamanlı malzeme kesitleri',signed);
      el('p','Yalnız tek yakınsayan modal artım + G+Q. Birleşik CQC zarfı veya betonarme tasarım kuvveti değildir.',signed);
+     const review=gs.signedDemandReview;
+     if(review){
+      const sr=el('p',review.acceptedCaseCount+'/4 yük durumunun eleman bazlı malzeme istemi izlenebilir. Normatif birleşim ve betonarme kapasitesi hesaplanmadı.',signed);sr.dataset.signedDemandReview='true';
+      for(const c of review.cases)if(c.status==='BLOCKED')el('p',c.caseId+' · istem incelemesi kapalı: '+c.reason,signed);
+     }
      const available=gs.cases.map(c=>c.iterative?.signedSectionReceipt).filter(q=>q?.status==='SIGNED_MATERIAL_SECTION_RECEIPT');
      for(const c of gs.cases){const q=c.iterative?.signedSectionReceipt;if(q?.status==='BLOCKED')el('p',c.axis+(c.sign>0?'+':'−')+' · kesit kaydı engellendi: '+q.reason,signed);}
      if(available.length){
       const field=(label,key)=>{const l=el('label',label+' ',signed);l.style.display='block';const x=el('select','',l);x.dataset.modalInspect=key;x.setAttribute('aria-label',label);return x};
       const cs=field('İşaretli yük durumu','signedCase'),ps=field('Malzeme kesit parçası','signedPart'),ss=field('Malzeme kesit istasyonu','signedStation'),info=el('p','',signed),values=el('div','',signed);values.dataset.signedSectionValues='true';
+      const critical=el('section','',signed);critical.dataset.signedDemandCritical='true';
       const owners=new Map(amBuild().elements.map(e=>[e.key,e]));
       for(const q of available)cs.add(new Option(q.caseId,q.caseId));
       const currentCase=()=>available.find(q=>q.caseId===cs.value);
       const currentPart=()=>currentCase()?.records.find(v=>v.id===ps.value);
       function showValues(){
-       values.replaceChildren();const q=currentCase(),v=currentPart(),st=v?.stations[Number(ss.value)];if(!q||!v||!st)return;
+       values.replaceChildren();critical.replaceChildren();const q=currentCase(),v=currentPart(),st=v?.stations[Number(ss.value)];if(!q||!v||!st)return;
        info.textContent=q.caseId+' · '+q.partCount+' parça / '+q.stationCount+' istasyon · konum '+st.xyzM.map(x=>x.toFixed(3)).join(', ')+' m';
        const t=el('table','',values);t.style.cssText='width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums';
        const row=(tag,cells)=>{const tr=el('tr','',t);for(const c of cells){const td=el(tag,c,tr);td.style.cssText='text-align:right;padding:4px 2px;border-bottom:1px solid #526475'}};
        row('th',['Bileşen','G+Q','Artım','Malzeme toplamı']);
        v.order.forEach((name,j)=>row('td',[name+' ('+v.units[j]+')',st.baseline[j].toFixed(3),st.increment[j].toFixed(3),st.material[j].toFixed(3)]));
        el('p','Geometrik global düğüm kuvvetleri JSON kaydında ayrı; bu tablo fiziksel ikinci mertebe kesitinin tamamı değildir. Kesin tasarım kapalı.',values);
+       const m=review?.cases.find(c=>c.caseId===q.caseId&&c.status==='TRACEABLE_MATERIAL_DEMAND_ONLY')?.members.find(e=>e.element===v.element);
+       if(!m){if(v.kind==='shell')el('p','Kabuk yerel eksenleri farklı olabileceğinden eleman geneli N/M uçları birleştirilmedi; yalnız seçilen Gauss istasyonu görüntülenir.',critical);return;}
+       el('h5','Eleman istemi · '+(owners.get(v.element)?.name??v.element),critical);
+       el('p',m.partCount+' parça · '+m.stationCount+' istasyon · '+(m.kind==='frame'?'Analitik çubuk bileşen uçları':'Yalnız Gauss örnekleri')+'. Bir değeri seçerek kendi eşzamanlı kesit vektörünü açın.',critical);
+       const ct=el('table','',critical);ct.style.cssText=t.style.cssText;
+       const head=el('tr','',ct);for(const k of ['Bileşen','En küçük','En büyük'])el('th',k,head);
+       for(const z of m.components){
+        const tr=el('tr','',ct);el('td',z.key+' ('+z.unit+')',tr);
+        for(const [key,label] of [['min','En küçük'],['max','En büyük']]){
+         const ref=z[key],cell=el('td','',tr),button=el('button',ref.value.toFixed(3),cell);button.type='button';button.dataset.demandComponent=z.key;button.dataset.demandExtreme=key;button.setAttribute('aria-label',z.key+' '+label);
+         button.style.cssText='width:100%;min-height:34px;font-variant-numeric:tabular-nums';
+         button.onclick=()=>{ps.value=ref.partId;fillStations();ss.value=String(ref.stationIndex);showValues()};
+        }
+       }
+       el('p','Her uç farklı bir fiziksel istasyonda olabilir. Birlikte kullanılacak N/V/M vektörü yalnız seçilen gerçek istasyondur; tasarım istemi değildir.',critical);
+
       }
       function fillStations(){const v=currentPart();ss.replaceChildren();if(v)for(const [i,st] of v.stations.entries())ss.add(new Option(v.kind==='frame'?(typeof st.at==='string'?st.at:'s='+st.s.toFixed(4)):'Gauss '+st.at,String(i)));showValues()}
       function fillParts(){const q=currentCase();ps.replaceChildren();if(q)for(const v of q.records){const name=owners.get(v.element);ps.add(new Option((name?name.floorName+' · '+name.name+' · ':'')+v.id,v.id))}fillStations()}

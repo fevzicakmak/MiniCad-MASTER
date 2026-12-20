@@ -56,6 +56,19 @@ def main():
         expect(signed.locator('[data-signed-section-values]')).to_contain_text('Malzeme toplamı')
         expect(signed.locator('[data-signed-section-values]')).to_contain_text(f"{part['stations'][1]['material'][0]:.3f}")
         expect(signed.locator('[data-signed-section-values]')).to_contain_text('Kesin tasarım kapalı')
+        review=geo['signedDemandReview']
+        assert review['acceptedCaseCount']>0 and not review['rcDesignAllowed'] and not review['capacityChecked']
+        expect(signed.locator('[data-signed-demand-review]')).to_contain_text(f"{review['acceptedCaseCount']}/4")
+        case=next(c for c in review['cases'] if c['caseId']==receipt['caseId'])
+        member=next(m for m in case['members'] if m['element']==part['element'])
+        ref=member['components'][0]['max']
+        critical=signed.locator('[data-signed-demand-critical]')
+        expect(critical).to_contain_text('Eleman istemi')
+        critical.locator('button[data-demand-component="N"][data-demand-extreme="max"]').click()
+        expect(signed.locator('select[data-modal-inspect="signedPart"]')).to_have_value(ref['partId'])
+        expect(signed.locator('select[data-modal-inspect="signedStation"]')).to_have_value(str(ref['stationIndex']))
+        expect(signed.locator('[data-signed-section-values]')).to_contain_text(f"{ref['value']:.3f}")
+
         expect(download).to_be_enabled()
 
         story=doc['storyResponse']

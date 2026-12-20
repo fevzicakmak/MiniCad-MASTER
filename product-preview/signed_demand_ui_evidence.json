@@ -1,0 +1,768 @@
+{
+  "baseCommit": "e2ceb89961fa1acd804421643f3284d079d23124",
+  "priorRemoteCI": {
+    "passed": 31,
+    "total": 31,
+    "productRun": 50660514719
+  },
+  "engineSha256": "52e27c72b95347464225912ea60588e35fb60725c13b2b1cd7cf1b102524ba20",
+  "productSha256": "e26af99dbff3990035c682a470393b6a869359071f78c519213ff1d33c191826",
+  "localNodeWorkflow": {
+    "passed": 58,
+    "total": 58,
+    "commands": [
+      {
+        "index": 1,
+        "command": "node product-preview/form_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 1.37
+      },
+      {
+        "index": 2,
+        "command": "node product-preview/form_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 3.6
+      },
+      {
+        "index": 3,
+        "command": "node product-preview/dynamic_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 3.05
+      },
+      {
+        "index": 4,
+        "command": "node product-preview/dynamic_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 14.82
+      },
+      {
+        "index": 5,
+        "command": "node product-preview/dynamic_engine_test.mjs R1 0.6",
+        "code": 0,
+        "seconds": 2.59
+      },
+      {
+        "index": 6,
+        "command": "node product-preview/adaptive_engine_test.mjs R1 16",
+        "code": 0,
+        "seconds": 2.74
+      },
+      {
+        "index": 7,
+        "command": "node product-preview/adaptive_engine_test.mjs R1 32",
+        "code": 0,
+        "seconds": 5.57
+      },
+      {
+        "index": 8,
+        "command": "node product-preview/adaptive_engine_test.mjs W2-offset 16",
+        "code": 0,
+        "seconds": 13.69
+      },
+      {
+        "index": 9,
+        "command": "node product-preview/story_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 3.46
+      },
+      {
+        "index": 10,
+        "command": "node product-preview/story_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 21.28
+      },
+      {
+        "index": 11,
+        "command": "node product-preview/modal_actions_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 4.08
+      },
+      {
+        "index": 12,
+        "command": "node product-preview/modal_actions_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 22.64
+      },
+      {
+        "index": 13,
+        "command": "node product-preview/combination_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 2.75
+      },
+      {
+        "index": 14,
+        "command": "node product-preview/combination_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 15.22
+      },
+      {
+        "index": 15,
+        "command": "node product-preview/reduction_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 5.48
+      },
+      {
+        "index": 16,
+        "command": "node product-preview/reduction_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 25.17
+      },
+      {
+        "index": 17,
+        "command": "node product-preview/physical_base_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 3.42
+      },
+      {
+        "index": 18,
+        "command": "node product-preview/physical_base_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 22.09
+      },
+      {
+        "index": 19,
+        "command": "node product-preview/additional_effects_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 4.26
+      },
+      {
+        "index": 20,
+        "command": "node product-preview/additional_effects_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 23.71
+      },
+      {
+        "index": 21,
+        "command": "node product-preview/eccentric_candidates_test.mjs",
+        "code": 0,
+        "seconds": 0.11
+      },
+      {
+        "index": 22,
+        "command": "node product-preview/story_irregularity_test.mjs",
+        "code": 0,
+        "seconds": 0.11
+      },
+      {
+        "index": 23,
+        "command": "node product-preview/modal_sufficiency_test.mjs",
+        "code": 0,
+        "seconds": 0.17
+      },
+      {
+        "index": 24,
+        "command": "node product-preview/drift_limit_test.mjs",
+        "code": 0,
+        "seconds": 0.17
+      },
+      {
+        "index": 25,
+        "command": "node product-preview/a1_amplification_test.mjs",
+        "code": 0,
+        "seconds": 0.12
+      },
+      {
+        "index": 26,
+        "command": "node product-preview/b3_geometry_test.mjs",
+        "code": 0,
+        "seconds": 0.12
+      },
+      {
+        "index": 27,
+        "command": "node product-preview/second_order_test.mjs",
+        "code": 0,
+        "seconds": 0.17
+      },
+      {
+        "index": 28,
+        "command": "node product-preview/vertical_requirement_test.mjs",
+        "code": 0,
+        "seconds": 0.17
+      },
+      {
+        "index": 29,
+        "command": "node product-preview/special_vertical_cluster_test.mjs",
+        "code": 0,
+        "seconds": 0.38
+      },
+      {
+        "index": 30,
+        "command": "node product-preview/special_vertical_inertia_test.mjs",
+        "code": 0,
+        "seconds": 0.16
+      },
+      {
+        "index": 31,
+        "command": "node product-preview/special_vertical_inertia_coverage_test.mjs",
+        "code": 0,
+        "seconds": 0.17
+      },
+      {
+        "index": 32,
+        "command": "node product-preview/special_vertical_force_bound_test.mjs",
+        "code": 0,
+        "seconds": 0.32
+      },
+      {
+        "index": 33,
+        "command": "node product-preview/special_vertical_modes_test.mjs",
+        "code": 0,
+        "seconds": 0.27
+      },
+      {
+        "index": 34,
+        "command": "node product-preview/special_vertical_static_test.mjs Long",
+        "code": 0,
+        "seconds": 3.37
+      },
+      {
+        "index": 35,
+        "command": "node product-preview/special_vertical_static_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 5.14
+      },
+      {
+        "index": 36,
+        "command": "node product-preview/special_vertical_static_test.mjs R1",
+        "code": 0,
+        "seconds": 1.35
+      },
+      {
+        "index": 37,
+        "command": "node product-preview/special_vertical_combination_test.mjs",
+        "code": 0,
+        "seconds": 0.17
+      },
+      {
+        "index": 38,
+        "command": "node product-preview/special_vertical_gap_plan_test.mjs",
+        "code": 0,
+        "seconds": 0.11
+      },
+      {
+        "index": 39,
+        "command": "node product-preview/special_vertical_gap_recovery_test.mjs",
+        "code": 0,
+        "seconds": 0.27
+      },
+      {
+        "index": 40,
+        "command": "node product-preview/special_vertical_coverage_test.mjs",
+        "code": 0,
+        "seconds": 0.17
+      },
+      {
+        "index": 41,
+        "command": "node product-preview/special_vertical_asymmetric_test.mjs",
+        "code": 0,
+        "seconds": 74.65
+      },
+      {
+        "index": 42,
+        "command": "node product-preview/special_vertical_prefix_test.mjs",
+        "code": 0,
+        "seconds": 8.73
+      },
+      {
+        "index": 43,
+        "command": "node product-preview/geometric_second_order_test.mjs R1",
+        "code": 0,
+        "seconds": 3.56
+      },
+      {
+        "index": 44,
+        "command": "node product-preview/geometric_second_order_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 18.54
+      },
+      {
+        "index": 45,
+        "command": "node product-preview/stability_diagnostic_test.mjs",
+        "code": 0,
+        "seconds": 0.17
+      },
+      {
+        "index": 46,
+        "command": "node product-preview/iterative_geometric_test.mjs R1 .01",
+        "code": 0,
+        "seconds": 5.35
+      },
+      {
+        "index": 47,
+        "command": "node product-preview/iterative_geometric_test.mjs W2-offset .01",
+        "code": 0,
+        "seconds": 25.62
+      },
+      {
+        "index": 48,
+        "command": "node product-preview/iterative_geometric_test.mjs W2-offset 1",
+        "code": 0,
+        "seconds": 29.77
+      },
+      {
+        "index": 49,
+        "command": "node product-preview/iterative_geometric_test.mjs R1 2.4",
+        "code": 0,
+        "seconds": 5.95
+      },
+      {
+        "index": 50,
+        "command": "node product-preview/iterative_geometric_test.mjs R1 3",
+        "code": 0,
+        "seconds": 15.0
+      },
+      {
+        "index": 51,
+        "command": "node product-preview/iterative_geometric_test.mjs W2-offset 3",
+        "code": 0,
+        "seconds": 39.36
+      },
+      {
+        "index": 52,
+        "command": "node product-preview/special_vertical_scaled_test.mjs",
+        "code": 0,
+        "seconds": 0.33
+      },
+      {
+        "index": 53,
+        "command": "node product-preview/special_vertical_eccentric_test.mjs",
+        "code": 0,
+        "seconds": 0.22
+      },
+      {
+        "index": 54,
+        "command": "node product-preview/special_vertical_engine_test.mjs Long",
+        "code": 0,
+        "seconds": 44.11
+      },
+      {
+        "index": 55,
+        "command": "node product-preview/special_vertical_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 2.54
+      },
+      {
+        "index": 56,
+        "command": "node product-preview/special_vertical_engine_test.mjs R1 3",
+        "code": 0,
+        "seconds": 2.33
+      },
+      {
+        "index": 57,
+        "command": "node product-preview/full_eccentric_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 4.72
+      },
+      {
+        "index": 58,
+        "command": "node product-preview/full_eccentric_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 19.45
+      }
+    ],
+    "affectedFinalReruns": [
+      {
+        "i": 0,
+        "command": "node product-preview/iterative_geometric_test.mjs R1 .01",
+        "code": 0,
+        "seconds": 6.58
+      },
+      {
+        "i": 1,
+        "command": "node product-preview/iterative_geometric_test.mjs W2-offset .01",
+        "code": 0,
+        "seconds": 28.47
+      },
+      {
+        "i": 3,
+        "command": "node product-preview/iterative_geometric_test.mjs R1 2.4",
+        "code": 0,
+        "seconds": 6.25
+      },
+      {
+        "i": 2,
+        "command": "node product-preview/iterative_geometric_test.mjs W2-offset 1",
+        "code": 0,
+        "seconds": 32.24
+      },
+      {
+        "i": 4,
+        "command": "node product-preview/iterative_geometric_test.mjs R1 3",
+        "code": 0,
+        "seconds": 15.13
+      },
+      {
+        "i": 5,
+        "command": "node product-preview/iterative_geometric_test.mjs W2-offset 3",
+        "code": 0,
+        "seconds": 35.0
+      }
+    ]
+  },
+  "demandReview": {
+    "cases": [
+      {
+        "model": "R1",
+        "scale": 0.01,
+        "demandStatus": "FOUR_TRACEABLE_MATERIAL_CASES",
+        "demandAccepted": 4,
+        "demandChecks": 1536,
+        "demandNegatives": [
+          "duplicate case",
+          "unlocked RC",
+          "stale source",
+          "wrong sign",
+          "wrong modal load",
+          "forged normative case",
+          "wrong contact",
+          "missing part",
+          "axis reversed",
+          "nonclosing material",
+          "consistent but forged demand",
+          "moved station"
+        ],
+        "sectionStations": 2240,
+        "sectionChecks": 78780,
+        "independentChecks": 3068,
+        "cases": [
+          {
+            "axis": 0,
+            "sign": -1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 0,
+            "sign": 1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 1,
+            "sign": -1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 1,
+            "sign": 1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          }
+        ]
+      },
+      {
+        "model": "W2-offset",
+        "scale": 0.01,
+        "demandStatus": "FOUR_TRACEABLE_MATERIAL_CASES",
+        "demandAccepted": 4,
+        "demandChecks": 4992,
+        "demandNegatives": [
+          "duplicate case",
+          "unlocked RC",
+          "stale source",
+          "wrong sign",
+          "wrong modal load",
+          "forged normative case",
+          "wrong contact",
+          "missing part",
+          "axis reversed",
+          "nonclosing material",
+          "consistent but forged demand",
+          "moved station"
+        ],
+        "sectionStations": 5200,
+        "sectionChecks": 178848,
+        "independentChecks": 6032,
+        "cases": [
+          {
+            "axis": 0,
+            "sign": -1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 0,
+            "sign": 1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 1,
+            "sign": -1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 1,
+            "sign": 1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          }
+        ]
+      },
+      {
+        "model": "W2-offset",
+        "scale": 1,
+        "demandStatus": "FOUR_TRACEABLE_MATERIAL_CASES",
+        "demandAccepted": 4,
+        "demandChecks": 4992,
+        "demandNegatives": [
+          "duplicate case",
+          "unlocked RC",
+          "stale source",
+          "wrong sign",
+          "wrong modal load",
+          "forged normative case",
+          "wrong contact",
+          "missing part",
+          "axis reversed",
+          "nonclosing material",
+          "consistent but forged demand",
+          "moved station"
+        ],
+        "sectionStations": 5203,
+        "sectionChecks": 178911,
+        "independentChecks": 6032,
+        "cases": [
+          {
+            "axis": 0,
+            "sign": -1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 0,
+            "sign": 1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 1,
+            "sign": -1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 1,
+            "sign": 1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          }
+        ]
+      },
+      {
+        "model": "R1",
+        "scale": 2.4,
+        "demandStatus": "FOUR_TRACEABLE_MATERIAL_CASES",
+        "demandAccepted": 4,
+        "demandChecks": 1536,
+        "demandNegatives": [
+          "duplicate case",
+          "unlocked RC",
+          "stale source",
+          "wrong sign",
+          "wrong modal load",
+          "forged normative case",
+          "wrong contact",
+          "missing part",
+          "axis reversed",
+          "nonclosing material",
+          "consistent but forged demand",
+          "moved station"
+        ],
+        "sectionStations": 2240,
+        "sectionChecks": 78780,
+        "independentChecks": 3068,
+        "cases": [
+          {
+            "axis": 0,
+            "sign": -1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 0,
+            "sign": 1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 1,
+            "sign": -1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 1,
+            "sign": 1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          }
+        ]
+      },
+      {
+        "model": "R1",
+        "scale": 3,
+        "demandStatus": "BLOCKED",
+        "demandAccepted": 0,
+        "demandChecks": 0,
+        "demandNegatives": [],
+        "sectionStations": 0,
+        "sectionChecks": 0,
+        "independentChecks": 0,
+        "cases": [
+          {
+            "axis": 0,
+            "sign": -1,
+            "status": "BLOCKED",
+            "reason": "Yük artımı yakınsamadı: Artım kalanı azalmadı",
+            "signedSectionStatus": null
+          },
+          {
+            "axis": 0,
+            "sign": 1,
+            "status": "BLOCKED",
+            "reason": "Yük artımı yakınsamadı: Artım kalanı azalmadı",
+            "signedSectionStatus": null
+          },
+          {
+            "axis": 1,
+            "sign": -1,
+            "status": "BLOCKED",
+            "reason": "Yük artımı yakınsamadı: Artım kalanı azalmadı",
+            "signedSectionStatus": null
+          },
+          {
+            "axis": 1,
+            "sign": 1,
+            "status": "BLOCKED",
+            "reason": "Yük artımı yakınsamadı: Artım kalanı azalmadı",
+            "signedSectionStatus": null
+          }
+        ]
+      },
+      {
+        "model": "W2-offset",
+        "scale": 3,
+        "demandStatus": "PARTIAL_TRACEABLE_MATERIAL_CASES",
+        "demandAccepted": 3,
+        "demandChecks": 3744,
+        "demandNegatives": [
+          "duplicate case",
+          "unlocked RC",
+          "stale source",
+          "wrong sign",
+          "wrong modal load",
+          "forged normative case",
+          "wrong contact",
+          "missing part",
+          "axis reversed",
+          "nonclosing material",
+          "consistent but forged demand",
+          "moved station"
+        ],
+        "sectionStations": 3895,
+        "sectionChecks": 134031,
+        "independentChecks": 4524,
+        "cases": [
+          {
+            "axis": 0,
+            "sign": -1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 0,
+            "sign": 1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          },
+          {
+            "axis": 1,
+            "sign": -1,
+            "status": "BLOCKED",
+            "reason": "Yük artımı yakınsamadı: Artım kalanı azalmadı",
+            "signedSectionStatus": null
+          },
+          {
+            "axis": 1,
+            "sign": 1,
+            "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+            "reason": null,
+            "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT"
+          }
+        ]
+      }
+    ],
+    "accepted": 19,
+    "attempted": 24,
+    "criticalPointerComparisons": 16800,
+    "negativeTests": 60,
+    "sourceStations": 18778,
+    "frameOnlyCriticalReview": true,
+    "shellAggregation": false,
+    "rcDesignAllowed": false,
+    "normativeCombinationVerified": false
+  },
+  "ui": {
+    "contextControlHeightPx": 44,
+    "mobileNumberWidthPx": 68,
+    "viewportsForCI": [
+      [
+        320,
+        568
+      ],
+      [
+        375,
+        667
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        667,
+        375
+      ],
+      [
+        844,
+        390
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        1024,
+        768
+      ]
+    ],
+    "staticContract": "PASS",
+    "baseEngineScriptsByteIdentical": true,
+    "sourceGeneratedEngineIdentical": true,
+    "realBrowserLocal": "NOT_RUN_CHROMIUM_EXECUTABLE_MISSING_EXIT_127",
+    "physicalIOS": "NOT_RUN"
+  },
+  "dynamicBrowserLocal": "NOT_RUN_CHROMIUM_EXECUTABLE_MISSING_EXIT_127",
+  "remoteCIForNewCommit": "PENDING_PUSH",
+  "designLocksPreserved": true
+}

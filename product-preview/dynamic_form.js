@@ -1869,23 +1869,45 @@ const miniCadDynamicProduct=(()=>{
      const signed=el('section','',it);signed.dataset.signedSectionReceipt='true';
      el('h4','İşaretli eşzamanlı malzeme kesitleri',signed);
      el('p','Yalnız tek yakınsayan modal artım + G+Q. Birleşik CQC zarfı veya betonarme tasarım kuvveti değildir.',signed);
+     const review=gs.signedDemandReview;
+     if(review){
+      const sr=el('p',review.acceptedCaseCount+'/4 yük durumunun eleman bazlı malzeme istemi izlenebilir. Normatif birleşim ve betonarme kapasitesi hesaplanmadı.',signed);sr.dataset.signedDemandReview='true';
+      for(const c of review.cases)if(c.status==='BLOCKED')el('p',c.caseId+' · istem incelemesi kapalı: '+c.reason,signed);
+     }
      const available=gs.cases.map(c=>c.iterative?.signedSectionReceipt).filter(q=>q?.status==='SIGNED_MATERIAL_SECTION_RECEIPT');
      for(const c of gs.cases){const q=c.iterative?.signedSectionReceipt;if(q?.status==='BLOCKED')el('p',c.axis+(c.sign>0?'+':'−')+' · kesit kaydı engellendi: '+q.reason,signed);}
      if(available.length){
       const field=(label,key)=>{const l=el('label',label+' ',signed);l.style.display='block';const x=el('select','',l);x.dataset.modalInspect=key;x.setAttribute('aria-label',label);return x};
       const cs=field('İşaretli yük durumu','signedCase'),ps=field('Malzeme kesit parçası','signedPart'),ss=field('Malzeme kesit istasyonu','signedStation'),info=el('p','',signed),values=el('div','',signed);values.dataset.signedSectionValues='true';
+      const critical=el('section','',signed);critical.dataset.signedDemandCritical='true';
       const owners=new Map(amBuild().elements.map(e=>[e.key,e]));
       for(const q of available)cs.add(new Option(q.caseId,q.caseId));
       const currentCase=()=>available.find(q=>q.caseId===cs.value);
       const currentPart=()=>currentCase()?.records.find(v=>v.id===ps.value);
       function showValues(){
-       values.replaceChildren();const q=currentCase(),v=currentPart(),st=v?.stations[Number(ss.value)];if(!q||!v||!st)return;
+       values.replaceChildren();critical.replaceChildren();const q=currentCase(),v=currentPart(),st=v?.stations[Number(ss.value)];if(!q||!v||!st)return;
        info.textContent=q.caseId+' · '+q.partCount+' parça / '+q.stationCount+' istasyon · konum '+st.xyzM.map(x=>x.toFixed(3)).join(', ')+' m';
        const t=el('table','',values);t.style.cssText='width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums';
        const row=(tag,cells)=>{const tr=el('tr','',t);for(const c of cells){const td=el(tag,c,tr);td.style.cssText='text-align:right;padding:4px 2px;border-bottom:1px solid #526475'}};
        row('th',['Bileşen','G+Q','Artım','Malzeme toplamı']);
        v.order.forEach((name,j)=>row('td',[name+' ('+v.units[j]+')',st.baseline[j].toFixed(3),st.increment[j].toFixed(3),st.material[j].toFixed(3)]));
        el('p','Geometrik global düğüm kuvvetleri JSON kaydında ayrı; bu tablo fiziksel ikinci mertebe kesitinin tamamı değildir. Kesin tasarım kapalı.',values);
+       const m=review?.cases.find(c=>c.caseId===q.caseId&&c.status==='TRACEABLE_MATERIAL_DEMAND_ONLY')?.members.find(e=>e.element===v.element);
+       if(!m){if(v.kind==='shell')el('p','Kabuk yerel eksenleri farklı olabileceğinden eleman geneli N/M uçları birleştirilmedi; yalnız seçilen Gauss istasyonu görüntülenir.',critical);return;}
+       el('h5','Eleman istemi · '+(owners.get(v.element)?.name??v.element),critical);
+       el('p',m.partCount+' parça · '+m.stationCount+' istasyon · '+(m.kind==='frame'?'Analitik çubuk bileşen uçları':'Yalnız Gauss örnekleri')+'. Bir değeri seçerek kendi eşzamanlı kesit vektörünü açın.',critical);
+       const ct=el('table','',critical);ct.style.cssText=t.style.cssText;
+       const head=el('tr','',ct);for(const k of ['Bileşen','En küçük','En büyük'])el('th',k,head);
+       for(const z of m.components){
+        const tr=el('tr','',ct);el('td',z.key+' ('+z.unit+')',tr);
+        for(const [key,label] of [['min','En küçük'],['max','En büyük']]){
+         const ref=z[key],cell=el('td','',tr),button=el('button',ref.value.toFixed(3),cell);button.type='button';button.dataset.demandComponent=z.key;button.dataset.demandExtreme=key;button.setAttribute('aria-label',z.key+' '+label);
+         button.style.cssText='width:100%;min-height:34px;font-variant-numeric:tabular-nums';
+         button.onclick=()=>{ps.value=ref.partId;fillStations();ss.value=String(ref.stationIndex);showValues()};
+        }
+       }
+       el('p','Her uç farklı bir fiziksel istasyonda olabilir. Birlikte kullanılacak N/V/M vektörü yalnız seçilen gerçek istasyondur; tasarım istemi değildir.',critical);
+
       }
       function fillStations(){const v=currentPart();ss.replaceChildren();if(v)for(const [i,st] of v.stations.entries())ss.add(new Option(v.kind==='frame'?(typeof st.at==='string'?st.at:'s='+st.s.toFixed(4)):'Gauss '+st.at,String(i)));showValues()}
       function fillParts(){const q=currentCase();ps.replaceChildren();if(q)for(const v of q.records){const name=owners.get(v.element);ps.add(new Option((name?name.floorName+' · '+name.name+' · ':'')+v.id,v.id))}fillStations()}

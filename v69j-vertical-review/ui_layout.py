@@ -29,10 +29,11 @@ header>button{font-size:13px;min-height:40px;padding:8px 12px;background:#263a4a
 #status{background:#1b2a39;font-size:12px;line-height:1.35;min-height:24px;max-height:46px;overflow:auto;padding:5px 10px}
 #propertyArea{background:#1b2a39;border-top:1px solid #314352;min-width:0;flex-shrink:0}
 #propertyTitle{color:#9ee2d2;font-size:12px;font-weight:600;padding:6px 10px 2px}
-#panel{background:transparent;padding:5px 10px;min-height:34px;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:thin}
+#panel{background:transparent;padding:5px 10px;min-height:34px;gap:6px;align-items:flex-end;overflow-x:auto;scrollbar-width:thin}
 #panel label{font-size:11px;color:#adc5d3;display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}
-#panel label[hidden]{display:none}#panel input,#panel select{font-size:16px;min-height:33px;padding:5px 6px;background:#273a4c;width:58px;border-radius:6px}
-#panel select{width:auto;max-width:150px}#panel button{font-size:12px;min-height:34px;padding:6px 8px;flex:0 0 auto;white-space:nowrap}
+#panel label[hidden]{display:none}#panel input,#panel select{font-size:16px;height:44px;min-height:44px;padding:5px 6px;background:#273a4c;width:68px;border-radius:6px}
+#panel #offset,#panel #axisMove,#panel #grid{width:68px}
+#panel select{width:132px;max-width:150px}#panel button{font-size:12px;height:44px;min-height:44px;min-width:44px;padding:6px 8px;flex:0 0 auto;white-space:nowrap}
 #panel button[hidden]{display:none}
 #tools{order:4;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px 8px 6px;background:#1b2a39;border-top:1px solid #314352;overflow:visible;flex-shrink:0}
 #tools button{min-width:0;height:48px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border:1px solid transparent;background:transparent;color:#b9d2df;font-size:11px;padding:3px 1px;line-height:1.1}
@@ -78,13 +79,14 @@ header{padding:10px 14px}#brand b{font-size:23px}#workspaceBar{flex-direction:ro
 #tools button{height:62px;font-size:13px;gap:4px}#tools button svg{width:26px;height:26px}
 #drawingArea{order:4;flex-direction:row}#propertyArea{flex:0 0 clamp(205px,24vw,300px);border-left:1px solid #314352;border-top:0;overflow:auto;scrollbar-width:thin}
 #propertyTitle{padding:14px 12px 6px;font-size:15px}
-#panel{display:flex;flex-wrap:wrap;overflow:visible;align-content:flex-start;align-items:flex-start;padding:8px 12px}
-#panel label{flex:1 1 80px;min-width:0;font-size:12px}#panel input{width:100%}
+#panel{display:flex;flex-wrap:wrap;overflow:visible;align-content:flex-start;align-items:flex-end;padding:8px 12px}
+#panel label{flex:1 1 80px;min-width:0;font-size:12px}#panel input,#panel #offset,#panel #axisMove,#panel #grid{width:100%}
 #panel select{max-width:100%;width:100%}#panel button{flex:1 1 auto;white-space:normal}
 #panel .deleteSelected{flex:1 1 100%}
 #manager:has(.floorHead){inset:14px 10px;max-width:720px}
 }
 @media(max-height:470px) and (max-width:839px){#tools button{height:36px;flex-direction:row}#tools button svg{width:17px;height:17px}#brand b{font-size:16px}#status{max-height:30px}}
+@media(max-height:470px) and (min-width:650px){#tools{grid-template-columns:repeat(10,minmax(0,1fr))}#tools button{height:44px;flex-direction:column}#tools button svg{width:18px;height:18px}}
 """
     swap('</style>\n<header>',css+'</style>\n<header>')
     start=html.index('<header>')

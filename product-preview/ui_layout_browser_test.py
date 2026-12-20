@@ -80,7 +80,7 @@ def assert_widths(page,width):
             body:document.body.scrollWidth,toolbar:toolbar.scrollWidth,client:toolbar.clientWidth,
             buttonRects:Array.from(toolbar.querySelectorAll('button')).map(b=>{
                 const t=b.getBoundingClientRect();
-                return {name:b.textContent,left:t.left-r.left,right:t.right-r.left,width:t.width};
+                return {name:b.textContent,left:t.left-r.left,right:t.right-r.left,width:t.width,height:t.height,top:t.top-r.top};
             }),
             managerRect:manager.hidden?null:{left:manager.getBoundingClientRect().left,right:manager.getBoundingClientRect().right}
         };
@@ -89,11 +89,67 @@ def assert_widths(page,width):
     assert dimensions['doc']<=width+1 and dimensions['body']<=width+1,dimensions
     assert dimensions['toolbar']<=dimensions['client']+1,dimensions
     assert all(x['width']>0 and x['left']>=-1 and x['right']<=dimensions['client']+1 for x in dimensions['buttonRects']),dimensions
+    buttons=dimensions['buttonRects']
+    assert len(buttons)==len(EXPECTED_TOOLS),dimensions
+    # A responsive strip may change the number of rows, not the button sizes.
+    assert max(x['width'] for x in buttons)-min(x['width'] for x in buttons)<=1,dimensions
+    assert max(x['height'] for x in buttons)-min(x['height'] for x in buttons)<=1,dimensions
     if dimensions['managerRect'] is not None:
         assert dimensions['managerRect']['left']>=-1 and dimensions['managerRect']['right']<=width+1,dimensions
 
+def assert_context_alignment(page,width,height):
+    # Exercise the real controls for each modelling mode, not just the empty
+    # initial selection. Horizontal scrolling of a populated compact panel is
+    # intentional; unequal control heights or row baselines are not.
+    wide=width>=840 and height>=510
+    upper=page.evaluate("""()=>{
+        const boxes=selector=>Array.from(document.querySelectorAll(selector)).map(el=>{
+            const r=el.getBoundingClientRect();return {w:r.width,h:r.height,t:r.top,b:r.bottom,l:r.left,r:r.right};
+        });
+        return {header:boxes('header > button'),floor:boxes('#floorWrap,#addfloor'),views:boxes('#views > button')};
+    }""")
+    for group in upper.values():
+        assert all(x['l']>=-1 and x['r']<=width+1 and x['h']>0 for x in group),upper
+        assert max(x['h'] for x in group)-min(x['h'] for x in group)<=1,upper
+    # Header labels may have different intrinsic widths; the three view
+    # tabs and the two icon actions are equal-width groups by design.
+    for group in (upper['views'][:3],upper['views'][3:]):
+        assert max(x['w'] for x in group)-min(x['w'] for x in group)<=1,upper
+    rows=page.locator('#tools').evaluate("""el=>new Set([...el.querySelectorAll('button')].map(b=>Math.round(b.getBoundingClientRect().top))).size""")
+    assert rows==(1 if wide or (width>=650 and height<=470) else 2),(width,height,rows)
+    for tool in EXPECTED_TOOLS:
+        page.locator('#tools').get_by_role('button',name=tool,exact=True).click()
+        sizes=page.locator('#panel').evaluate("""p=>{
+            const r=p.getBoundingClientRect();
+            const controls=[...p.querySelectorAll('input,select,button')].map(e=>{
+                const q=e.getBoundingClientRect();return {tag:e.tagName,w:q.width,h:q.height,t:q.top,b:q.bottom,l:q.left,r:q.right,name:e.id||e.textContent};
+            }).filter(x=>x.w>0&&x.h>0);
+            return {l:r.left,r:r.right,client:p.clientWidth,scroll:p.scrollWidth,controls};
+        }""")
+        controls=sizes['controls']
+        assert sizes['l']>=-1 and sizes['r']<=width+1,(tool,sizes)
+        assert all(abs(x['h']-44)<=1 and x['w']>=43 for x in controls),(tool,sizes)
+        for i,a in enumerate(controls):
+            for b in controls[i+1:]:
+                # Controls sharing a physical row must line up at their bottoms.
+                if min(a['b'],b['b'])-max(a['t'],b['t'])>1:
+                    assert abs(a['b']-b['b'])<=1,(tool,sizes)
+        if not wide:
+            assert all(abs(x['w']-68)<=1 for x in controls if x['tag']=='INPUT'),(tool,sizes)
+            if sizes['scroll']>sizes['client']+1:
+                reachable=page.locator('#panel').evaluate("""p=>{
+                    p.scrollLeft=p.scrollWidth;
+                    const max=Math.max(...[...p.querySelectorAll('input,select,button')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0).map(r=>r.right));
+                    const ok=max<=p.getBoundingClientRect().right+1;p.scrollLeft=0;return ok;
+                }""")
+                assert reachable,(tool,sizes)
+        else:
+            assert sizes['scroll']<=sizes['client']+1,(tool,sizes)
+        assert_widths(page,width)
+    page.locator('#tools').get_by_role('button',name='Seç',exact=True).click()
+
 def responsive_viewports(browser,html):
-    for width,height,mobile in [(390,844,True),(768,1024,True),(1024,768,False)]:
+    for width,height,mobile in [(320,568,True),(375,667,True),(390,844,True),(667,375,True),(844,390,True),(768,1024,True),(1024,768,False)]:
         page=browser.new_page(viewport={'width':width,'height':height},is_mobile=mobile,has_touch=mobile)
         page.evaluate("""()=>Object.defineProperty(window,'localStorage',{value:{
             getItem:()=>null,setItem:()=>{},removeItem:()=>{}
@@ -102,6 +158,7 @@ def responsive_viewports(browser,html):
         expect(page.locator('#tools')).to_be_visible()
         assert [x.strip() for x in page.locator('#tools button:visible').all_text_contents()]==EXPECTED_TOOLS
         assert_widths(page,width)
+        assert_context_alignment(page,width,height)
         page.locator('#addfloor').click()
         mgr=page.locator('#manager')
         expect(mgr.get_by_role('heading',name='Kat yönetimi',exact=True)).to_be_visible()
@@ -117,7 +174,7 @@ def responsive_viewports(browser,html):
         expect(page.locator('#analysisMenu')).to_have_attribute('aria-expanded','false')
         assert_widths(page,width)
         page.close()
-        print(f'{width}×{height}: no page/toolbar horizontal overflow, floor manager/copy and analysis menu fit.')
+        print(f'{width}×{height}: equal tool cells, aligned upper and contextual controls, no page overflow; floor manager/copy and analysis menu fit.')
 
 def run_browser(html):
     with sync_playwright() as pw:

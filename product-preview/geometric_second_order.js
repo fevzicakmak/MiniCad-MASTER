@@ -44,13 +44,14 @@ const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,cont
   const f0=factor(K),f1=factor(A);need(f0&&f1,'Elastik veya öngerilmeli rijitlik pozitif LDL pivot denetiminden geçmedi');
   const solve=(f,F)=>{const x=contact61rBack(f,F.map((v,i)=>v*S[i]));need(x,'Öngerilme çözümü başarısız');return Array.from(x,(v,i)=>v*S[i])};
   const lift=q=>d.T.map(r=>r.reduce((s,[j,c])=>s+c*q[j],0)),reduce=x=>{const y=Array(n).fill(0);d.T.forEach((r,i)=>r.forEach(([j,c])=>y[j]+=c*x[i]));return y};
-  const maxU=(u,k)=>u.reduce((v,x,i)=>d.translationAxes[i]===k?Math.max(v,Math.abs(x)):v,0),cases=[];
+  const maxU=(u,k)=>u.reduce((v,x,i)=>d.translationAxes[i]===k?Math.max(v,Math.abs(x)):v,0),cases=[],expectedLoads={};
   need(sp.directions?.length===2&&e.modes.length>=2&&sp.directions.every((a,k)=>a.axis===['X','Y'][k]&&a.modes.length===e.modes.length),'Modal atalet kaynağı');
   for(let k=0;k<2;k++){
    const axis=['X','Y'][k],j=e.modes.reduce((a,m,i)=>m.effectiveMassT[k]>e.modes[a].effectiveMassT[k]?i:a,0),m=e.modes[j],sa=sp.directions[k].modes[j];
    need(m.effectiveMassT[k]>1e-12&&m.lambda>0&&m.mode===sa.mode&&sa.SaG>=0&&finite(sa.SaG)&&m.fullVector.length===N&&m.reducedVector.length===n&&rel(lift(m.reducedVector),m.fullVector)<1e-7,'Baskın modal atalet vektörü');
    const coeff=m.participation[k]*sa.SaG*g,F=reduce(m.fullVector.map((v,i)=>v*d.fullMassDiagonal[i]*coeff)),expected=m.reducedVector.map(v=>v*coeff/m.lambda);
    need(F.every(finite)&&norm(F)>1e-12,'Sıfır/geçersiz modal atalet');
+   if(iterate)expectedLoads[axis]=F;
    const q0=solve(f0,F),q1=solve(f1,F),elasticError=rel(q0,expected),residual0=rel(sparse63eMV(K,q0),F),residual1=rel(sparse63eMV(A,q1),F);
    need(elasticError<2e-5&&residual0<1e-6&&residual1<1e-6,'Elastik özvektör veya öngerilmeli denge kapanmadı');
    // Independently assemble local material + geometric force and contact spring.
@@ -70,6 +71,6 @@ const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,cont
      firstFull:first,secondFull:second,parts:parts.map(({f,op,H})=>{const a=f.dofs.map(i=>first[i-1]),b=f.dofs.map(i=>second[i-1]);return {id:f.id,element:f.element,kind:f.kind,order:op.order,units:op.units,firstMaterial:op.evaluate(a).values,secondMaterial:op.evaluate(b).values,geometricGlobal:mv(H,b)}})});
    }
   }
-  return {...identity,scope,status:cases.some(c=>c.status==='FIXED_PRESTRESS_INCREMENT')?'FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC':'CONTACT_CHANGE_REJECTED',contactHash:contact.hash,frameCount:frames.length,shellCount:shells.length,geometricEntries:geo.length,minScaledElasticPivot:f0.min,minScaledPrestressedPivot:f1.min,stability,cases};
+  return {...identity,scope,status:cases.some(c=>c.status==='FIXED_PRESTRESS_INCREMENT')?'FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC':'CONTACT_CHANGE_REJECTED',contactHash:contact.hash,frameCount:frames.length,shellCount:shells.length,geometricEntries:geo.length,minScaledElasticPivot:f0.min,minScaledPrestressedPivot:f1.min,stability,cases,signedDemandReview:iterate?signedMaterialDemandRegister({cases,parts,base,contact,req,locks,expectedLoads,classes:r.classes}):null};
  }catch(err){return fail(err.message)}
 };
