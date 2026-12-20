@@ -1521,9 +1521,15 @@ const miniCadDynamicProduct=(()=>{
       const tm=sys.targetedModes;
       if(tm?.status==='MATCHED_RITZ_PARTIAL_SPECTRUM'){
        el('p','Yerel uyarı: '+tm.modes.length+' iki aramada eşleşen mod · kısıtlı yerel kütle payı %'+(100*tm.retainedLocalMassRatio).toFixed(2)+' · '+tm.excluded.length+' dışlanan mod. Tam yerel talep değildir.',section);
+       el('p','Gözlenen yakın/tekrarlı özuzay: '+tm.matchedClusterCount+' eşleşti / '+tm.clusters.length+' grup. Özdeğer çokluğu ve eksiksiz yerel talep doğrulanmadı.',section);
        const my=tm.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(v=>v.key==='My')})));
        const lc=my.reduce((a,b)=>b.c.localCqc>a.c.localCqc?b:a),fc=my.reduce((a,b)=>b.c.fullCqc>a.c.fullCqc?b:a);
        el('p','Eşleşmiş modlar · My yerel kütle uyarısı CQC '+lc.c.localCqc.toFixed(3)+' kNm ('+lc.id+' / '+lc.at+') · tüm kütle uyarısı CQC '+fc.c.fullCqc.toFixed(3)+' kNm ('+fc.id+' / '+fc.at+'). Genlikler toplanmaz.',section);
+       const bounds=my.filter(v=>v.c.conditionalForceBound);
+       if(bounds.length===my.length){const b=bounds.reduce((a,v)=>v.c.conditionalForceBound.fullUpper>a.c.conditionalForceBound.fullUpper?v:a);
+        el('p','My koşullu toplam / kalan mod üst sınırı (T ≤ 3 s): '+b.c.conditionalForceBound.fullUpper.toFixed(3)+' kNm (tüm kütle uyarısı, '+b.id+' / '+b.at+'). Toplam rijitliğin pozitif ve parça enerjisini kapsaması koşuluyla; doğrulanmış hata veya tasarım zarfı değildir.',section);}
+       else el('p','Koşullu kuvvet sınırı yalnız '+bounds.length+'/'+my.length+' My istasyonunda hesaplanabildi; eksiksiz sınır yok.',section);
+
       }
       else if(tm)el('p','Yerel uyarı modu tanısı: '+(tm.reason??tm.status),section);
       for(const p of sys.parts)for(const st of p.stations){const c=st.components.find(v=>v.key==='My');el('p',p.id+' / '+st.at+' · My Z CQC (tüm kütle uyarısı, tutulan modlar) '+c.fullCqc.toFixed(3)+' kNm · G+Q ±0,3Z ['+c.partialMin.toFixed(3)+'; '+c.partialMax.toFixed(3)+'] kNm',section)}

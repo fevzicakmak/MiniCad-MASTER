@@ -33571,12 +33571,12 @@
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "0bd52865cec7d69cc387af1d10623cdfb9e8ec4dc4d0f364a2b736002edf8662",
+    "product-preview/dynamic_form.js": "dfe145a0a0fb68f3a52c89520fc4ef1e50fc5d1d14a3f83c766faeac111fbbc8",
     "product-preview/reduction_engine_test.mjs": "11e3490fc1fdcc744937b678fe9423373ecb1d6f46c844b8708b3ef832af35f0",
     "product-preview/dynamic_browser_test.py": "74260658cb68334c7ed39249bbdcd89df1d811ae9aa8a5b8c05218c5652af636",
-    ".github/workflows/product-preview.yml": "c76dc19b9f365ec14253c22ad473a0e18884e374904f872076349a143f98cc6d",
+    ".github/workflows/product-preview.yml": "78160c6c560f4c9515da4bca16213e8bca100fcbdc856a66674766ca78a24830",
     "v69j-vertical-review/worker_test.py": "c50d415311a57a609e18b9f4aa177d6fd76709af594cd66a6bb3b09b433dd3cc",
-    "product-preview/index.html": "0235ebf81a84ef6258942364d4b391d22e4a270ab3ea8acae81bfc6f91e3ea46",
+    "product-preview/index.html": "28249013a4f8e8a68bc761df9b164660d27487b07095a09665cc8a3f451454ba",
     "product-preview/build.py": "ef231abf97b84299055ff0c42ae3f0232551e7c27f1cc106a761d414b508bd43",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
     "product-preview/dynamic_engine_test.mjs": "0d7f72367ebff7b97f4646c88eb33e382a495bd499871aa6c55695a461bd4e3d",
@@ -33605,10 +33605,12 @@
     "product-preview/second_order_test.mjs": "759d3e9df2f7b94b6c3f8eabaf7fa4a53745030bd9bd1bf2552341e2627def73",
     "product-preview/vertical_requirement.js": "900095aa5cf1abfc7cc4fe2dcc3e14196fe0a51d8dd61fdca52cf9f85fb3fe66",
     "product-preview/vertical_requirement_test.mjs": "c0ef902239bc6cacc81ce1879c0a6191001af66315a58b22870b0c807e6e7482",
-    "product-preview/special_vertical_modes_test.mjs": "3b633a0fe0c415c50c057c30b0126ff3ec3bd1f56d3deccbac794c7932c69c95",
-    "product-preview/special_vertical_modes.js": "e0ad4f116eef152fcbc4d88f05ccfcc6b47db350c6ddf244f9d7a520738e2b11",
-    "product-preview/special_vertical_browser_test.py": "33a90bd8886de0f0a7c9413519f626bd3be40e4f9e2b5f2b9554bc1dabde187f",
-    "product-preview/special_vertical_engine_test.mjs": "f6fa56de21ef0819fda7b52b53f881ec8d51e574f109f3c74a9f48e32f667bbb"
+    "product-preview/special_vertical_force_bound_test.mjs": "f258792e0183350762a6a9d9289ae78fbbecbab086ce0a08f08ab9320addf8e8",
+    "product-preview/special_vertical_cluster_test.mjs": "96e9d0aff26a0c806f29b0cbe19eccdd9ee122cdb4767fe25daee781b5ad547a",
+    "product-preview/special_vertical_modes_test.mjs": "9cceb985746b71c9e544beed2925c7cc8711da67d5f9c8a6bea89292a2e5f992",
+    "product-preview/special_vertical_modes.js": "6b5150575739f26abb99cce7a0215200dbdd536ffd45fbd366adaa8eb8a8a111",
+    "product-preview/special_vertical_browser_test.py": "fa0268fc3aad6b88a56c09922874604a14b0281fce17e77f39e5b368c0d2c8ce",
+    "product-preview/special_vertical_engine_test.mjs": "033a27066d7a4b7e8e5265e58a4ba3e6eb8bad62b6250db34b441edc864ddfc9"
   },
   "previousModelEvidenceSource": "20963272d3aaa6c104cb60c24d227516c02a3f52",
   "reductionModels": [
@@ -42308,6 +42310,1084 @@
       "Repeated/near eigenspaces and unmatched modes remain excluded; no complete local demand or omitted force bound.",
       "Full and local excitation CQC are separate diagnostics, not added together or to baseline.",
       "Same contact G+Q partial diagnostic only; full 4.11/4.12, P-Delta, concrete design and independent/device verification remain open."
+    ]
+  },
+  "specialVerticalClusterBound20261220": {
+    "sourceCommit": "cfe8f7be49251dc746ef7ab11041984b0c3ea537",
+    "priorCI": {
+      "success": 31,
+      "total": 31,
+      "browserRun": "50620438439"
+    },
+    "scope": "Observed clustered eigenpairs and conditional in-domain physical total/any-subset bounds only; no verified local completeness or true omitted-mode force error.",
+    "clusterUnit": {
+      "cases": [
+        {
+          "name": "rotated repeated basis",
+          "accepted": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [
+                2,
+                3
+              ],
+              "status": "MATCHED",
+              "minMassMACLowerBound": 0.9999999999999998
+            }
+          ],
+          "rejected": []
+        },
+        {
+          "name": "rotated, sign-flipped and permuted repeated basis",
+          "accepted": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [
+                2,
+                3
+              ],
+              "status": "MATCHED",
+              "minMassMACLowerBound": 0.9999999999999998
+            }
+          ],
+          "rejected": []
+        },
+        {
+          "name": "near distinct complete cluster",
+          "accepted": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [
+                2,
+                3
+              ],
+              "status": "MATCHED",
+              "minMassMACLowerBound": 1
+            }
+          ],
+          "rejected": []
+        },
+        {
+          "name": "adjacent-gap chained cluster",
+          "accepted": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3,
+                4
+              ],
+              "lowModes": [
+                2,
+                3,
+                4
+              ],
+              "status": "MATCHED",
+              "minMassMACLowerBound": 1
+            }
+          ],
+          "rejected": []
+        },
+        {
+          "name": "mismatched dimensions / one missing direction",
+          "accepted": [
+            1,
+            4
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [],
+              "status": "EXCLUDED",
+              "reason": "NO_UNIQUE_STABLE_CLUSTER",
+              "minMassMACLowerBound": null
+            }
+          ],
+          "rejected": [
+            {
+              "mode": 2,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            },
+            {
+              "mode": 3,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            }
+          ]
+        },
+        {
+          "name": "lost eigenspace direction",
+          "accepted": [
+            1,
+            4
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [],
+              "status": "EXCLUDED",
+              "reason": "NO_UNIQUE_STABLE_CLUSTER",
+              "minMassMACLowerBound": null
+            }
+          ],
+          "rejected": [
+            {
+              "mode": 2,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            },
+            {
+              "mode": 3,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            }
+          ]
+        },
+        {
+          "name": "nonidentical observed subspace inside MAC gate",
+          "accepted": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [
+                2,
+                3
+              ],
+              "status": "MATCHED",
+              "minMassMACLowerBound": 0.9995999999999998
+            }
+          ],
+          "rejected": []
+        },
+        {
+          "name": "incompatible ordered eigenvalues",
+          "accepted": [
+            1,
+            4
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [],
+              "status": "EXCLUDED",
+              "reason": "NO_UNIQUE_STABLE_CLUSTER",
+              "minMassMACLowerBound": null
+            }
+          ],
+          "rejected": [
+            {
+              "mode": 2,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            },
+            {
+              "mode": 3,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            }
+          ]
+        },
+        {
+          "name": "unconverged high member",
+          "accepted": [
+            1,
+            4
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [],
+              "status": "EXCLUDED",
+              "reason": "RESIDUAL_NOT_CONVERGED",
+              "minMassMACLowerBound": null
+            }
+          ],
+          "rejected": [
+            {
+              "mode": 2,
+              "reason": "RESIDUAL_NOT_CONVERGED"
+            },
+            {
+              "mode": 3,
+              "reason": "RESIDUAL_NOT_CONVERGED"
+            }
+          ]
+        },
+        {
+          "name": "unconverged low member",
+          "accepted": [
+            1,
+            4
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [],
+              "status": "EXCLUDED",
+              "reason": "NO_UNIQUE_STABLE_CLUSTER",
+              "minMassMACLowerBound": null
+            }
+          ],
+          "rejected": [
+            {
+              "mode": 2,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            },
+            {
+              "mode": 3,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            }
+          ]
+        },
+        {
+          "name": "entire cluster beyond spectrum domain",
+          "accepted": [
+            3
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                1,
+                2
+              ],
+              "lowModes": [],
+              "status": "EXCLUDED",
+              "reason": "OUTSIDE_SPECTRUM_DOMAIN",
+              "minMassMACLowerBound": null
+            }
+          ],
+          "rejected": [
+            {
+              "mode": 1,
+              "reason": "OUTSIDE_SPECTRUM_DOMAIN"
+            },
+            {
+              "mode": 2,
+              "reason": "OUTSIDE_SPECTRUM_DOMAIN"
+            }
+          ]
+        },
+        {
+          "name": "unisolated high search boundary",
+          "accepted": [
+            1
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [],
+              "status": "EXCLUDED",
+              "reason": "CLUSTER_BOUNDARY_UNRESOLVED",
+              "minMassMACLowerBound": null
+            }
+          ],
+          "rejected": [
+            {
+              "mode": 2,
+              "reason": "CLUSTER_BOUNDARY_UNRESOLVED"
+            },
+            {
+              "mode": 3,
+              "reason": "CLUSTER_BOUNDARY_UNRESOLVED"
+            }
+          ]
+        },
+        {
+          "name": "unisolated low search boundary",
+          "accepted": [
+            1
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [],
+              "status": "EXCLUDED",
+              "reason": "NO_UNIQUE_STABLE_CLUSTER",
+              "minMassMACLowerBound": null
+            }
+          ],
+          "rejected": [
+            {
+              "mode": 2,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            },
+            {
+              "mode": 3,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            },
+            {
+              "mode": 4,
+              "reason": "NO_UNIQUE_STABLE_MATCH"
+            }
+          ]
+        },
+        {
+          "name": "duplicate/reused low identity",
+          "accepted": [
+            1,
+            2,
+            3
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [
+                2,
+                3
+              ],
+              "status": "MATCHED",
+              "minMassMACLowerBound": 0.9999999999999998
+            }
+          ],
+          "rejected": [
+            {
+              "mode": 4,
+              "reason": "AMBIGUOUS_MASS_MAC"
+            }
+          ]
+        },
+        {
+          "name": "incompatible participation projector mass",
+          "accepted": [
+            1,
+            4
+          ],
+          "clusters": [
+            {
+              "highModes": [
+                2,
+                3
+              ],
+              "lowModes": [],
+              "status": "EXCLUDED",
+              "reason": "NO_UNIQUE_STABLE_CLUSTER",
+              "minMassMACLowerBound": null
+            }
+          ],
+          "rejected": [
+            {
+              "mode": 2,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            },
+            {
+              "mode": 3,
+              "reason": "NO_UNIQUE_STABLE_CLUSTER"
+            }
+          ]
+        }
+      ],
+      "integrated": {
+        "tests": 74,
+        "maxError": 2.020270876564088e-16,
+        "capturedMassT": 4.3963333333333345,
+        "modeCount": 3
+      },
+      "comparisons": 126,
+      "maxError": 2.220446049250313e-16
+    },
+    "modalUnit": {
+      "cases": [
+        {
+          "name": "diagonal",
+          "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+          "modes": 3,
+          "mass": 4.502000000000001
+        },
+        {
+          "name": "constrained non-diagonal mass",
+          "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+          "modes": 3,
+          "mass": 4.502
+        },
+        {
+          "name": "actual legacy Ritz on constrained fixture",
+          "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+          "modes": 3,
+          "mass": 4.502000000000001
+        },
+        {
+          "name": "repeated eigenvalue rotated observed subspace, CQC invariant",
+          "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+          "modes": 3,
+          "clusters": 1
+        },
+        {
+          "name": "hidden repeated eigenpair never certified",
+          "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+          "modes": 2,
+          "omitted": 0.0023657357098221254
+        },
+        {
+          "name": "stable truncated basis",
+          "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+          "modes": 2,
+          "omitted": 2.312
+        },
+        {
+          "name": "honest nonconverged mode excluded",
+          "status": "NO_STABLE_RITZ_MODES",
+          "modes": 0
+        },
+        {
+          "name": "period beyond spectrum domain excluded",
+          "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+          "modes": 2,
+          "omitted": 2.1876342642901774
+        }
+      ],
+      "negatives": [
+        {
+          "name": "changed reduced mass",
+          "status": "BLOCKED",
+          "reason": "Kısıtlı kütle montajı uyuşmuyor"
+        },
+        {
+          "name": "unlocked solver state",
+          "status": "BLOCKED",
+          "reason": "Tasarım kilidi"
+        },
+        {
+          "name": "underestimated constrained mass",
+          "status": "BLOCKED",
+          "reason": "Bağımsız kısıtlı katılım kütlesi uyuşmuyor"
+        },
+        {
+          "name": "invalid constrained mass residual",
+          "status": "BLOCKED",
+          "reason": "Bağımsız kısıtlı katılım kütlesi uyuşmuyor"
+        },
+        {
+          "name": "invalid profile",
+          "status": "BLOCKED",
+          "reason": "Düşey elastik spektrum parametreleri"
+        },
+        {
+          "name": "duplicate frame part ID",
+          "status": "BLOCKED",
+          "reason": "Aday çubuk kimliği"
+        },
+        {
+          "name": "invalid full DOF identity",
+          "status": "BLOCKED",
+          "reason": "Aday çubuk kimliği"
+        },
+        {
+          "name": "wrong physical station coordinates",
+          "status": "BLOCKED",
+          "reason": "Çubuk eksen/istasyon kapsamı"
+        },
+        {
+          "name": "wrong axis identity",
+          "status": "BLOCKED",
+          "reason": "Çubuk eksen/istasyon kapsamı"
+        },
+        {
+          "name": "wrong units",
+          "status": "BLOCKED",
+          "reason": "Çubuk eksen/istasyon kapsamı"
+        },
+        {
+          "name": "non-unit modal mass despite forged metadata",
+          "status": "BLOCKED",
+          "reason": "Ritz kütle normu veya özdeğer uyuşmazlığı"
+        },
+        {
+          "name": "wrong eigenvalue despite forged residual",
+          "status": "BLOCKED",
+          "reason": "Ritz kütle normu veya özdeğer uyuşmazlığı"
+        },
+        {
+          "name": "forged participation metadata",
+          "status": "BLOCKED",
+          "reason": "Ritz yeniden hesaplanan özçift/katılım özeti uyuşmuyor"
+        }
+      ],
+      "comparisons": 411,
+      "maxError": 7.4556844250423e-15
+    },
+    "forceBoundUnit": {
+      "cases": [
+        {
+          "spectrum": [
+            1,
+            0.4
+          ],
+          "factor": 0.16648286108502777
+        },
+        {
+          "spectrum": [
+            0.2,
+            1.2
+          ],
+          "factor": 0.4994485832550833
+        },
+        {
+          "spectrum": [
+            2.4,
+            0.08
+          ],
+          "factor": 0.033296572217005556
+        }
+      ],
+      "testedStations": 6,
+      "modalCount": 4,
+      "inDomainModes": 3,
+      "excludedPeriods": [
+        3.2
+      ],
+      "singularMass": true,
+      "localMassUpper": 7.022,
+      "fullMassUpper": 17,
+      "maxTailRatio": 0.0275300340351629,
+      "comparisons": 109,
+      "inequalities": 9235,
+      "maxError": 3.794553202934172e-16,
+      "invalid": [
+        "negative local mass",
+        "NaN full mass",
+        "infinite local mass",
+        "negative full mass",
+        "local mass exceeds full mass",
+        "negative station diagonal",
+        "infinite station diagonal",
+        "NaN station diagonal",
+        "bound overflow",
+        "zero gravity",
+        "negative gravity",
+        "NaN gravity",
+        "invalid damping",
+        "reduced spectrum",
+        "invalid D",
+        "invalid TLD",
+        "mismatch TA",
+        "mismatch TB",
+        "TBD beyond domain",
+        "invalid SDS",
+        "invalid SD1",
+        "disallowed ratio",
+        "missing profile"
+      ]
+    },
+    "models": [
+      {
+        "model": "Long",
+        "dts": "1",
+        "status": "PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC",
+        "candidates": 2,
+        "approximation": "BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED",
+        "checks": [
+          {
+            "seed": "0:5:R1-0-5",
+            "owners": 4,
+            "frameParts": 10,
+            "targeted": {
+              "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+              "modeCount": 15,
+              "periods": [
+                0.9401426659389708,
+                0.9346339133761328,
+                0.9319776735622347,
+                0.6617110810226897,
+                0.3125512423149315,
+                0.2901989785652738,
+                0.2077670527617442,
+                0.1886218658818282,
+                0.15243324574980419,
+                0.1330261801478799,
+                0.12253531482550642,
+                0.09198083242338514,
+                0.08678601832638365,
+                0.08079072685825395,
+                0.07063127983678126
+              ],
+              "ratio": 0.917746867025773,
+              "excludedCount": 25,
+              "clusters": [
+                {
+                  "clusterId": "ritz-cluster-2",
+                  "highModes": [
+                    2,
+                    3
+                  ],
+                  "lowModes": [
+                    2,
+                    3
+                  ],
+                  "status": "MATCHED",
+                  "minMassMACLowerBound": 0.999999999999998,
+                  "lambdaRelativeChange": 3.4342507678962746e-12,
+                  "localMassRelativeChange": 2.2969819991521692e-14,
+                  "fullMassRelativeChange": 0.018210626844203277,
+                  "projectionChecks": [
+                    {
+                      "key": "gammaLocal",
+                      "massLow": 1.5930391851085994e-05,
+                      "massHigh": 1.593039185108636e-05,
+                      "projectionError": 4.651405898008393e-17,
+                      "reverseError": 4.667508053623351e-17,
+                      "tolerance": 0.007162439101024688,
+                      "pass": true
+                    },
+                    {
+                      "key": "gammaFull",
+                      "massLow": 5.6231107627276255e-25,
+                      "massHigh": 5.72741049809195e-25,
+                      "projectionError": 3.697622973760946e-14,
+                      "reverseError": 3.697622973761004e-14,
+                      "tolerance": 0.014688508125759154,
+                      "pass": true
+                    }
+                  ],
+                  "scope": "MATCHED_OBSERVED_SUBSPACE_NOT_COMPLETE_MULTIPLICITY"
+                },
+                {
+                  "clusterId": "ritz-cluster-17",
+                  "highModes": [
+                    17,
+                    18
+                  ],
+                  "lowModes": [],
+                  "status": "EXCLUDED",
+                  "minMassMACLowerBound": null,
+                  "lambdaRelativeChange": null,
+                  "localMassRelativeChange": null,
+                  "fullMassRelativeChange": null,
+                  "reason": "RESIDUAL_NOT_CONVERGED"
+                },
+                {
+                  "clusterId": "ritz-cluster-21",
+                  "highModes": [
+                    21,
+                    22
+                  ],
+                  "lowModes": [],
+                  "status": "EXCLUDED",
+                  "minMassMACLowerBound": null,
+                  "lambdaRelativeChange": null,
+                  "localMassRelativeChange": null,
+                  "fullMassRelativeChange": null,
+                  "reason": "RESIDUAL_NOT_CONVERGED"
+                }
+              ],
+              "matchedClusterCount": 1,
+              "conditionalBoundComponents": 120,
+              "largestIndependentAbsoluteSumToBoundRatio": 0.23192497995896547,
+              "maxMyFullUpper": 615.9779689367876,
+              "independentChecks": 4475
+            }
+          },
+          {
+            "seed": "0:7:R1-0-7",
+            "owners": 4,
+            "frameParts": 10,
+            "targeted": {
+              "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+              "modeCount": 15,
+              "periods": [
+                0.9401426659360489,
+                0.9346339133692898,
+                0.9319776735806814,
+                0.661711081022681,
+                0.31255124231493103,
+                0.29019897856528576,
+                0.20776705276172727,
+                0.18862186588182353,
+                0.15243324574980363,
+                0.13302618014787973,
+                0.09198083242338505,
+                0.08678601832638363,
+                0.08079072685825453,
+                0.07640045635050678,
+                0.0706312798367811
+              ],
+              "ratio": 0.9184270513167275,
+              "excludedCount": 25,
+              "clusters": [
+                {
+                  "clusterId": "ritz-cluster-2",
+                  "highModes": [
+                    2,
+                    3
+                  ],
+                  "lowModes": [
+                    2,
+                    3
+                  ],
+                  "status": "MATCHED",
+                  "minMassMACLowerBound": 0.9999999999999971,
+                  "lambdaRelativeChange": 3.4524239355328866e-11,
+                  "localMassRelativeChange": 2.126835184589025e-14,
+                  "fullMassRelativeChange": 0.00395782277351053,
+                  "projectionChecks": [
+                    {
+                      "key": "gammaLocal",
+                      "massLow": 1.59303918496717e-05,
+                      "massHigh": 1.593039184967136e-05,
+                      "projectionError": 4.588816475547604e-16,
+                      "reverseError": 4.531428838255587e-16,
+                      "tolerance": 0.007162439104202272,
+                      "pass": true
+                    },
+                    {
+                      "key": "gammaFull",
+                      "massLow": 3.5405842095134716e-24,
+                      "massHigh": 3.5265712046975274e-24,
+                      "projectionError": 1.0761572925346037e-14,
+                      "reverseError": 1.0761572925344035e-14,
+                      "tolerance": 0.014688508132275645,
+                      "pass": true
+                    }
+                  ],
+                  "scope": "MATCHED_OBSERVED_SUBSPACE_NOT_COMPLETE_MULTIPLICITY"
+                },
+                {
+                  "clusterId": "ritz-cluster-21",
+                  "highModes": [
+                    21,
+                    22
+                  ],
+                  "lowModes": [],
+                  "status": "EXCLUDED",
+                  "minMassMACLowerBound": null,
+                  "lambdaRelativeChange": null,
+                  "localMassRelativeChange": null,
+                  "fullMassRelativeChange": null,
+                  "reason": "RESIDUAL_NOT_CONVERGED"
+                }
+              ],
+              "matchedClusterCount": 1,
+              "conditionalBoundComponents": 120,
+              "largestIndependentAbsoluteSumToBoundRatio": 0.23192497998538042,
+              "maxMyFullUpper": 615.9779689367876,
+              "independentChecks": 4475
+            }
+          }
+        ],
+        "negatives": [
+          {
+            "name": "stale option identity",
+            "status": "BLOCKED",
+            "reason": "Özel düşey kapsam kimliği veya ön kontrol eksik"
+          },
+          {
+            "name": "stale modal contact",
+            "status": "BLOCKED",
+            "reason": "Aynı G+Q temas ve istasyon doğrulaması gerekli"
+          },
+          {
+            "name": "wrong static input",
+            "status": "BLOCKED",
+            "reason": "Aynı G+Q temas ve istasyon doğrulaması gerekli"
+          },
+          {
+            "name": "modified owner mass",
+            "status": "BLOCKED",
+            "reason": "Kar dahil kütle defteri kapanışı"
+          }
+        ],
+        "count": 14213,
+        "maxError": 2.143475535903923e-10,
+        "snowMassT": 1.3378880657513021,
+        "sameProject": true,
+        "staleOptionsRejected": true
+      },
+      {
+        "model": "R1",
+        "dts": "1",
+        "status": "NO_IDENTIFIED_CANDIDATE",
+        "candidates": 0,
+        "approximation": "BLOCKED_SPECIAL_VERTICAL_SCOPE_UNRESOLVED",
+        "checks": [],
+        "negatives": [],
+        "count": 0,
+        "maxError": 0,
+        "snowMassT": 0.251278469202021,
+        "sameProject": true,
+        "staleOptionsRejected": true
+      },
+      {
+        "model": "R1",
+        "dts": "3",
+        "status": "NOT_REQUESTED",
+        "candidates": 0,
+        "approximation": "DECLARED_ADDITIONAL_STATIC_EFFECTS",
+        "checks": [],
+        "negatives": [],
+        "count": 0,
+        "maxError": 0,
+        "snowMassT": 0.251278469202021,
+        "sameProject": true,
+        "staleOptionsRejected": true
+      }
+    ],
+    "localRegression": [
+      {
+        "command": "node product-preview/form_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 1.54
+      },
+      {
+        "command": "node product-preview/form_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 3.42
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.58
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 11.64
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs R1 0.6",
+        "exit": 0,
+        "seconds": 2.68
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 16",
+        "exit": 0,
+        "seconds": 2.57
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 32",
+        "exit": 0,
+        "seconds": 4.18
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs W2-offset 16",
+        "exit": 0,
+        "seconds": 11.34
+      },
+      {
+        "command": "node product-preview/story_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.78
+      },
+      {
+        "command": "node product-preview/story_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 17.44
+      },
+      {
+        "command": "node product-preview/modal_actions_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.22
+      },
+      {
+        "command": "node product-preview/modal_actions_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 18.46
+      },
+      {
+        "command": "node product-preview/combination_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.85
+      },
+      {
+        "command": "node product-preview/combination_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 12.54
+      },
+      {
+        "command": "node product-preview/reduction_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.8
+      },
+      {
+        "command": "node product-preview/reduction_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 18.74
+      },
+      {
+        "command": "node product-preview/physical_base_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.49
+      },
+      {
+        "command": "node product-preview/physical_base_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 16.33
+      },
+      {
+        "command": "node product-preview/additional_effects_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.28
+      },
+      {
+        "command": "node product-preview/additional_effects_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 18.07
+      },
+      {
+        "command": "node product-preview/eccentric_candidates_test.mjs",
+        "exit": 0,
+        "seconds": 0.1
+      },
+      {
+        "command": "node product-preview/story_irregularity_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/modal_sufficiency_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/drift_limit_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/a1_amplification_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/b3_geometry_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/second_order_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/vertical_requirement_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/special_vertical_cluster_test.mjs",
+        "exit": 0,
+        "seconds": 0.13
+      },
+      {
+        "command": "node product-preview/special_vertical_modes_test.mjs",
+        "exit": 0,
+        "seconds": 0.14
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs Long",
+        "exit": 0,
+        "seconds": 10.93
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.14
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs R1 3",
+        "exit": 0,
+        "seconds": 1.93
+      },
+      {
+        "command": "node product-preview/full_eccentric_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.4
+      },
+      {
+        "command": "node product-preview/full_eccentric_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 15.75
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 24",
+        "exit": 0,
+        "seconds": 2.68
+      },
+      {
+        "command": "node product-preview/special_vertical_force_bound_test.mjs",
+        "exit": 0,
+        "separate": true
+      }
+    ],
+    "localRegressionSuccess": 37,
+    "localRegressionTotal": 37,
+    "finalRechecks": [
+      "special_vertical_modes_test",
+      "special_vertical_cluster_test",
+      "special_vertical_force_bound_test",
+      "Long",
+      "R1 DTS1",
+      "R1 DTS3"
+    ],
+    "browser": {
+      "local": "not run: Chromium wrapper executable backend unavailable (127)",
+      "remote": "pending new commit CI"
+    },
+    "buildAndSyntax": "passed",
+    "normVerified": false,
+    "designAllowed": false,
+    "limitations": [
+      "Observed Ritz clusters are not certified true multiplicity; no inertia count, hidden repeated modes possible.",
+      "Conditional force bound applies to 0<T<=3s, exact positive global tangent dominating physical element energy and compatible mass; global dominance and period coverage not independently verified. Not tight omitted-force error. No subtraction of approximate modes.",
+      "Full and local excitation remain separate, no design transfer, full combinations, or RC."
     ]
   }
 }

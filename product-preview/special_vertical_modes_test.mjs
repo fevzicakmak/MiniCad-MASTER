@@ -107,12 +107,36 @@ const residualSolver=(d,l,c)=>{const out=f2.solveRitz(d,l,c);return {...out,mode
 blocked('wrong eigenvalue despite forged residual',{...args(f2),solveRitz:residualSolver});
 const staleGamma=(d,l,c)=>{const out=f2.solveRitz(d,l,c);return {...out,modes:out.modes.map(v=>({...v,gamma:v.gamma+1,effectiveMassT:(v.gamma+1)**2}))}};
 blocked('forged participation metadata',{...args(f2),solveRitz:staleGamma});
-// Multiple eigenvalues cannot be matched safely as singleton vectors. Their
-// arbitrary eigenspace basis is not grounds for certifying a complete pair.
+// Repeated eigenvalues: a rotated M-orthonormal basis is allowed only
+// as a matched observed group with a converged guard eigenvalue. CQC for
+// exact degeneracy must be invariant, including cross terms to other modes.
 const repeat=fixture(true,[.7,.7,.013]),rep=specialVerticalModeDiagnostic(args(repeat));lockCheck(rep);
-eq(rep.status==='MATCHED_RITZ_PARTIAL_SPECTRUM'||rep.status==='NO_STABLE_RITZ_MODES'||rep.status==='BLOCKED','Unexpected repeated-eigenvalue status');
-eq(!(rep.modes??[]).some(m=>Math.abs(m.periodS-.7)<1e-6),'Ambiguous repeated eigenspace accepted as independent singleton modes');
-cases.push({name:'repeated eigenvalues excluded',status:rep.status,modes:rep.modes?.length??0});
+eq(rep.status==='MATCHED_RITZ_PARTIAL_SPECTRUM'&&rep.modes.length===3&&rep.matchedClusterCount===1,'Repeated subspace not retained as group');
+eq(rep.clusters.length===1&&rep.clusters[0].status==='MATCHED'&&rep.clusters[0].highModes.join()==='1,2'&&rep.clusterCompleteMultiplicityVerified===false,'Repeated eigenspace scope');
+const rotate=(d,l,c)=>{
+ const z=repeat.solveRitz(d,l,c);if(c<=4)return z;
+ const [u,v,w]=repeat.Q,Q=[u.map((x,j)=>.6*x+.8*v[j]),u.map((x,j)=>-.8*x+.6*v[j]),w];
+ const modes=Q.map((q,i)=>{const full=d.T.map(row=>row.reduce((s,[j,a])=>s+a*q[j],0)),gamma=full.reduce((s,x,j)=>s+(d.translationAxes[j]===2?x*l.mass[j]:0),0);return {...z.modes[i],gamma,effectiveMassT:gamma**2}});
+ return {...z,vectors:Q,modes,capturedMassT:modes.reduce((s,m)=>s+m.effectiveMassT,0)};
+};
+const rotated=specialVerticalModeDiagnostic({...args(repeat),solveRitz:rotate});lockCheck(rotated);
+eq(rotated.status==='MATCHED_RITZ_PARTIAL_SPECTRUM'&&rotated.matchedClusterCount===1,'Rotated repeated eigenspace not matched');
+close(rotated.clusters[0].minMassMACLowerBound,1,1e-6);
+close(rotated.capturedMassT,rep.capturedMassT);close(rotated.omittedMassEstimateT,0,1e-6);
+for(const [i,st] of rotated.records[0].stations.entries())for(const [j,c] of st.components.entries()){
+ const r=rep.records[0].stations[i].components[j];close(c.localCqc,r.localCqc,1e-6);close(c.fullCqc,r.fullCqc,1e-6);
+}
+cases.push({name:'repeated eigenvalue rotated observed subspace, CQC invariant',status:rotated.status,modes:rotated.modes.length,clusters:rotated.matchedClusterCount});
+// A hidden member of a repeated eigenspace can evade both truncated searches.
+// Such a matched singleton is NOT proof of isolation or complete multiplicity.
+const hiddenSolver=(d,l,c)=>{
+ const z=repeat.solveRitz(d,l,c),keep=[0,2],modes=keep.map((k,i)=>({...z.modes[k],mode:i+1}));
+ return {...z,vectors:keep.map(k=>z.vectors[k]),modes,capturedMassT:modes.reduce((s,m)=>s+m.effectiveMassT,0)};
+};
+const hidden=specialVerticalModeDiagnostic({...args(repeat),solveRitz:hiddenSolver});lockCheck(hidden);
+eq(hidden.status==='MATCHED_RITZ_PARTIAL_SPECTRUM'&&hidden.modes.length===2&&hidden.completeModeSetVerified===false&&hidden.clusterCompleteMultiplicityVerified===false&&hidden.omittedStationForceBoundVerified===false,'Hidden repeated mode falsely certified');
+close(hidden.omittedMassEstimateT,repeat.localGammas[1]**2,1e-6);
+cases.push({name:'hidden repeated eigenpair never certified',status:hidden.status,modes:hidden.modes.length,omitted:hidden.omittedMassEstimateT});
 // A finite but incomplete stable basis reports its omitted excitation mass, not
 // modal sufficiency, even when all returned eigenpairs are exact.
 const tailSolver=(d,l,c)=>{const z=f2.solveRitz(d,l,c),keep=2,modes=z.modes.slice(0,keep);return {...z,vectors:z.vectors.slice(0,keep),modes,capturedMassT:modes.reduce((s,v)=>s+v.gamma*v.gamma,0)}};

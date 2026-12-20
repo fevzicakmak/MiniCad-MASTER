@@ -1,10 +1,107 @@
 /* Local-excitation Ritz search: independently recheck generalized eigenpairs
  * on the unchanged constrained global tangent. This is a partial spectral
  * diagnostic, not a full set of local vibration modes or a design spectrum.
- * Repeated/nearby modes are not certified individually. */
+ * Near/repeated observed eigenspaces may be matched as a whole, not certified. */
+// Whole observed eigenspaces are matched, rather than pairing their arbitrary
+// basis vectors. The cross-mass Gram matrix gives a conservative lower
+// estimate of the smallest squared principal cosine (Gershgorin on both
+// B^T B and B B^T). This is a numerical diagnostic, not proof of spectral
+// multiplicity, complete local coverage, or a certified interval bound.
+function specialVerticalClusterMatches({low,high,limits,TLD,dot,localMassUpper,fullMassUpper}){
+ const rel=(a,b)=>Math.abs(a-b)/Math.max(Math.abs(a),Math.abs(b),1e-30);
+ const eligible=m=>Number.isFinite(m.residual)&&m.residual<limits.residual&&m.periodS>0&&m.periodS<=TLD;
+ const groups=xs=>{const out=[];for(const m of xs){const a=out.at(-1);if(a&&rel(a.at(-1).lambda,m.lambda)<=limits.nearEigenvalueRelativeGap)a.push(m);else out.push([m])}return out};
+ const L=groups(low),H=groups(high),matches=[],excluded=[],clusters=[],used=new Set();
+ const reject=(group,reason)=>{for(const h of group)excluded.push({mode:h.mode,periodS:h.periodS,residual:h.residual,reason})};
+ const mass=(group,key)=>group.reduce((s,m)=>s+m[key]**2,0);
+ const norm=v=>Math.sqrt(v.reduce((s,a)=>s+a*a,0));
+ const guard=(gs,i)=>i+1<gs.length&&eligible(gs[i+1][0])&&(i===0||eligible(gs[i-1].at(-1)));
+ const lowerGram=B=>{
+  const transpose=B[0].map((_,j)=>B.map(row=>row[j])),lower=A=>Math.min(...A.map((a,i)=>dot(a,a)-A.reduce((s,b,j)=>s+(i===j?0:Math.abs(dot(a,b))),0)));
+  return Math.min(lower(B),lower(transpose));
+ };
+ for(const [hi,hg] of H.entries()){
+  const cid=hg.length>1?'ritz-cluster-'+hg[0].mode:null;
+  const report=cid?{clusterId:cid,highModes:hg.map(m=>m.mode),lowModes:[],status:'EXCLUDED',minMassMACLowerBound:null,lambdaRelativeChange:null,localMassRelativeChange:null,fullMassRelativeChange:null}:null;
+  if(report)clusters.push(report);
+  const fail=reason=>{reject(hg,reason);if(report)report.reason=reason};
+  if(hg.some(h=>!(h.residual<limits.residual))){fail('RESIDUAL_NOT_CONVERGED');continue}
+  if(hg.some(h=>!(h.periodS>0&&h.periodS<=TLD))){fail('OUTSIDE_SPECTRUM_DOMAIN');continue}
+  if(cid&&!guard(H,hi)){fail('CLUSTER_BOUNDARY_UNRESOLVED');continue}
+  const candidates=[];
+  for(const [li,lg] of L.entries()){
+   if(lg.length!==hg.length||!lg.every(eligible)||lg.some((l,i)=>rel(l.lambda,hg[i].lambda)>limits.relativeEigenvalueChange)||cid&&!guard(L,li))continue;
+   const B=lg.map(l=>hg.map(h=>dot(l.v,h.vm))),lower=lowerGram(B);
+   if(!Number.isFinite(lower)||lower<limits.minMassMAC||B.some(row=>row.some(v=>!Number.isFinite(v)||Math.abs(v)>1+1e-6))||lower>1+1e-6)continue;
+   const gammaChecks=['gammaLocal','gammaFull'].map((key,i)=>{
+    const a=lg.map(m=>m[key]),b=hg.map(m=>m[key]),massLow=mass(lg,key),massHigh=mass(hg,key);
+    const projectionError=norm(b.map((g,j)=>g-B.reduce((s,row,k)=>s+row[j]*a[k],0))),reverseError=norm(a.map((g,k)=>g-dot(B[k],b)));
+    const supplied=i===0?localMassUpper:fullMassUpper,upper=Number.isFinite(supplied)&&supplied>=0?supplied:Math.max(massLow,massHigh);
+    // When the physical upper mass is supplied it bounds the force vector
+    // norm. Roundoff allowance accounts for the already checked M norm.
+    const tolerance=(Math.sqrt(Math.max(0,1-lower)+1e-6)+1e-6)*Math.sqrt(upper)+1e-10;
+    return {key,massLow,massHigh,projectionError,reverseError,tolerance,pass:[massLow,massHigh,projectionError,reverseError].every(Number.isFinite)&&projectionError<=tolerance&&reverseError<=tolerance};
+   });
+   if(cid&&!gammaChecks.every(v=>v.pass))continue;
+   candidates.push({lg,lower,B,gammaChecks,lambdaChange:Math.max(...lg.map((l,i)=>rel(l.lambda,hg[i].lambda)))});
+  }
+  if(candidates.length!==1){fail(cid?'NO_UNIQUE_STABLE_CLUSTER':'NO_UNIQUE_STABLE_MATCH');continue}
+  const {lg,lower,gammaChecks,lambdaChange}=candidates[0];
+  if(lg.some(l=>used.has(l.mode))){fail('AMBIGUOUS_MASS_MAC');continue}
+  for(const l of lg)used.add(l.mode);
+  if(report)Object.assign(report,{status:'MATCHED',lowModes:lg.map(l=>l.mode),minMassMACLowerBound:Math.min(1,lower),lambdaRelativeChange:lambdaChange,localMassRelativeChange:rel(gammaChecks[0].massLow,gammaChecks[0].massHigh),fullMassRelativeChange:rel(gammaChecks[1].massLow,gammaChecks[1].massHigh),projectionChecks:gammaChecks,scope:'MATCHED_OBSERVED_SUBSPACE_NOT_COMPLETE_MULTIPLICITY'});
+  // Keep the checked high-search eigenvectors and individual spectral
+  // ordinates. Never rotate near-but-distinct modes into non-eigenvectors.
+  for(const [i,h] of hg.entries())matches.push({...h,mac:Math.min(1,lower),lambdaRelativeChange:cid?lambdaChange:rel(lg[i].lambda,h.lambda),matchedLowMode:cid?null:lg[i].mode,clusterId:cid});
+ }
+ return {matches,excluded,clusters};
+}
+// Conditional in-domain bound, without subtracting approximate modal
+// contributions. For exact K=ΣKe+PSD supports, M>=0, K>0 and physical
+// station row c, Σ (c^T φ)^2/λ <= c^T K^-1 c <= Ke[j,j].
+// Σγ² <= physical mass bound. Cauchy and |rho|<=1 then bound the
+// total, or ANY omitted subset, of modes in 0<T<=TLD. This is NOT a
+// certified omitted-force error: global PSD domination and complete
+// spectral domain have not been independently established.
+function specialVerticalPhysicalForceBound({profile,g,localMassUpper,fullMassUpper,localStiffnessDiagonal}){
+ const need=(v,m)=>{if(!v)throw Error(m)},finite=Number.isFinite;
+ need([g,localMassUpper,fullMassUpper,localStiffnessDiagonal].every(finite)&&g>0&&localMassUpper>=0&&fullMassUpper>=localMassUpper&&localStiffnessDiagonal>=0,'Koşullu kuvvet üst sınırı girdisi');
+ need(profile?.TLD===3&&profile.RoverI===1&&profile.D===1&&profile.damping===.05,'Düşey spektrum kapsamı');
+ const p=vertical69j.parameters(profile.SDS,profile.SD1);
+ need([p.TAD,p.TBD].every(v=>finite(v)&&v>0)&&Math.abs(p.TAD-profile.TAD)<=1e-12*p.TAD&&Math.abs(p.TBD-profile.TBD)<=1e-12*p.TBD&&p.TBD<=p.TLD,'Düşey spektrum köşeleri');
+ const spectralVelocityFactor=g*.8*p.SDS*p.TBD/(2*Math.PI);
+ const localUpper=spectralVelocityFactor*Math.sqrt(localMassUpper*localStiffnessDiagonal),fullUpper=spectralVelocityFactor*Math.sqrt(fullMassUpper*localStiffnessDiagonal);
+ need([spectralVelocityFactor,localUpper,fullUpper].every(finite),'Koşullu kuvvet üst sınırı taşması');
+ return {localUpper,fullUpper,spectralVelocityFactor,scope:'CONDITIONAL_IN_DOMAIN_TOTAL_AND_TAIL',omittedStationForceBoundVerified:false};
+}
+// A finite numerical check of the physical element operator. The global
+// domination K>=TᵀKeT remains a condition, not a certified fact here.
+function specialVerticalFrameDiagonal(f,op){
+ const A=f.Klocal,finite=Number.isFinite;
+ if(!Array.isArray(A)||A.length!==12||!A.every(row=>Array.isArray(row)&&row.length===12&&row.every(finite)))return null;
+ const scale=A.map((row,i)=>Math.sqrt(Math.max(0,row[i])));
+ if(A.some((row,i)=>row[i]<0||row.some((x,j)=>Math.abs(x-A[j][i])>1e-9*Math.max(1,scale[i]*scale[j],Math.abs(x),Math.abs(A[j][i])))))return null;
+ if(A.some((row,i)=>!scale[i]&&row.some(x=>x!==0)))return null;
+ const B=A.map((row,i)=>row.map((x,j)=>scale[i]&&scale[j]?x/(scale[i]*scale[j]):0)),active=Array.from({length:12},(_,i)=>i);
+ if(B.some(row=>row.some(v=>!finite(v))))return null;
+ // Symmetric pivoted Schur elimination of the scaled semidefinite matrix.
+ // Floating tolerance alone is never called a rigorous PSD certificate.
+ while(active.length){
+  const q=active.reduce((a,b)=>B[a][a]>=B[b][b]?a:b),v=B[q][q];if(v<=1e-10){if(active.some(i=>active.some(j=>Math.abs(B[i][j])>1e-8)))return null;break}
+  active.splice(active.indexOf(q),1);
+  for(const i of active)for(const j of active)B[i][j]-=B[i][q]*B[q][j]/v;
+ }
+ for(let k=0;k<12;k++){
+  const u=Array.from({length:12},(_,j)=>+(j===k)),out=op.evaluate(u)?.values?.flat();
+  const local=Array.from({length:12},(_,j)=>Math.floor(k/3)===Math.floor(j/3)?f.axes[j%3][k%3]:0);
+  const expect=A.map((row,i)=>row.reduce((s,x,j)=>s+x*local[j],0)*(i<6?-1:1));
+  if(out?.length!==12||out.some((x,i)=>!finite(x)||Math.abs(x-expect[i])>1e-8*Math.max(1,Math.abs(x),Math.abs(expect[i]))))return null;
+ }
+ return A.map((row,i)=>row[i]);
+}
 function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRitz,massBound,maxCount=32}={}){
  const locks={designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,dynamicDesignAllowed:false,combinationTransferAllowed:false,normVerified:false,verticalSpecialModalVerified:false,localAdequacyConfirmed:false,combinedContactVerified:false,simultaneousVector:false};
- const result={...locks,status:'BLOCKED',modes:[],records:[],excluded:[],scope:'Yerel komşuluk düşey kütle uyarısına özel iki Ritz aramasında eşleşmiş ve yeniden denetlenmiş tekil global özmodlar. Sınır rijitliği mevcut G+Q teğetinden gelir; tam yerel mod kapsamı, tekrarlı özuzay, kalan mod kuvvetleri ve normatif yeterlilik doğrulanmadı.'};
+ const result={...locks,status:'BLOCKED',modes:[],records:[],excluded:[],scope:'Yerel komşuluk düşey kütle uyarısına özel iki Ritz aramasında eşleşmiş ve yeniden denetlenmiş global özmodlar ve gözlenen özuzaylar. Sınır rijitliği mevcut G+Q teğetinden gelir; tam yerel mod kapsamı, özdeğer çokluğunun eksiksizliği, kalan mod kuvvetleri ve normatif yeterlilik doğrulanmadı.'};
  const need=(v,m)=>{if(!v)throw Error(m)},finite=Number.isFinite,dot=sparse63eDot,norm=x=>Math.sqrt(dot(x,x)),mv=sparse63eMV;
  const close=(a,b,t=1e-7)=>finite(a)&&finite(b)&&Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b)),rel=(a,b)=>Math.abs(a-b)/Math.max(Math.abs(a),Math.abs(b),1e-30);
  try{
@@ -15,13 +112,13 @@ function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRi
   need(finite(g)&&g>0&&profile?.RoverI===1&&profile?.D===1&&profile.damping===.05&&profile.TLD===3,'Düşey elastik spektrum parametreleri');
   const validated=vertical69j.parameters(profile.SDS,profile.SD1);need(close(validated.TAD,profile.TAD,1e-12)&&close(validated.TBD,profile.TBD,1e-12),'Düşey spektrum köşeleri');
   const K=sparse63eRows(d.K,n),M=sparse63eRows(d.M,n),reassembled=Array.from({length:n},()=>new Map());
-  const fLocal=new Float64Array(n),fFull=new Float64Array(n);let physicalUpper=0,work=0;
+  const fLocal=new Float64Array(n),fFull=new Float64Array(n);let physicalUpper=0,fullPhysicalUpper=0,work=0;
   for(let i=0;i<N;i++){
    const a=mass[i],b=local.mass[i],row=T[i];
    need(finite(a)&&finite(b)&&a>=0&&b>=0&&b<=a*(1+1e-8)&&[-1,0,1,2].includes(axes[i])&&Array.isArray(row)&&new Map(row).size===row.length,'Kütle/DOF aidiyeti');
    need(row.every(([j,c])=>Number.isInteger(j)&&j>=0&&j<n&&finite(c)),'MPC satırı');work+=row.length**2+1;need(work<=20000000,'Dönüşüm işlem sınırı');
    if(!a)continue;
-   if(axes[i]===2)physicalUpper+=b*b/a;
+   if(axes[i]===2){physicalUpper+=b*b/a;fullPhysicalUpper+=a;}
    for(const [j,c] of row){
     if(axes[i]===2){fLocal[j]+=b*c;fFull[j]+=a*c}
     for(const [k,h] of row)reassembled[j].set(k,(reassembled[j].get(k)??0)+a*c*h);
@@ -70,36 +167,28 @@ function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRi
   };
   const lowCount=Math.max(4,maxCount-8),low=checkSearch(solveRitz(d,local,lowCount),lowCount),high=checkSearch(solveRitz(d,local,maxCount),maxCount);
   const limits={residual:1e-6,relativeEigenvalueChange:1e-5,minMassMAC:.999,nearEigenvalueRelativeGap:.01};
-  // Match unique isolated eigenpairs using the actual M inner product,
-  // not serial mode numbers or frequency alone. Sign flips are immaterial.
-  const nearby=(a,set)=>set.some(b=>b!==a&&rel(a.lambda,b.lambda)<=limits.nearEigenvalueRelativeGap);
-  const selected=[],excluded=[],used=new Set();
-  for(const h of high){
-   const reject=reason=>excluded.push({mode:h.mode,periodS:h.periodS,residual:h.residual,reason});
-   if(h.residual>=limits.residual){reject('RESIDUAL_NOT_CONVERGED');continue}
-   if(h.periodS>profile.TLD){reject('OUTSIDE_SPECTRUM_DOMAIN');continue}
-   if(nearby(h,high)){reject('NEAR_OR_REPEATED_EIGENSPACE');continue}
-   const matches=low.filter(l=>l.residual<limits.residual&&rel(l.lambda,h.lambda)<=limits.relativeEigenvalueChange).map(l=>({l,mac:dot(l.v,h.vm)**2})).filter(v=>v.mac>=limits.minMassMAC);
-   if(matches.length!==1||nearby(matches[0].l,low)){reject('NO_UNIQUE_STABLE_MATCH');continue}
-   const {l,mac}=matches[0];if(used.has(l.mode)||mac>1+1e-6){reject('AMBIGUOUS_MASS_MAC');continue}
-   used.add(l.mode);selected.push({...h,mac:Math.min(1,mac),lambdaRelativeChange:rel(l.lambda,h.lambda),matchedLowMode:l.mode,SaG:vertical69j.ordinate(profile,h.periodS)});
-  }
+  const matched=specialVerticalClusterMatches({low,high,limits,TLD:profile.TLD,dot,localMassUpper:physicalUpper,fullMassUpper:fullPhysicalUpper});
+  const selected=matched.matches.map(h=>({...h,SaG:vertical69j.ordinate(profile,h.periodS)})),{excluded,clusters}=matched;
   const capturedMassT=selected.reduce((s,v)=>s+v.gammaLocal*v.gammaLocal,0);
   need(capturedMassT<=estimate*(1+1e-5)+1e-10,'Eşleşmiş katılım kütlesi aşımı');
-  const common={...result,lowCount,highCount:maxCount,lowReturned:low.length,highReturned:high.length,limits,excluded,capturedMassT,constrainedMassEstimateT:estimate,retainedLocalMassRatio:capturedMassT/estimate,omittedMassEstimateT:Math.max(0,estimate-capturedMassT),massSolveResidual:exactResidual,massSolveIterations:iterations,completeModeSetVerified:false,omittedStationForceBoundVerified:false};
-  if(!selected.length)return {...common,status:'NO_STABLE_RITZ_MODES',reason:'İki aramada tekil ve yakınsamış eşleşme bulunamadı.'};
+  const common={...result,lowCount,highCount:maxCount,lowReturned:low.length,highReturned:high.length,limits,excluded,clusters,matchedClusterCount:clusters.filter(c=>c.status==='MATCHED').length,clusterCompleteMultiplicityVerified:false,capturedMassT,constrainedMassEstimateT:estimate,retainedLocalMassRatio:capturedMassT/estimate,omittedMassEstimateT:Math.max(0,estimate-capturedMassT),massSolveResidual:exactResidual,massSolveIterations:iterations,completeModeSetVerified:false,omittedStationForceBoundVerified:false,physicalLocalMassUpperT:physicalUpper,physicalFullMassUpperT:fullPhysicalUpper,conditionalForceBoundScope:'Yalnız spektrum alanındaki toplam veya kalan herhangi bir mod altkümesi için koşullu, geniş üst sınır; fiziksel PSD eleman ve toplam rijitlik üstünlüğü gerekir. Yaklaşık Ritz payı çıkarılmaz.'};
+  if(!selected.length)return {...common,status:'NO_STABLE_RITZ_MODES',reason:'İki aramada yakınsamış tekil mod veya bütün gözlenen özuzay eşleşmesi bulunamadı.'};
   const correlation=selected.map(a=>selected.map(b=>spectrum63gRho(a.periodS,b.periodS))),Mids=new Set();
   for(const h of selected)h.full=T.map(row=>row.reduce((s,[j,c])=>s+c*h.v[j],0));
   need(Array.isArray(parts)&&parts.length>0&&parts.length*selected.length*12<=100000,'Aday çubuk kaynak sınırı');
   const records=parts.map(f=>{
    need(typeof f.id==='string'&&!Mids.has(f.id)&&f.kind==='frame'&&Array.isArray(f.dofs)&&f.dofs.length===12&&new Set(f.dofs).size===12&&f.dofs.every(i=>Number.isInteger(i)&&i>=1&&i<=N),'Aday çubuk kimliği');Mids.add(f.id);
    const op=operator(f),xyz=[f.from,f.to];need(op.order?.join()===['N','Vy','Vz','T','My','Mz'].join()&&op.units?.join()===['kN','kN','kN','kNm','kNm','kNm'].join()&&op.stations?.length===2&&op.stations.every((s,i)=>s.at===['I','J'][i]&&s.xyzM?.length===3&&s.xyzM.every((v,k)=>close(v,xyz[i]?.[k],1e-9)))&&op.axes?.length===3&&op.axes.every((row,i)=>row.length===3&&row.every((v,k)=>close(v,f.axes?.[i]?.[k],1e-9))),'Çubuk eksen/istasyon kapsamı');
+   let stiffnessDiagonal=null;try{stiffnessDiagonal=specialVerticalFrameDiagonal(f,op)}catch(_){/* optional bound unavailable */}
    const modal=selected.map(v=>op.evaluate(f.dofs.map(i=>v.full[i-1])).values);need(modal.every(v=>v?.length===2&&v.every(a=>a.length===6&&a.every(finite))),'İşaretli modal uçlar');
    return {id:f.id,element:f.element,parent:f.parent??f.id,order:op.order,units:op.units,stations:op.stations.map((s,i)=>({...s,components:op.order.map((key,k)=>{
     const localVectors=selected.map((v,j)=>modal[j][i][k]*v.gammaLocal*v.SaG*g/v.lambda),fullVectors=selected.map((v,j)=>modal[j][i][k]*v.gammaFull*v.SaG*g/v.lambda);
     need(localVectors.every(finite)&&fullVectors.every(finite),'Spektral kuvvet taşması');
     const localCqc=spectrum63gCombine(localVectors,correlation).cqc,fullCqc=spectrum63gCombine(fullVectors,correlation).cqc;
-    need([localCqc,fullCqc].every(v=>finite(v)&&v>=0),'CQC büyüklüğü');return {key,unit:op.units[k],localVectors,fullVectors,localCqc,fullCqc};
+    need([localCqc,fullCqc].every(v=>finite(v)&&v>=0),'CQC büyüklüğü');
+    let conditionalForceBound=null;
+    if(stiffnessDiagonal){try{const b=specialVerticalPhysicalForceBound({profile,g,localMassUpper:physicalUpper,fullMassUpper:fullPhysicalUpper,localStiffnessDiagonal:stiffnessDiagonal[i*6+k]});if(localCqc<=b.localUpper+1e-7*Math.max(1,b.localUpper)&&fullCqc<=b.fullUpper+1e-7*Math.max(1,b.fullUpper))conditionalForceBound={...b,localStiffnessDiagonal:stiffnessDiagonal[i*6+k],retainedCqcWithinConditionalBound:true};}catch(_){/* optional bound unavailable */}}
+    return {key,unit:op.units[k],localVectors,fullVectors,localCqc,fullCqc,conditionalForceBound};
    })}))};
   });
   return {...common,status:'MATCHED_RITZ_PARTIAL_SPECTRUM',modes:selected.map(({v,vm,full,...m})=>m),correlation,records};

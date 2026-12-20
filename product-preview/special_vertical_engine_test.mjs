@@ -138,6 +138,11 @@ const main=`{
    eq(target.contactHash===sys.contactHash&&target.geometryHash===sys.geometryHash&&api.matches(target,req)&&target.modes.length>=10&&target.highCount===40&&target.lowCount===32,'Targeted eigenpair/identity coverage');
    eq(target.verticalSpecialModalVerified===false&&target.completeModeSetVerified===false&&target.omittedStationForceBoundVerified===false&&target.combinationTransferAllowed===false,'Targeted safety gates');
    const beforeTargetCount=count;
+   eq(target.clusterCompleteMultiplicityVerified===false&&target.matchedClusterCount>=1,'Observed cluster and multiplicity lock');
+   const fullPhys=mass.reduce((s,v,i)=>s+(d.translationAxes[i]===2?v:0),0);
+   close(target.physicalLocalMassUpperT,unconstrained);close(target.physicalFullMassUpperT,fullPhys);
+   let boundCount=0,maxBoundRatio=0,maxMyFullUpper=0;
+
    const referenceModes=target.modes.map(m=>{
     const sorted=fullRef.modes.map(v=>({v,diff:Math.abs(v.lambda-m.lambda)/Math.max(v.lambda,m.lambda)})).sort((a,b)=>a.diff-b.diff);
     eq(sorted[0].diff<1e-6&&sorted[1].diff>1e-5,'Independent unique full-model eigenpair');
@@ -145,6 +150,7 @@ const main=`{
     close(m.periodS,v.periodS,1e-6);close(m.lambda,v.lambda,1e-6);close(m.SaG,Sa(v.periodS));close(Math.abs(m.gammaLocal),Math.abs(L),1e-5);close(Math.abs(m.gammaFull),Math.abs(F),1e-5);close(m.gammaLocal+m.gammaExternal,m.gammaFull);eq(m.residual<1e-6&&m.mac>=.999,'Targeted independent residual/MAC');
     return {v,L,F};
    });
+   const allReferenceModes=fullRef.modes.map(v=>({v,L:sum(v.fullVector,local.map((x,i)=>d.translationAxes[i]===2?x:0)),F:sum(v.fullVector,mass.map((x,i)=>d.translationAxes[i]===2?x:0))}));
    const localMassRef=referenceModes.reduce((t,v)=>t+v.L*v.L,0);close(target.capturedMassT,localMassRef,1e-5);close(target.retainedLocalMassRatio,target.capturedMassT/target.constrainedMassEstimateT);close(target.omittedMassEstimateT,target.constrainedMassEstimateT-target.capturedMassT);
    eq(target.highReturned===target.modes.length+target.excluded.length&&target.retainedLocalMassRatio<1,'Exclusions and incomplete local mass must remain explicit');
    eq(target.records.length===sys.parts.length,'Targeted station coverage');
@@ -154,15 +160,28 @@ const main=`{
      const vec=mv(f.Kglobal,f.dofs.map(id=>v.fullVector[id-1])),force=Array.from({length:4},(_,k)=>mv(f.axes,vec.slice(k*3,k*3+3))).flat().map((x,j)=>j<6?-x:x),factor=Sa(v.periodS)*g/v.lambda;
      return {L:force.map(x=>x*factor*L),F:force.map(x=>x*factor*F)};
     });
+    const allReferences=allReferenceModes.filter(({v})=>v.periodS<=3).map(({v,L,F})=>{
+     const force=Array.from({length:4},(_,k)=>mv(f.axes,mv(f.Kglobal,f.dofs.map(id=>v.fullVector[id-1])).slice(k*3,k*3+3))).flat().map((x,j)=>j<6?-x:x),factor=Sa(v.periodS)*g/v.lambda;
+     return {L:force.map(x=>x*factor*L),F:force.map(x=>x*factor*F)};
+    });
     for(const [i,st] of part.stations.entries()){
      eq(st.at===['I','J'][i],'Targeted station identity');(i?f.to:f.from).forEach((v,k)=>close(st.xyzM[k],v));
      for(const [k,c] of st.components.entries()){
       const L=refs.map(v=>v.L[6*i+k]),F=refs.map(v=>v.F[6*i+k]),T=referenceModes.map(v=>v.v.periodS);
       L.forEach((x,j)=>close(c.localVectors[j],x,1e-5));F.forEach((x,j)=>close(c.fullVectors[j],x,1e-5));close(c.localCqc,cqc(L,T),1e-5);close(c.fullCqc,cqc(F,T),1e-5);
+      const b=c.conditionalForceBound,localDiagonal=f.Klocal[i*6+k][i*6+k],factor=g*.8*opts.SD1/(6*Math.PI);
+      eq(b?.scope==='CONDITIONAL_IN_DOMAIN_TOTAL_AND_TAIL'&&b.omittedStationForceBoundVerified===false&&b.retainedCqcWithinConditionalBound===true,'Conditional bound missing or promoted '+part.id+' '+st.at+' '+c.key);
+      close(b.localStiffnessDiagonal,localDiagonal);close(b.spectralVelocityFactor,factor);close(b.localUpper,factor*Math.sqrt(unconstrained*localDiagonal));close(b.fullUpper,factor*Math.sqrt(fullPhys*localDiagonal));
+      const absL=allReferences.reduce((s,v)=>s+Math.abs(v.L[6*i+k]),0),absF=allReferences.reduce((s,v)=>s+Math.abs(v.F[6*i+k]),0);
+      eq(absL<=b.localUpper+1e-6&&absF<=b.fullUpper+1e-6,'Independent 40 mode absolute-sum exceeds conditional bound');
+      maxBoundRatio=Math.max(maxBoundRatio,b.localUpper?absL/b.localUpper:0,b.fullUpper?absF/b.fullUpper:0);
+      if(c.key==='My')maxMyFullUpper=Math.max(maxMyFullUpper,b.fullUpper);
+      boundCount++;
+
      }
     }
    }
-   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,independentChecks:count-beforeTargetCount}});
+   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,clusters:target.clusters,matchedClusterCount:target.matchedClusterCount,conditionalBoundComponents:boundCount,largestIndependentAbsoluteSumToBoundRatio:maxBoundRatio,maxMyFullUpper,independentChecks:count-beforeTargetCount}});
   }
   // Reconstruct the production bridge's prerequisite objects to attack
   // identity and ledger guards. These deliberately damaged variants must
