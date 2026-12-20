@@ -28,6 +28,10 @@ def main():
         for key,value in dict(verticalSource='Sentetik DTS 1',snowSource='Sentetik kar',earthSource='Perde yok').items():
             panel.locator(f'input[data-dynamic="{key}"]').fill(value)
         for field in panel.locator('input[data-dynamic^="snow:"]').all(): field.fill('.6')
+        for key in ('reduction','scale','physicalBase','eccentric','fullEccentric'):
+            panel.locator(f'input[data-dynamic="{key}"]').check()
+        for key,value in dict(I='1.2',RX='8',DX='3',RY='7',DY='2.5',reductionSource='Sentetik R/D/I',TpX='.9',TpAX='.25',TpY='.12',TpAY='.4',scaleSource='Sentetik periyotlar',baseZM='0',baseSource='Sentetik bodrumsuz',fullEccentricSource='Sentetik kat planı').items():
+            panel.locator(f'input[data-dynamic="{key}"]').fill(value)
         run=panel.get_by_role('button',name='Dinamik tanıyı çalıştır',exact=True)
         download=panel.get_by_role('button',name='Dinamik tanı JSON indir',exact=True)
         run.click()
@@ -53,6 +57,12 @@ def main():
         expect(combination).to_contain_text('Statik çözüm ve temas eşleşti')
         expect(combination).to_contain_text('azaltılmamış, kaydırılmamış elastik tek bileşen adayı')
         expect(combination).to_contain_text('Tam 4.11/4.12 birleşimi veya tasarım zarfı değildir')
+        scaled_section=panel.locator('[data-special-vertical-branch="CONDITIONAL_SPECIAL_VERTICAL_SCALED_COMPONENT_CANDIDATES"]')
+        eccentric_section=panel.locator('[data-special-vertical-branch="CONDITIONAL_SPECIAL_VERTICAL_ECCENTRIC_COMPONENT_ENVELOPE"]')
+        expect(scaled_section).to_contain_text('tek bileşen adayı')
+        expect(eccentric_section).to_contain_text('tek bileşen adayı')
+        expect(eccentric_section).to_contain_text('kaydırılmış düşey mod')
+
         with page.expect_download() as d: download.click()
         doc=json.loads(d.value.path().read_text())
         v=doc['specialVertical']
@@ -105,6 +115,16 @@ def main():
             assert b['caseId'] in accepted and len(b['values'])==16
             v=[x['value'] for x in b['values']]
             assert min(v)==b['min'] and max(v)==b['max']
+        ss,ee=doc['specialVerticalScaled'],doc['specialVerticalEccentric']
+        assert ss['status']=='CONDITIONAL_SPECIAL_VERTICAL_SCALED_COMPONENT_CANDIDATES',ss.get('reason')
+        assert ee['status']=='CONDITIONAL_SPECIAL_VERTICAL_ECCENTRIC_COMPONENT_ENVELOPE',ee.get('reason')
+        assert ss['candidateCount']>0 and ee['candidateCount']==16*ss['candidateCount']
+        assert len(doc['fullEccentric']['caseDirections'])==6
+        for case in doc['fullEccentric']['caseDirections']:
+            assert case['specialPartsStatus']=='SIGNED_SPECIAL_FRAME_HORIZONTAL_CASE'
+            assert all(p['cls'] in ('beam','column') and p['stations'] for p in case['specialParts'])
+        for v in (ss,ee):
+            assert not any(v[k] for k in ('designAllowed','normVerified','combinationTransferAllowed','verticalSpecialModalVerified','combinedContactVerified','simultaneousVector'))
         panel.locator('input[data-dynamic="SDS"]').fill('1.1')
         expect(download).to_be_disabled()
         expect(section).to_be_hidden()

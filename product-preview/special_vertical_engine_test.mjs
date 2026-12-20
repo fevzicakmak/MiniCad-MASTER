@@ -21,17 +21,39 @@ const main=`{
  const input=miniCadStaticProduct.input(f),geometry=amBuild(),owners=geometry.elements;
  const snow=owners.filter(v=>v.type==='Döşeme').map(v=>({element:v.key,pressureKNm2:.6}));
  const effects={confirm:true,separateFromGravity:true,dts,localExclusion:false,verticalSource:'Synthetic DTS '+dts,snowSource:'Synthetic uniform roof pressure',earthSource:'No walls in fixture',snow,earth:[]};
- const opts={modeCount:8,eccentric:false,adaptive:false,SDS:1,SD1:.4,source:'Synthetic spectrum—not site data',confirm:true,effects};
- const original=center65a.canonical(M),doc=api.solve(input,opts),sv=doc.specialVertical,req=api.request(input,opts);
- if(!sv)throw Error('Missing special vertical result');
- const checks=[],negatives=[];
- let count=0,maxError=0;
+ const useScaled=fixtureName==='Long'&&['1','1a','2','2a'].includes(dts);
+ const profile={confirm:true,source:'Synthetic R/D/I',I:1.2,X:{R:8,D:3},Y:{R:7,D:2.5},scale:{confirm:true,source:'Synthetic periods',irregularity:'UNKNOWN',X:{Tp:.9,TpA:.25},Y:{Tp:.12,TpA:.4},base:{confirm:true,kind:'NO_BASEMENT_DECLARED',baseZM:0,source:'Synthetic no basement'}}};
+ const opts={modeCount:8,eccentric:useScaled,adaptive:false,SDS:1,SD1:.4,source:'Synthetic spectrum—not site data',confirm:true,effects,...(useScaled?{reduction:profile,fullEccentric:{confirm:true,source:'Synthetic footprint'}}:{})};
+ const original=center65a.canonical(M),checks=[],negatives=[];
+ let count=0,maxError=0,rigidChecks=0;
+ const rigidCaseIds=[];
+
  const close=(a,b,t=1e-8)=>{
   const err=Math.abs(a-b)/Math.max(1,Math.abs(a),Math.abs(b));
   if(!Number.isFinite(a)||!Number.isFinite(b)||err>t)throw Error('Independent comparison: '+a+' != '+b+' (error '+err+')');
   maxError=Math.max(maxError,err);count++;
  };
  const eq=(ok,msg)=>{if(!ok)throw Error(msg)};
+ // Cross-check special horizontal rigid case frame vectors directly from
+ // global element nodal forces and physical eigenvectors, not from the
+ // local action operator or any previous combination result.
+ const observe=({e,r,p,caseDirections})=>{
+  const mul=(A,x)=>A.map(row=>row.reduce((q,v,i)=>q+v*x[i],0));
+  for(const c of caseDirections){
+   eq(c.specialPartsStatus==='SIGNED_SPECIAL_FRAME_HORIZONTAL_CASE','Rigid special frame extraction: '+c.specialPartsReason);
+   rigidCaseIds.push(c.id);
+   for(const row of c.specialParts){
+    const f=p.els.find(v=>v.id===row.id);eq(f?.element===row.element&&f.kind==='frame','Rigid original frame');
+    for(const [j,mode] of e.modes.entries()){
+     const u=f.dofs.map(i=>mode.fullVector[i-1]*c.modes[j].coef),force=mul(f.Kglobal,u),local=Array.from({length:4},(_,k)=>mul(f.axes,force.slice(3*k,3*k+3))).flat().map((v,i)=>i<6?-v:v);
+     row.stations.forEach((st,i)=>st.vectors[j].forEach((v,k)=>{close(v,local[i*6+k],1e-7);rigidChecks++}));
+    }
+   }
+  }
+ };
+ const doc=api.solve(input,opts,()=>{},useScaled?observe:null),sv=doc.specialVertical,req=api.request(input,opts);
+ if(!sv)throw Error('Missing special vertical result');
+
  if(doc.verticalRequirement.candidateCount>0 && ['1','1a','2','2a'].includes(dts)){
   // Independently build the physical gravity mesh and solve for the exact
   // G+Q contact state. Reconstruct local mass from the signed G/Q ledger
@@ -280,6 +302,51 @@ const main=`{
   eq(sc.candidateCount===candidateChecks&&candidateChecks>0,'All scalar partial candidates counted');
   for(const k of ['designAllowed','normVerified','combinationTransferAllowed','verticalSpecialModalVerified','combinedContactVerified','simultaneousVector'])eq(sc[k]===false,'Special combination lock '+k);
   checks.push({specialCombination:true,staticCases:sb.cases.map(v=>({id:v.id,status:v.status,reason:v.reason,weights:v.weights})),candidateCount:sc.candidateCount,matchedCases:[...accepted.keys()],systems:sc.systems.map(v=>({seed:v.seed,candidateCount:v.candidateCount,parts:v.records.length}))});
+  if(useScaled){
+   const sca=doc.specialVerticalScaled,ec=doc.specialVerticalEccentric;
+   eq(doc.fullEccentric.status==='CONDITIONAL_FULL_LEVEL_ECCENTRIC_DIAGNOSTIC','Full rigid case status '+doc.fullEccentric.reason);
+   eq(sca?.status==='CONDITIONAL_SPECIAL_VERTICAL_SCALED_COMPONENT_CANDIDATES','Special scale: '+JSON.stringify({reason:sca?.reason,systems:sca?.systems?.map(v=>({seed:v.seed,reason:v.reason}))}));
+   eq(ec?.status==='CONDITIONAL_SPECIAL_VERTICAL_ECCENTRIC_COMPONENT_ENVELOPE','Special eccentric: '+JSON.stringify({reason:ec?.reason,systems:ec?.systems?.map(v=>({seed:v.seed,reason:v.reason}))}));
+   eq(rigidCaseIds.length===6&&new Set(rigidCaseIds).size===6&&rigidChecks>0,'All six physical cases observed');
+   const partialBySeed=new Map(sc.systems.map(v=>[v.seed,v])),scaledBySeed=new Map(sca.systems.map(v=>[v.seed,v]));
+   const rr=doc.reduction,rigid=doc.fullEccentric.caseDirections;
+   const redFactor=(T,axis)=>{const {R,D}=profile[axis],TB=opts.SD1/opts.SDS;return 1/(T<=TB?D+(R/profile.I-D)*T/TB:R/profile.I)};
+   let scaledCount=0,eccCount=0;
+   for(const sys of ec.systems){
+    const old=partialBySeed.get(sys.seed),ss=scaledBySeed.get(sys.seed);eq(old&&ss&&sys.records.length===ss.records.length&&ss.records.length===old.records.length,'Special branch system coverage');
+    for(const p of sys.records){
+     const af=aux.get(p.id),pf=old.records.find(v=>v.id===p.id),sf=ss.records.find(v=>v.id===p.id);
+     eq(af&&pf&&sf&&p.element===sys.seed,'Special branch part identity');
+     for(const [i,st] of p.stations.entries())for(const [j,c] of st.components.entries()){
+      const elast=pf.stations[i].components[j],reduced=sf.stations[i].components[j];
+      const amps=['X','Y'].map(axis=>{const a=af.stations[i].directions.find(v=>v.axis===axis);return cqc(a.vectors.map((v,k)=>v[j]*redFactor(periods[k],axis)),periods)});
+      for(const b of c.baselines){
+       const sb=reduced.baselines.find(v=>v.caseId===b.caseId),un=elast.baselines.find(v=>v.caseId===b.caseId);
+       close(b.staticValue,un.staticValue);close(b.EZ,un.EZ);close(sb.EZ,un.EZ);
+       eq(b.branches.length===sca.branches.length&&sb.branches.length===sca.branches.length,'Gamma branches separate');
+       for(const [k,z] of b.branches.entries()){
+        const br=sca.branches[k],u=sb.branches[k],g=br.gammaE;
+        const beta=doc.physicalBase.directions.map(x=>Math.max(1,g*x.scale.equivalentKN/x.scale.modalKN));
+        close(u.EX,amps[0]*beta[0]);close(u.EY,amps[1]*beta[1]);close(u.EZ,un.EZ);close(z.EZ,un.EZ);
+        const dirs=['X','Y'].map((axis,h)=>[{id:'FLEX_'+axis,value:amps[h]*beta[h]},...rigid.filter(v=>v.axis===axis).map(v=>{
+         const st=v.specialParts.find(p=>p.id===af.id).stations[i],value=cqc(st.vectors.map(row=>row[j]),v.modes.map(m=>m.periodS))*Math.max(1,g*v.scale.equivalentKN/v.scale.modalKN);return {id:v.id,value};
+        })]);
+        const all=[];for(const x of dirs[0])for(const y of dirs[1])for(const main of ['X','Y'])for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1])all.push(b.staticValue+(main==='X'?1:.3)*sx*x.value+(main==='Y'?1:.3)*sy*y.value+un.verticalSign*sz*un.EZ);
+        const rad=Math.max(u.EX+.3*u.EY,.3*u.EX+u.EY)+.3*un.EZ;
+        close(u.min,b.staticValue-rad);close(u.max,b.staticValue+rad);
+        close(z.min,Math.min(...all));close(z.max,Math.max(...all));close(z.EX,Math.max(...dirs[0].map(v=>v.value)));close(z.EY,Math.max(...dirs[1].map(v=>v.value)));
+        eq(z.EXCase===dirs[0].find(v=>Math.abs(v.value-z.EX)<1e-8*Math.max(1,z.EX))?.id||dirs[0].some(v=>v.id===z.EXCase&&Math.abs(v.value-z.EX)<1e-8*Math.max(1,z.EX)),'Critical X source');
+        eq(dirs[1].some(v=>v.id===z.EYCase&&Math.abs(v.value-z.EY)<1e-8*Math.max(1,z.EY)),'Critical Y source');
+        scaledCount+=16;eccCount+=all.length;
+       }
+      }
+     }
+    }
+   }
+   eq(scaledCount===sca.candidateCount&&eccCount===ec.candidateCount&&eccCount>0,'Complete conditional candidate count');
+   for(const v of [sca,ec])for(const k of ['designAllowed','normVerified','combinationTransferAllowed','verticalSpecialModalVerified','combinedContactVerified','simultaneousVector'])eq(v[k]===false,'Special branch lock '+k);
+   checks.push({specialScaledEccentric:true,scaledCount,eccCount,rigidChecks,rigidCaseIds,branches:sca.branches,systems:ec.systems.map(v=>({seed:v.seed,parts:v.records.length,candidateCount:v.candidateCount}))});
+  }
   // Reconstruct the production bridge's prerequisite objects to attack
   // identity and ledger guards. These deliberately damaged variants must
   // never produce a usable number or unlock the approximate method.
@@ -300,7 +367,7 @@ const main=`{
  return {doc,req,count,maxError,checks,negatives,sameProject:original===center65a.canonical(M),staleOptionsRejected:!api.matches(req,api.request(input,{...opts,effects:{...effects,snow:snow.map(v=>({...v,pressureKNm2:v.pressureKNm2+.1}))}}))};
 }`;
 const modules=['../v69j-vertical-shell-gravity/live_gravity.js','../v69j-vertical-shell-gravity/active_gravity.js','eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','second_order.js','vertical_requirement.js','special_vertical_modes.js','dynamic_form.js','static_form.js'];
-const result=new Function('self','postMessage','dts',worker+'\n'+modules.map(read).join('\n')+'\n'+main)({},()=>{},dts);
+const result=new Function('self','postMessage','dts','fixtureName',worker+'\n'+modules.map(read).join('\n')+'\n'+main)({},()=>{},dts,name);
 const {doc,req,count,maxError,checks,negatives,sameProject,staleOptionsRejected}=result,v=doc.specialVertical;
 assert.equal(sameProject,true);assert.equal(staleOptionsRejected,true);
 for(const k of ['modelHash','inputHash','optionHash'])assert.equal(v[k],req[k]);
