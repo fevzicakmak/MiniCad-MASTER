@@ -2,7 +2,7 @@
 import json, os, shutil
 from playwright.sync_api import sync_playwright, expect
 from build import build
-from browser_test import prepare_form
+from browser_test import prepare_form, open_static
 
 def main():
     html=build()
@@ -15,7 +15,7 @@ def main():
         page.evaluate("()=>Object.defineProperty(window,'localStorage',{value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})")
         page.set_content(html)
         page.evaluate("()=>{activeId=null;M=validateProject(reference68a.project('R1'));fi=0;render()}")
-        page.locator('#miniProductStaticOpen').click()
+        open_static(page)
         prepare_form(page.locator('#miniStaticInputForm'))
         panel=page.locator('#miniProductDynamic')
         for key,value in dict(modeCount='8',SDS='1',SD1='.4',source='Sentetik düşey spektrum',verticalSource='Sentetik DTS 1',snowSource='Sentetik kar',earthSource='Perde yok').items():

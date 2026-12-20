@@ -45,6 +45,9 @@ html=html.replace('v0.69j-tail','v0.69j-review')
 i=html.rindex('</script>')
 html=html[:i]+budget+html[i:]
 i=html.rindex('</script>')
+from ui_layout import apply_ui_layout
+html=apply_ui_layout(html)
+i=html.rindex('</script>')
 # Reuse immutable script slices. Only worker-specific lines are stored twice.
 from difflib import SequenceMatcher
 from itertools import accumulate

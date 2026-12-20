@@ -2,6 +2,14 @@
 import os, json, shutil
 from playwright.sync_api import sync_playwright, expect
 from build import build
+def open_static(page):
+    """The active-analysis entry now lives in the collapsible top menu."""
+    entry=page.locator('#miniProductStaticOpen')
+    if not entry.is_visible():
+        page.locator('#analysisMenu').click()
+    expect(entry).to_be_visible()
+    entry.click()
+
 def prepare_form(form):
     for key,val in {'source':'Sentetik tarayıcı kabul testi','h':'200','psi':'.3','bulkE':'30000','bulkNu':'.2','bulkGamma':'25','bulkLineG':'0','bulkLineQ':'0','bulkSurfaceG':'1','bulkSurfaceQ':'2'}.items():
         form.locator(f'input[data-field="{key}"]').first.fill(val)
@@ -19,7 +27,7 @@ def main():
         page.evaluate("()=>Object.defineProperty(window,'localStorage',{value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})")
         page.set_content(build())
         page.evaluate("()=>{activeId=null;M=validateProject(reference68a.project('R1'));fi=0;render()}")
-        page.locator('#miniProductStaticOpen').click()
+        open_static(page)
         form=page.locator('#miniStaticInputForm')
         expect(form).to_be_visible()
         expect(page.locator('#active-gravity-69j')).to_be_hidden()
@@ -119,7 +127,7 @@ def main():
             assert lifecycle['running'] and lifecycle['terminated']>=1 and lifecycle['detached'],lifecycle
             if action=='Modele dön':
                 expect(page.locator('#miniProductStatic')).to_be_hidden()
-                page.locator('#miniProductStaticOpen').click()
+                open_static(page)
             expect(form).to_be_visible()
             expect(p).to_be_hidden()
             expect(form.locator('input[data-field="source"]').first).to_have_value('')

@@ -41,7 +41,7 @@ const miniCadStaticProduct=(()=>{
  }
  function mount(){
   const el=(tag,txt,parent)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;parent.append(x);return x},
-   head=document.querySelector('header'),open=el('button','Canlı statik',head);open.id='miniProductStaticOpen';
+   head=document.getElementById('analysisActions')||document.querySelector('header'),open=el('button','Canlı statik',head);open.id='miniProductStaticOpen';
   const overlay=el('section','',document.body);overlay.id='miniProductStatic';overlay.hidden=true;overlay.setAttribute('aria-label','Canlı statik hesap');
   Object.assign(overlay.style,{position:'fixed',inset:'0',zIndex:'100',background:'#162738',overflow:'auto',padding:'12px'});
   let inner=null,disposeForm=()=>{};open.onclick=()=>{

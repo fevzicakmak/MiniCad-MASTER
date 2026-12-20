@@ -2,7 +2,7 @@
 import json, os, shutil
 from playwright.sync_api import sync_playwright, expect
 from build import build
-from browser_test import prepare_form
+from browser_test import prepare_form, open_static
 
 def main():
     with sync_playwright() as pw:
@@ -11,7 +11,7 @@ def main():
         page.evaluate("()=>Object.defineProperty(window,'localStorage',{value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})")
         page.set_content(build())
         page.evaluate("()=>{activeId=null;M=validateProject(reference68a.project('R1'));fi=0;render()}")
-        page.locator('#miniProductStaticOpen').click()
+        open_static(page)
         form=page.locator('#miniStaticInputForm')
         panel=page.locator('#miniProductDynamic')
         expect(panel).to_be_hidden()
@@ -155,7 +155,7 @@ def main():
             else:
                 expect(panel).to_be_hidden()
             if action=='close':
-                page.locator('#miniProductStaticOpen').click()
+                open_static(page)
                 expect(panel).to_be_hidden()
                 expect(form.locator('input[data-field="source"]').first).to_have_value('')
         # A separate real Worker on a wall-frame model with two slabs per story.
@@ -163,7 +163,7 @@ def main():
         multi.evaluate("()=>Object.defineProperty(window,'localStorage',{value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})")
         multi.set_content(build())
         multi.evaluate("()=>{activeId=null;M=validateProject(reference68e.project('W2-offset'));fi=0;render()}")
-        multi.locator('#miniProductStaticOpen').click()
+        open_static(multi)
         multi_form=multi.locator('#miniStaticInputForm')
         multi_form.locator('input[data-field="connectionConfirm"]').check()
         multi_form.locator('input[data-field="connectionSource"]').fill('Sentetik monolitik referans')

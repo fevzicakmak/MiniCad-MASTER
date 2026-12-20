@@ -83,6 +83,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python product-preview/build.py
       - run: python product-preview/browser_test.py
+      - run: python product-preview/ui_layout_browser_test.py
       - run: python product-preview/dynamic_browser_test.py
       - run: python product-preview/special_vertical_browser_test.py
       - uses: actions/upload-artifact@v4
