@@ -62,7 +62,7 @@ const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,cont
    for(const sign of [-1,1]){
     const first=u0.map(v=>sign*v),second=u1.map(v=>sign*v),changes=contact.pattern.filter(([id,,state])=>[first,second].some(u=>{const down=-(base.displacements[id-1]+u[id-1]);return Math.abs(down)<=1e-8||(down>0)!==(state==='COMPRESSION')})).map(v=>v[0]);
     const firstMaxM=maxU(first,k),secondMaxM=maxU(second,k);
-    const iterative=iterate?iterativeGeometricIncrement({d,r,p,base,contact,parts,frames,shells,K,S,F,axis:k,sign,locks,req}):null;
+    const iterative=iterate?iterativeGeometricIncrement({d,r,p,base,contact,parts,frames,shells,K,S,F,axis:k,sign,locks,req,modalSource:{mode:m.mode,periodS:m.periodS,SaG:sa.SaG}}):null;
     const record={axis,sign,iterative,mode:m.mode,periodS:m.periodS,SaG:sa.SaG,effectiveMassT:m.effectiveMassT[k],elasticError,residual0,residual1,localResidual,contactChanges:changes};
     if(changes.length){cases.push({...record,status:'CONTACT_CHANGE_REJECTED'});continue}
     need(firstMaxM>0&&finite(secondMaxM),'Öteleme artımı');

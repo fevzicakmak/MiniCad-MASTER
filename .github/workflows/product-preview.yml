@@ -68,6 +68,7 @@ jobs:
       - run: node product-preview/stability_diagnostic_test.mjs
       - run: node product-preview/iterative_geometric_test.mjs R1 .01
       - run: node product-preview/iterative_geometric_test.mjs W2-offset .01
+      - run: node product-preview/iterative_geometric_test.mjs W2-offset 1
       - run: node product-preview/iterative_geometric_test.mjs R1 2.4
       - run: node product-preview/iterative_geometric_test.mjs R1 3
       - run: node product-preview/iterative_geometric_test.mjs W2-offset 3

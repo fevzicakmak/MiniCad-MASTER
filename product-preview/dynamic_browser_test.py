@@ -44,6 +44,20 @@ def main():
         assert any(c['iterative']['status']=='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT' for c in geo['cases'])
         expect(panel.locator('[data-iterative-geometric]')).to_contain_text('Adımlı P–Δ')
         expect(panel.locator('[data-geometric-stability]')).to_contain_text('stabilite tanısı')
+
+        signed=panel.locator('[data-signed-section-receipt]')
+        expect(signed).to_be_visible()
+        assert any(c['iterative'].get('signedSectionReceipt',{}).get('status')=='SIGNED_MATERIAL_SECTION_RECEIPT' for c in geo['cases'])
+        receipt=next(c['iterative']['signedSectionReceipt'] for c in geo['cases'] if c['iterative'].get('signedSectionReceipt',{}).get('status')=='SIGNED_MATERIAL_SECTION_RECEIPT')
+        signed.locator('select[data-modal-inspect="signedCase"]').select_option(receipt['caseId'])
+        part=next(p for p in receipt['records'] if p['kind']=='frame')
+        signed.locator('select[data-modal-inspect="signedPart"]').select_option(part['id'])
+        signed.locator('select[data-modal-inspect="signedStation"]').select_option('1')
+        expect(signed.locator('[data-signed-section-values]')).to_contain_text('Malzeme toplamı')
+        expect(signed.locator('[data-signed-section-values]')).to_contain_text(f"{part['stations'][1]['material'][0]:.3f}")
+        expect(signed.locator('[data-signed-section-values]')).to_contain_text('Kesin tasarım kapalı')
+        expect(download).to_be_enabled()
+
         story=doc['storyResponse']
         assert story['status']=='ELASTIC_STORY_RESPONSE_DIAGNOSTIC',story
         assert story['modeCount']==4 and story['designAllowed'] is False

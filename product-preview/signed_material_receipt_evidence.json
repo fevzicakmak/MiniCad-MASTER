@@ -1,0 +1,2646 @@
+{
+  "baseCommit": "e6a79b8103b79b025425698badb46265f28f0e99",
+  "buildSha256": "fbd34c3fa1442b2768fe4a4576cabb84e1c0efa96a4544ca2c9482a99cc20a7c",
+  "localNodeWorkflow": {
+    "passed": 57,
+    "total": 57,
+    "commands": [
+      {
+        "command": "node product-preview/iterative_geometric_test.mjs R1 .01",
+        "code": 0,
+        "seconds": 5.86
+      },
+      {
+        "command": "node product-preview/iterative_geometric_test.mjs W2-offset .01",
+        "code": 0,
+        "seconds": 22.69
+      },
+      {
+        "command": "node product-preview/iterative_geometric_test.mjs R1 2.4",
+        "code": 0,
+        "seconds": 6.57
+      },
+      {
+        "command": "node product-preview/iterative_geometric_test.mjs R1 3",
+        "code": 0,
+        "seconds": 13.14
+      },
+      {
+        "command": "node product-preview/iterative_geometric_test.mjs W2-offset 3",
+        "code": 0,
+        "seconds": 34.4
+      },
+      {
+        "command": "node product-preview/form_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 1.49
+      },
+      {
+        "command": "node product-preview/form_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 3.49
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 2.34
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 12.69
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs R1 0.6",
+        "code": 0,
+        "seconds": 2.65
+      },
+      {
+        "command": "node product-preview/combination_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 2.69
+      },
+      {
+        "command": "node product-preview/combination_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 12.29
+      },
+      {
+        "command": "node product-preview/geometric_second_order_test.mjs R1",
+        "code": 0,
+        "seconds": 2.95
+      },
+      {
+        "command": "node product-preview/geometric_second_order_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 18.37
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 16",
+        "code": 0,
+        "seconds": 2.27
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 32",
+        "code": 0,
+        "seconds": 4.61
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs W2-offset 16",
+        "code": 0,
+        "seconds": 13.72
+      },
+      {
+        "command": "node product-preview/story_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 3.11
+      },
+      {
+        "command": "node product-preview/story_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 21.28
+      },
+      {
+        "command": "node product-preview/modal_actions_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 4.12
+      },
+      {
+        "command": "node product-preview/modal_actions_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 22.89
+      },
+      {
+        "command": "node product-preview/reduction_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 5.53
+      },
+      {
+        "command": "node product-preview/reduction_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 23.83
+      },
+      {
+        "command": "node product-preview/physical_base_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 3.48
+      },
+      {
+        "command": "node product-preview/physical_base_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 19.51
+      },
+      {
+        "command": "node product-preview/additional_effects_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 3.44
+      },
+      {
+        "command": "node product-preview/additional_effects_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 20.43
+      },
+      {
+        "command": "node product-preview/eccentric_candidates_test.mjs",
+        "code": 0,
+        "seconds": 0.09
+      },
+      {
+        "command": "node product-preview/story_irregularity_test.mjs",
+        "code": 0,
+        "seconds": 0.06
+      },
+      {
+        "command": "node product-preview/modal_sufficiency_test.mjs",
+        "code": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/drift_limit_test.mjs",
+        "code": 0,
+        "seconds": 0.11
+      },
+      {
+        "command": "node product-preview/a1_amplification_test.mjs",
+        "code": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/b3_geometry_test.mjs",
+        "code": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/second_order_test.mjs",
+        "code": 0,
+        "seconds": 0.09
+      },
+      {
+        "command": "node product-preview/vertical_requirement_test.mjs",
+        "code": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/special_vertical_cluster_test.mjs",
+        "code": 0,
+        "seconds": 0.15
+      },
+      {
+        "command": "node product-preview/special_vertical_inertia_test.mjs",
+        "code": 0,
+        "seconds": 0.13
+      },
+      {
+        "command": "node product-preview/special_vertical_inertia_coverage_test.mjs",
+        "code": 0,
+        "seconds": 0.15
+      },
+      {
+        "command": "node product-preview/special_vertical_force_bound_test.mjs",
+        "code": 0,
+        "seconds": 0.16
+      },
+      {
+        "command": "node product-preview/special_vertical_modes_test.mjs",
+        "code": 0,
+        "seconds": 0.17
+      },
+      {
+        "command": "node product-preview/special_vertical_static_test.mjs Long",
+        "code": 0,
+        "seconds": 2.74
+      },
+      {
+        "command": "node product-preview/special_vertical_static_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 4.35
+      },
+      {
+        "command": "node product-preview/special_vertical_static_test.mjs R1",
+        "code": 0,
+        "seconds": 1.31
+      },
+      {
+        "command": "node product-preview/special_vertical_combination_test.mjs",
+        "code": 0,
+        "seconds": 0.14
+      },
+      {
+        "command": "node product-preview/special_vertical_gap_plan_test.mjs",
+        "code": 0,
+        "seconds": 0.1
+      },
+      {
+        "command": "node product-preview/special_vertical_gap_recovery_test.mjs",
+        "code": 0,
+        "seconds": 0.19
+      },
+      {
+        "command": "node product-preview/special_vertical_coverage_test.mjs",
+        "code": 0,
+        "seconds": 0.17
+      },
+      {
+        "command": "node product-preview/special_vertical_asymmetric_test.mjs",
+        "code": 0,
+        "seconds": 68.09
+      },
+      {
+        "command": "node product-preview/special_vertical_prefix_test.mjs",
+        "code": 0,
+        "seconds": 6.58
+      },
+      {
+        "command": "node product-preview/stability_diagnostic_test.mjs",
+        "code": 0,
+        "seconds": 0.1
+      },
+      {
+        "command": "node product-preview/special_vertical_scaled_test.mjs",
+        "code": 0,
+        "seconds": 0.21
+      },
+      {
+        "command": "node product-preview/special_vertical_eccentric_test.mjs",
+        "code": 0,
+        "seconds": 0.18
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs Long",
+        "code": 0,
+        "seconds": 42.0
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 2.03
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs R1 3",
+        "code": 0,
+        "seconds": 2.0
+      },
+      {
+        "command": "node product-preview/full_eccentric_engine_test.mjs R1",
+        "code": 0,
+        "seconds": 3.76
+      },
+      {
+        "command": "node product-preview/full_eccentric_engine_test.mjs W2-offset",
+        "code": 0,
+        "seconds": 19.21
+      }
+    ],
+    "finalAdmissionPatch": "All five iterative workflow commands repeated on final source; other Node commands do not request iterative section receipt. Additional W2-offset SDS=1 is now also in workflow and passed on final source."
+  },
+  "finalIterativeRuns": [
+    {
+      "model": "R1",
+      "scale": 0.01,
+      "independentChecks": 3068,
+      "sectionChecks": 78780,
+      "sectionStations": 2240,
+      "sectionNegatives": [
+        {
+          "name": "stale input",
+          "reason": "Güncel G+Q kaynak kimliği"
+        },
+        {
+          "name": "opened design lock",
+          "reason": "Güncel G+Q kaynak kimliği"
+        },
+        {
+          "name": "missing part",
+          "reason": "Yakınsayan fiziksel hareket/ağ"
+        },
+        {
+          "name": "missing contact",
+          "reason": "Tam parça/temas kapsamı"
+        },
+        {
+          "name": "wrong source sign",
+          "reason": "Tek işaretli modal kaynak"
+        },
+        {
+          "name": "wrong modal target",
+          "reason": "Tek işaretli modal kaynak"
+        },
+        {
+          "name": "unconverged",
+          "reason": "Yakınsayan fiziksel hareket/ağ"
+        },
+        {
+          "name": "bad shell station",
+          "reason": "Gauss istasyon kimliği"
+        },
+        {
+          "name": "damaged frame result",
+          "reason": "Malzeme kesit yeniden hesabı uyuşmuyor"
+        }
+      ],
+      "status": "FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC",
+      "stability": "NO_LOSS_THROUGH_LIMIT",
+      "bracket": {
+        "lowerScale": 256,
+        "upperScale": null,
+        "lowerStrict": true,
+        "upperStrict": false
+      },
+      "cases": [
+        {
+          "axis": 0,
+          "sign": -1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 560,
+          "signedSectionClosure": 1.0311957084788882e-11,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 2,
+              "residual": 1.0654871772394189e-10,
+              "localResidual": 1.0528291376627417e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 6.577843068555103e-05
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 2,
+              "residual": 8.997699044177624e-11,
+              "localResidual": 9.306997057534845e-11,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536174626760308e-05
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 2,
+              "residual": 1.239559382004235e-10,
+              "localResidual": 1.0861125628739161e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.53617460919134e-05
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 2,
+              "residual": 1.2059351794618006e-10,
+              "localResidual": 1.1814109730464423e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005694849126074148
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.0004950265663762776,
+          "frozenRatio": 1.000000011096571,
+          "evaluations": 12,
+          "factorizations": 12
+        },
+        {
+          "axis": 0,
+          "sign": 1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 560,
+          "signedSectionClosure": 1.2800149828962049e-11,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 2,
+              "residual": 1.0611570598905739e-10,
+              "localResidual": 1.0975939487654528e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005694856577882672
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 2,
+              "residual": 1.0079678745312189e-10,
+              "localResidual": 1.0524449840663549e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.53617469715297e-05
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 2,
+              "residual": 9.740246311158068e-11,
+              "localResidual": 1.0264379586616014e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536174714695189e-05
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 2,
+              "residual": 9.65897776752181e-11,
+              "localResidual": 1.0144056428940908e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00011029665936213712
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.0004950265658664544,
+          "frozenRatio": 1.0000000100666804,
+          "evaluations": 12,
+          "factorizations": 12
+        },
+        {
+          "axis": 1,
+          "sign": -1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 560,
+          "signedSectionClosure": 1.5508538897535118e-11,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 2,
+              "residual": 1.174299703696621e-10,
+              "localResidual": 1.1869212969228711e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 6.949200059584888e-05
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 2,
+              "residual": 1.1070576175708653e-10,
+              "localResidual": 1.1280390371640076e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00010853489528266986
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 2,
+              "residual": 1.194852792241068e-10,
+              "localResidual": 1.2026740814064792e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.53617469172284e-05
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 2,
+              "residual": 1.069519107675121e-10,
+              "localResidual": 1.0992847232316158e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005222508082387278
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.0004950265662199209,
+          "frozenRatio": 1.0000000111227432,
+          "evaluations": 12,
+          "factorizations": 12
+        },
+        {
+          "axis": 1,
+          "sign": 1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 560,
+          "signedSectionClosure": 1.296479590351396e-11,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 2,
+              "residual": 1.2026667805451572e-10,
+              "localResidual": 1.0068501597745307e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00014893766901191707
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 2,
+              "residual": 9.972180936132895e-11,
+              "localResidual": 1.0365004119830165e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536174641955645e-05
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 2,
+              "residual": 1.0727894898045545e-10,
+              "localResidual": 9.901486729668253e-11,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536174632151464e-05
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 2,
+              "residual": 1.0718667200895654e-10,
+              "localResidual": 1.1076005171461113e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005324845032056644
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.0004950265660163113,
+          "frozenRatio": 1.0000000107114326,
+          "evaluations": 12,
+          "factorizations": 12
+        }
+      ]
+    },
+    {
+      "model": "R1",
+      "scale": 2.4,
+      "independentChecks": 3068,
+      "sectionChecks": 78780,
+      "sectionStations": 2240,
+      "sectionNegatives": [
+        {
+          "name": "stale input",
+          "reason": "Güncel G+Q kaynak kimliği"
+        },
+        {
+          "name": "opened design lock",
+          "reason": "Güncel G+Q kaynak kimliği"
+        },
+        {
+          "name": "missing part",
+          "reason": "Yakınsayan fiziksel hareket/ağ"
+        },
+        {
+          "name": "missing contact",
+          "reason": "Tam parça/temas kapsamı"
+        },
+        {
+          "name": "wrong source sign",
+          "reason": "Tek işaretli modal kaynak"
+        },
+        {
+          "name": "wrong modal target",
+          "reason": "Tek işaretli modal kaynak"
+        },
+        {
+          "name": "unconverged",
+          "reason": "Yakınsayan fiziksel hareket/ağ"
+        },
+        {
+          "name": "bad shell station",
+          "reason": "Gauss istasyon kimliği"
+        },
+        {
+          "name": "damaged frame result",
+          "reason": "Malzeme kesit yeniden hesabı uyuşmuyor"
+        }
+      ],
+      "status": "CONTACT_CHANGE_REJECTED",
+      "stability": "NO_LOSS_THROUGH_LIMIT",
+      "bracket": {
+        "lowerScale": 256,
+        "upperScale": null,
+        "lowerStrict": true,
+        "upperStrict": false
+      },
+      "cases": [
+        {
+          "axis": 0,
+          "sign": -1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 560,
+          "signedSectionClosure": 1.462087340087237e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 1.758091743157146e-10,
+              "localResidual": 1.6704944404183298e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.53616997264715e-05
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 3,
+              "residual": 5.539835963203718e-10,
+              "localResidual": 5.535852581754517e-10,
+              "active": 82,
+              "changed": 3,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005324452154214093
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 3,
+              "residual": 2.8746368694230983e-08,
+              "localResidual": 2.874699991334277e-08,
+              "active": 52,
+              "changed": 33,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536155958270579e-05
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 4,
+              "residual": 7.3072012356571e-09,
+              "localResidual": 7.308562063891368e-09,
+              "active": 39,
+              "changed": 46,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.926806847118704e-05
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 46,
+          "maxContactChanges": 46,
+          "maxM": 0.12310551257392913,
+          "frozenRatio": null,
+          "evaluations": 17,
+          "factorizations": 17
+        },
+        {
+          "axis": 0,
+          "sign": 1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 560,
+          "signedSectionClosure": 2.324780923323999e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 1.717898465828137e-10,
+              "localResidual": 1.735308274426697e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.929404554681303e-05
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 3,
+              "residual": 5.672356344426863e-10,
+              "localResidual": 5.67745633270801e-10,
+              "active": 82,
+              "changed": 3,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005171783214270847
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 3,
+              "residual": 2.874902261427004e-08,
+              "localResidual": 2.8750866150196723e-08,
+              "active": 52,
+              "changed": 33,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.92932390356635e-05
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 4,
+              "residual": 7.314602772011362e-09,
+              "localResidual": 7.3148343171807926e-09,
+              "active": 39,
+              "changed": 46,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.929002676197687e-05
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 46,
+          "maxContactChanges": 46,
+          "maxM": 0.1231055126960518,
+          "frozenRatio": null,
+          "evaluations": 17,
+          "factorizations": 17
+        },
+        {
+          "axis": 1,
+          "sign": -1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 560,
+          "signedSectionClosure": 1.4519977903570139e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 1.818188318809907e-10,
+              "localResidual": 1.706160471722106e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005324127621184546
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 3,
+              "residual": 5.558588144796975e-10,
+              "localResidual": 5.560658052223542e-10,
+              "active": 82,
+              "changed": 3,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005684285125391266
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 3,
+              "residual": 2.8761417398588194e-08,
+              "localResidual": 2.8761904365511636e-08,
+              "active": 52,
+              "changed": 33,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005322711540646161
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 4,
+              "residual": 7.310900669245183e-09,
+              "localResidual": 7.312105876694062e-09,
+              "active": 39,
+              "changed": 46,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 6.949201668109747e-05
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 46,
+          "maxContactChanges": 46,
+          "maxM": 0.12310551261425937,
+          "frozenRatio": null,
+          "evaluations": 17,
+          "factorizations": 17
+        },
+        {
+          "axis": 1,
+          "sign": 1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 560,
+          "signedSectionClosure": 1.607229018488355e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 1.7045990748555394e-10,
+              "localResidual": 1.8089461687724376e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00011029542661809832
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 3,
+              "residual": 5.564272628219051e-10,
+              "localResidual": 5.59029018549623e-10,
+              "active": 82,
+              "changed": 3,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00011027742565936083
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 3,
+              "residual": 2.8750293808686108e-08,
+              "localResidual": 2.8748236160901323e-08,
+              "active": 52,
+              "changed": 33,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00010990150958775646
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 4,
+              "residual": 7.313032439666125e-09,
+              "localResidual": 7.308775850338667e-09,
+              "active": 39,
+              "changed": 46,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 6.94919321434723e-05
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 46,
+          "maxContactChanges": 46,
+          "maxM": 0.12310551265801606,
+          "frozenRatio": null,
+          "evaluations": 17,
+          "factorizations": 17
+        }
+      ]
+    },
+    {
+      "model": "R1",
+      "scale": 3,
+      "independentChecks": 0,
+      "sectionChecks": 0,
+      "sectionStations": 0,
+      "sectionNegatives": [],
+      "status": "CONTACT_CHANGE_REJECTED",
+      "stability": "NO_LOSS_THROUGH_LIMIT",
+      "bracket": {
+        "lowerScale": 256,
+        "upperScale": null,
+        "lowerStrict": true,
+        "upperStrict": false
+      },
+      "cases": [
+        {
+          "axis": 0,
+          "sign": -1,
+          "status": "BLOCKED",
+          "reason": "Yük artımı yakınsamadı: Artım kalanı azalmadı",
+          "acceptedScale": 0.96875,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 2.917063775571534e-10,
+              "localResidual": 2.956654270058292e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.53616865233481e-05
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 3,
+              "residual": 3.884139174067028e-08,
+              "localResidual": 3.883907517597172e-08,
+              "active": 59,
+              "changed": 26,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005663834112581381
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 4,
+              "residual": 3.8219279471895256e-08,
+              "localResidual": 3.8217238842536745e-08,
+              "active": 46,
+              "changed": 39,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 6.949197591553814e-05
+            },
+            {
+              "loadFactor": 0.875,
+              "iterations": 4,
+              "residual": 1.1739356225128691e-08,
+              "localResidual": 1.1741749519866658e-08,
+              "active": 37,
+              "changed": 48,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00010924158036985931
+            },
+            {
+              "loadFactor": 0.9375,
+              "iterations": 5,
+              "residual": 4.133046827406516e-09,
+              "localResidual": 4.1341524852608515e-09,
+              "active": 33,
+              "changed": 52,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536128836971442e-05
+            },
+            {
+              "loadFactor": 0.96875,
+              "iterations": 4,
+              "residual": 8.773071442436458e-09,
+              "localResidual": 8.773702381438384e-09,
+              "active": 33,
+              "changed": 52,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 6.949193783679485e-05
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.875,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.9375,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.96875,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            }
+          ],
+          "frozenRatio": null,
+          "evaluations": 142,
+          "factorizations": 62
+        },
+        {
+          "axis": 0,
+          "sign": 1,
+          "status": "BLOCKED",
+          "reason": "Yük artımı yakınsamadı: Artım kalanı azalmadı",
+          "acceptedScale": 0.96875,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 3.01710399238872e-10,
+              "localResidual": 2.982330921089876e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.9294211527563e-05
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 3,
+              "residual": 3.884315465662361e-08,
+              "localResidual": 3.884142253190916e-08,
+              "active": 59,
+              "changed": 26,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00048492570842771643
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 4,
+              "residual": 3.820730178057577e-08,
+              "localResidual": 3.8207112396444905e-08,
+              "active": 46,
+              "changed": 39,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 6.949197165527499e-05
+            },
+            {
+              "loadFactor": 0.875,
+              "iterations": 4,
+              "residual": 1.1736053184995222e-08,
+              "localResidual": 1.1735919927855778e-08,
+              "active": 37,
+              "changed": 48,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536174145474122e-05
+            },
+            {
+              "loadFactor": 0.9375,
+              "iterations": 5,
+              "residual": 4.1336782956203e-09,
+              "localResidual": 4.134397937272482e-09,
+              "active": 33,
+              "changed": 52,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536168341633841e-05
+            },
+            {
+              "loadFactor": 0.96875,
+              "iterations": 4,
+              "residual": 8.771490468928117e-09,
+              "localResidual": 8.772094044209496e-09,
+              "active": 33,
+              "changed": 52,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005325737080725396
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.875,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.9375,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.96875,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            }
+          ],
+          "frozenRatio": null,
+          "evaluations": 142,
+          "factorizations": 62
+        },
+        {
+          "axis": 1,
+          "sign": -1,
+          "status": "BLOCKED",
+          "reason": "Yük artımı yakınsamadı: Artım kalanı azalmadı",
+          "acceptedScale": 0.96875,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 2.964159964993946e-10,
+              "localResidual": 3.031796420474579e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005323951157653953
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 3,
+              "residual": 3.884070920987545e-08,
+              "localResidual": 3.884024103565604e-08,
+              "active": 59,
+              "changed": 26,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00014893620204309288
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 4,
+              "residual": 3.821255329858458e-08,
+              "localResidual": 3.821588390573657e-08,
+              "active": 46,
+              "changed": 39,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.927375010971822e-05
+            },
+            {
+              "loadFactor": 0.875,
+              "iterations": 4,
+              "residual": 1.1730555976851346e-08,
+              "localResidual": 1.1733091296427562e-08,
+              "active": 37,
+              "changed": 48,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536166106047533e-05
+            },
+            {
+              "loadFactor": 0.9375,
+              "iterations": 5,
+              "residual": 4.136973983368246e-09,
+              "localResidual": 4.135866450623147e-09,
+              "active": 33,
+              "changed": 52,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536159635229906e-05
+            },
+            {
+              "loadFactor": 0.96875,
+              "iterations": 4,
+              "residual": 8.774888073387348e-09,
+              "localResidual": 8.774714376431996e-09,
+              "active": 33,
+              "changed": 52,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.536156206221906e-05
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.875,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.9375,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.96875,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            }
+          ],
+          "frozenRatio": null,
+          "evaluations": 142,
+          "factorizations": 62
+        },
+        {
+          "axis": 1,
+          "sign": 1,
+          "status": "BLOCKED",
+          "reason": "Yük artımı yakınsamadı: Artım kalanı azalmadı",
+          "acceptedScale": 0.96875,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 2.967623139474208e-10,
+              "localResidual": 2.912750999655915e-10,
+              "active": 85,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00011029511397275815
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 3,
+              "residual": 3.884114869842889e-08,
+              "localResidual": 3.884017551074675e-08,
+              "active": 59,
+              "changed": 26,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 6.949196765146295e-05
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 4,
+              "residual": 3.8214290060578314e-08,
+              "localResidual": 3.821290471810247e-08,
+              "active": 46,
+              "changed": 39,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.928617099692934e-05
+            },
+            {
+              "loadFactor": 0.875,
+              "iterations": 4,
+              "residual": 1.1735119897523048e-08,
+              "localResidual": 1.1736199322449451e-08,
+              "active": 37,
+              "changed": 48,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.928454375339151e-05
+            },
+            {
+              "loadFactor": 0.9375,
+              "iterations": 5,
+              "residual": 4.133218715794713e-09,
+              "localResidual": 4.13308184687693e-09,
+              "active": 33,
+              "changed": 52,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.53613745931194e-05
+            },
+            {
+              "loadFactor": 0.96875,
+              "iterations": 4,
+              "residual": 8.771966238798058e-09,
+              "localResidual": 8.773561363518609e-09,
+              "active": 33,
+              "changed": 52,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 8.928391223446408e-05
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.875,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.9375,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.96875,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            }
+          ],
+          "frozenRatio": null,
+          "evaluations": 142,
+          "factorizations": 62
+        }
+      ]
+    },
+    {
+      "model": "W2-offset",
+      "scale": 0.01,
+      "independentChecks": 6032,
+      "sectionChecks": 178848,
+      "sectionStations": 5200,
+      "sectionNegatives": [
+        {
+          "name": "stale input",
+          "reason": "Güncel G+Q kaynak kimliği"
+        },
+        {
+          "name": "opened design lock",
+          "reason": "Güncel G+Q kaynak kimliği"
+        },
+        {
+          "name": "missing part",
+          "reason": "Yakınsayan fiziksel hareket/ağ"
+        },
+        {
+          "name": "missing contact",
+          "reason": "Tam parça/temas kapsamı"
+        },
+        {
+          "name": "wrong source sign",
+          "reason": "Tek işaretli modal kaynak"
+        },
+        {
+          "name": "wrong modal target",
+          "reason": "Tek işaretli modal kaynak"
+        },
+        {
+          "name": "unconverged",
+          "reason": "Yakınsayan fiziksel hareket/ağ"
+        },
+        {
+          "name": "bad shell station",
+          "reason": "Gauss istasyon kimliği"
+        },
+        {
+          "name": "damaged frame result",
+          "reason": "Malzeme kesit yeniden hesabı uyuşmuyor"
+        }
+      ],
+      "status": "FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC",
+      "stability": "BRACKETED_FROZEN_PRESTRESS_LOSS",
+      "bracket": {
+        "lowerScale": 128.5,
+        "upperScale": 256,
+        "lowerStrict": true,
+        "upperStrict": true,
+        "relativeWidth": 0.498046875
+      },
+      "cases": [
+        {
+          "axis": 0,
+          "sign": -1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1300,
+          "signedSectionClosure": 2.582785374460883e-11,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 2,
+              "residual": 1.222645738988108e-09,
+              "localResidual": 1.2218761852756242e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0006636888921032514
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 2,
+              "residual": 2.41382845309634e-09,
+              "localResidual": 2.413651908182787e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005507464164942198
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 2,
+              "residual": 3.6143895475190312e-09,
+              "localResidual": 3.6183560499986123e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.000538324472713101
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 2,
+              "residual": 4.792940144379268e-09,
+              "localResidual": 4.78820140235396e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0004501731887292772
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.0007588275858086829,
+          "frozenRatio": 0.9999985443479249,
+          "evaluations": 12,
+          "factorizations": 12
+        },
+        {
+          "axis": 0,
+          "sign": 1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1300,
+          "signedSectionClosure": 2.4188928637869367e-11,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 2,
+              "residual": 1.2324747810780347e-09,
+              "localResidual": 1.2289899846634816e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00043101401474174295
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 2,
+              "residual": 2.3925173384005798e-09,
+              "localResidual": 2.395257110117029e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0009822675066925857
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 2,
+              "residual": 3.5848947434823154e-09,
+              "localResidual": 3.592330148048818e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 5.9991712031900985e-05
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 2,
+              "residual": 4.793262083279479e-09,
+              "localResidual": 4.7940098853280084e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00045661117391119225
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.0007588297951852469,
+          "frozenRatio": 1.0000014559096408,
+          "evaluations": 12,
+          "factorizations": 12
+        },
+        {
+          "axis": 1,
+          "sign": -1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1300,
+          "signedSectionClosure": 2.7276167435807963e-11,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 2,
+              "residual": 4.4055843085453135e-10,
+              "localResidual": 4.282302059172451e-10,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0009708760812647075
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 2,
+              "residual": 6.540682015884218e-10,
+              "localResidual": 6.709147062077698e-10,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 5.3085416737941814e-05
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 2,
+              "residual": 9.870534932337688e-10,
+              "localResidual": 9.8584037174917e-10,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0009708760074652483
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 2,
+              "residual": 1.2596250031654277e-09,
+              "localResidual": 1.2591624017906934e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0006969903223679984
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.0008191834143368933,
+          "frozenRatio": 1.0000034151585782,
+          "evaluations": 12,
+          "factorizations": 12
+        },
+        {
+          "axis": 1,
+          "sign": 1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1300,
+          "signedSectionClosure": 2.10177431014813e-11,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 2,
+              "residual": 3.8746092847079397e-10,
+              "localResidual": 3.93520492727501e-10,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005102412850343092
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 2,
+              "residual": 6.496577886544517e-10,
+              "localResidual": 6.562369767086834e-10,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.000852553521621627
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 2,
+              "residual": 9.390984861187806e-10,
+              "localResidual": 9.41897486420251e-10,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.000450170334459463
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 2,
+              "residual": 1.21299470810439e-09,
+              "localResidual": 1.2140451254852132e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0009822602686628823
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.0008191778194484156,
+          "frozenRatio": 0.9999965852991266,
+          "evaluations": 12,
+          "factorizations": 12
+        }
+      ]
+    },
+    {
+      "model": "W2-offset",
+      "scale": 1,
+      "independentChecks": 6032,
+      "sectionChecks": 178911,
+      "sectionStations": 5203,
+      "sectionNegatives": [
+        {
+          "name": "stale input",
+          "reason": "Güncel G+Q kaynak kimliği"
+        },
+        {
+          "name": "opened design lock",
+          "reason": "Güncel G+Q kaynak kimliği"
+        },
+        {
+          "name": "missing part",
+          "reason": "Yakınsayan fiziksel hareket/ağ"
+        },
+        {
+          "name": "missing contact",
+          "reason": "Tam parça/temas kapsamı"
+        },
+        {
+          "name": "wrong source sign",
+          "reason": "Tek işaretli modal kaynak"
+        },
+        {
+          "name": "wrong modal target",
+          "reason": "Tek işaretli modal kaynak"
+        },
+        {
+          "name": "unconverged",
+          "reason": "Yakınsayan fiziksel hareket/ağ"
+        },
+        {
+          "name": "bad shell station",
+          "reason": "Gauss istasyon kimliği"
+        },
+        {
+          "name": "damaged frame result",
+          "reason": "Malzeme kesit yeniden hesabı uyuşmuyor"
+        }
+      ],
+      "status": "FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC",
+      "stability": "BRACKETED_FROZEN_PRESTRESS_LOSS",
+      "bracket": {
+        "lowerScale": 128.5,
+        "upperScale": 256,
+        "lowerStrict": true,
+        "upperStrict": true,
+        "relativeWidth": 0.498046875
+      },
+      "cases": [
+        {
+          "axis": 0,
+          "sign": -1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1301,
+          "signedSectionClosure": 1.765144919119166e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 2.9497125371751725e-08,
+              "localResidual": 2.949531470049655e-08,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00043237076134638357
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 4,
+              "residual": 6.239692580954184e-10,
+              "localResidual": 6.37652335425602e-10,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00042276482748248114
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 4,
+              "residual": 1.9582131720216107e-09,
+              "localResidual": 1.9625707386821364e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0004227912606954555
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 4,
+              "residual": 4.636343135814675e-09,
+              "localResidual": 4.6425112288911005e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0011610447764642893
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.07587193881580288,
+          "frozenRatio": 0.9998559592664388,
+          "evaluations": 19,
+          "factorizations": 19
+        },
+        {
+          "axis": 0,
+          "sign": 1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1301,
+          "signedSectionClosure": 1.418533734920402e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 2.9501958991812747e-08,
+              "localResidual": 2.9499547087620202e-08,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0011564865524025254
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 4,
+              "residual": 6.124869484775393e-10,
+              "localResidual": 6.230945922834924e-10,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.001161048761245077
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 4,
+              "residual": 1.9823960554193256e-09,
+              "localResidual": 1.9827927125356455e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 4.401937608153424e-05
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 4,
+              "residual": 4.6518693912693235e-09,
+              "localResidual": 4.655586065828109e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005347363401148886
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.07589403337505811,
+          "frozenRatio": 1.000147125896467,
+          "evaluations": 19,
+          "factorizations": 19
+        },
+        {
+          "axis": 1,
+          "sign": -1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1300,
+          "signedSectionClosure": 1.8025648197092547e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 3.175697978716132e-09,
+              "localResidual": 3.1630908792208135e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0001042199349135004
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 3,
+              "residual": 1.2539620497535857e-08,
+              "localResidual": 1.2529103234652818e-08,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005975460899766138
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 3,
+              "residual": 2.8182742004919083e-08,
+              "localResidual": 2.817959660398395e-08,
+              "active": 120,
+              "changed": 4,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0011409644921695416
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 4,
+              "residual": 4.417058778504689e-09,
+              "localResidual": 4.404504130812198e-09,
+              "active": 103,
+              "changed": 21,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 3.654206502446925e-05
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 21,
+          "maxContactChanges": 21,
+          "maxM": 0.08207214414127237,
+          "frozenRatio": null,
+          "evaluations": 17,
+          "factorizations": 17
+        },
+        {
+          "axis": 1,
+          "sign": 1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1301,
+          "signedSectionClosure": 2.2836517676871892e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 3,
+              "residual": 3.1559338984431976e-09,
+              "localResidual": 3.1558906181665085e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0009140007395313716
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 3,
+              "residual": 1.2517885952488579e-08,
+              "localResidual": 1.2525478299232146e-08,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0006634011631726402
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 3,
+              "residual": 2.81702057270315e-08,
+              "localResidual": 2.8172735827487386e-08,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0006983577587410539
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 4,
+              "residual": 3.321638847010232e-10,
+              "localResidual": 3.328863198431585e-10,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0004993751869589428
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 0,
+          "maxContactChanges": 0,
+          "maxM": 0.08189029576793896,
+          "frozenRatio": 0.9996610527396148,
+          "evaluations": 17,
+          "factorizations": 17
+        }
+      ]
+    },
+    {
+      "model": "W2-offset",
+      "scale": 3,
+      "independentChecks": 4524,
+      "sectionChecks": 134031,
+      "sectionStations": 3895,
+      "sectionNegatives": [
+        {
+          "name": "stale input",
+          "reason": "Güncel G+Q kaynak kimliği"
+        },
+        {
+          "name": "opened design lock",
+          "reason": "Güncel G+Q kaynak kimliği"
+        },
+        {
+          "name": "missing part",
+          "reason": "Yakınsayan fiziksel hareket/ağ"
+        },
+        {
+          "name": "missing contact",
+          "reason": "Tam parça/temas kapsamı"
+        },
+        {
+          "name": "wrong source sign",
+          "reason": "Tek işaretli modal kaynak"
+        },
+        {
+          "name": "wrong modal target",
+          "reason": "Tek işaretli modal kaynak"
+        },
+        {
+          "name": "unconverged",
+          "reason": "Yakınsayan fiziksel hareket/ağ"
+        },
+        {
+          "name": "bad shell station",
+          "reason": "Gauss istasyon kimliği"
+        },
+        {
+          "name": "damaged frame result",
+          "reason": "Malzeme kesit yeniden hesabı uyuşmuyor"
+        }
+      ],
+      "status": "CONTACT_CHANGE_REJECTED",
+      "stability": "BRACKETED_FROZEN_PRESTRESS_LOSS",
+      "bracket": {
+        "lowerScale": 128.5,
+        "upperScale": 256,
+        "lowerStrict": true,
+        "upperStrict": true,
+        "relativeWidth": 0.498046875
+      },
+      "cases": [
+        {
+          "axis": 0,
+          "sign": -1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1300,
+          "signedSectionClosure": 6.8211324366629356e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 4,
+              "residual": 5.8543435992832705e-09,
+              "localResidual": 5.851013607961487e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0004227912606883641
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 4,
+              "residual": 4.6912125268159746e-08,
+              "localResidual": 4.691827341791543e-08,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0004313822437269335
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 5,
+              "residual": 3.5727134680560773e-09,
+              "localResidual": 3.5712517284824934e-09,
+              "active": 104,
+              "changed": 20,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00042634896846538173
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 6,
+              "residual": 4.893050910419676e-09,
+              "localResidual": 4.8938852655504484e-09,
+              "active": 83,
+              "changed": 41,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00042511348619249134
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 41,
+          "maxContactChanges": 41,
+          "maxM": 0.22771393977716886,
+          "frozenRatio": null,
+          "evaluations": 23,
+          "factorizations": 23
+        },
+        {
+          "axis": 0,
+          "sign": 1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1298,
+          "signedSectionClosure": 6.8691586863067755e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 4,
+              "residual": 5.884713157610101e-09,
+              "localResidual": 5.89068164151427e-09,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 4.401937608094641e-05
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 5,
+              "residual": 2.3456692772514326e-09,
+              "localResidual": 2.3475374872641685e-09,
+              "active": 107,
+              "changed": 17,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005382142124662605
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 5,
+              "residual": 2.4448901411097857e-08,
+              "localResidual": 2.445336961271408e-08,
+              "active": 96,
+              "changed": 28,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005959519203677099
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 6,
+              "residual": 2.7038543527761195e-09,
+              "localResidual": 2.7051602323114117e-09,
+              "active": 77,
+              "changed": 47,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00010431990280766607
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 47,
+          "maxContactChanges": 47,
+          "maxM": 0.23374443531652,
+          "frozenRatio": null,
+          "evaluations": 24,
+          "factorizations": 24
+        },
+        {
+          "axis": 1,
+          "sign": -1,
+          "status": "BLOCKED",
+          "reason": "Yük artımı yakınsamadı: Artım kalanı azalmadı",
+          "acceptedScale": 0.75,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 4,
+              "residual": 4.2023182458373533e-10,
+              "localResidual": 4.0078818206930297e-10,
+              "active": 120,
+              "changed": 4,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.001140964492212498
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 6,
+              "residual": 6.517332660704918e-10,
+              "localResidual": 6.113166606924925e-10,
+              "active": 70,
+              "changed": 54,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00044205354868485675
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 12,
+              "residual": 6.215470083319893e-09,
+              "localResidual": 6.204270175305639e-09,
+              "active": 51,
+              "changed": 73,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0009106779456522672
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.875,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.8125,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            },
+            {
+              "target": 0.78125,
+              "status": "RETRY_REJECTED",
+              "reason": "Artım kalanı azalmadı"
+            }
+          ],
+          "frozenRatio": null,
+          "evaluations": 78,
+          "factorizations": 35
+        },
+        {
+          "axis": 1,
+          "sign": 1,
+          "status": "CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT",
+          "acceptedScale": 1,
+          "signedSectionStatus": "SIGNED_MATERIAL_SECTION_RECEIPT",
+          "signedSectionStations": 1297,
+          "signedSectionClosure": 2.269932152755346e-09,
+          "history": [
+            {
+              "loadFactor": 0.25,
+              "iterations": 4,
+              "residual": 3.310702985409599e-10,
+              "localResidual": 3.51672088455111e-10,
+              "active": 124,
+              "changed": 0,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0006983577587163694
+            },
+            {
+              "loadFactor": 0.5,
+              "iterations": 5,
+              "residual": 1.028798054117435e-09,
+              "localResidual": 1.0211417370355559e-09,
+              "active": 97,
+              "changed": 27,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0011056704914588645
+            },
+            {
+              "loadFactor": 0.75,
+              "iterations": 6,
+              "residual": 3.0242602771968934e-08,
+              "localResidual": 3.0243572865186834e-08,
+              "active": 74,
+              "changed": 50,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.0005493507754140301
+            },
+            {
+              "loadFactor": 1,
+              "iterations": 13,
+              "residual": 3.33673404925693e-08,
+              "localResidual": 3.3346852411415966e-08,
+              "active": 47,
+              "changed": 77,
+              "nearBoundary": 0,
+              "minScaledSecantPivot": 0.00044516045071630976
+            }
+          ],
+          "attempts": [
+            {
+              "target": 0.25,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.5,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 0.75,
+              "status": "ACCEPTED"
+            },
+            {
+              "target": 1,
+              "status": "ACCEPTED"
+            }
+          ],
+          "finalChanges": 77,
+          "maxContactChanges": 77,
+          "maxM": 0.3392692588502219,
+          "frozenRatio": null,
+          "evaluations": 46,
+          "factorizations": 32
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "loadCases": 24,
+    "admittedCases": 19,
+    "blockedCases": 5,
+    "stations": 18778,
+    "componentAndEquilibriumChecks": 649350,
+    "negativeAdmissions": 45,
+    "maximumRelativeMaterialClosure": 6.8691586863067755e-09
+  },
+  "browser": {
+    "attempted": 3,
+    "passed": 0,
+    "launchFailure": "Chromium executable wrapper exists, /usr/lib/chromium/chromium missing: process exits 127; browser tests did not execute. Remote CI test contract extended.",
+    "physicalIOS": false
+  },
+  "designAllowed": false,
+  "rcDesignAllowed": false,
+  "normativeCombinationVerified": false,
+  "fullNonlinearSectionVerified": false
+}

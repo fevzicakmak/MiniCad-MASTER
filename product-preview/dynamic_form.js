@@ -1429,7 +1429,7 @@ const miniCadDynamicProduct=(()=>{
    fullDofs:d.fullDofs,reducedDofs:d.reducedDofs,massOrthError:e.massOrthError,stiffOrthError:e.stiffOrthError,
    totalDirectionalMassT:e.totalDirectionalMassT,cumulativeRatio:e.cumulativeRatio,
    modes:e.modes.map(({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})=>({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})),
-   spectrum:sp,reduction,physicalBase,scaledCombinationCandidates:scaledCombinations,additionalEffects,extendedEffectCandidates:extendedEffects,massPartition:partition,physicalLevels,storyResponse:story,modalElementActions:actions,combinationCandidates:combinations,modalCoverage:coverage,adaptiveModal:scan.audit,missingMode:missing,eccentric,fullEccentric,eccentricEnvelope,eccentricStory,modalSufficiency,driftLimit,b3,secondOrder,geometricSecondOrder,verticalRequirement,specialVertical,specialVerticalStatic,specialVerticalCombinations,specialVerticalScaled,specialVerticalEccentric,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q sabit öngerilmeli geometrik ikinci mertebe artımı ayrı tanıdır; değişen temas/öngerilme iterasyonu ve tasarım yok.','Yatay toplam atalet, tasarım taban kesmesi değildir; beyanlı azaltma ve koşullu ölçek ayrı tanıdır; tam dışmerkezlik, normatif kat kesmesi ve tam yük birleşimi yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik mod için yalnız teorik elastik atalet sınırı, kesin tasarım kapalı.']};
+   spectrum:sp,reduction,physicalBase,scaledCombinationCandidates:scaledCombinations,additionalEffects,extendedEffectCandidates:extendedEffects,massPartition:partition,physicalLevels,storyResponse:story,modalElementActions:actions,combinationCandidates:combinations,modalCoverage:coverage,adaptiveModal:scan.audit,missingMode:missing,eccentric,fullEccentric,eccentricEnvelope,eccentricStory,modalSufficiency,driftLimit,b3,secondOrder,geometricSecondOrder,verticalRequirement,specialVertical,specialVerticalStatic,specialVerticalCombinations,specialVerticalScaled,specialVerticalEccentric,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q geometrik ikinci mertebe artımı ayrı tanıdır; seçili adımlı çözüm referans geometrisindedir, tam doğrusal olmayan kesit ve tasarım yok.','Yatay toplam atalet, tasarım taban kesmesi değildir; beyanlı azaltma ve koşullu ölçek ayrı tanıdır; tam dışmerkezlik, normatif kat kesmesi ve tam yük birleşimi yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik mod için yalnız teorik elastik atalet sınırı, kesin tasarım kapalı.']};
  }
  function mount(parent,getInput){
   const el=(tag,txt,p=parent)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;p.append(x);return x};
@@ -1865,6 +1865,33 @@ const miniCadDynamicProduct=(()=>{
      const it=el('section','',section);it.dataset.iterativeGeometric='true';el('h4','Adımlı P–Δ · değişen öngerilme ve tek yönlü zemin',it);
      for(const c of gs.cases){const a=c.iterative;if(!a)continue;el('p',c.axis+(c.sign>0?'+':'−')+' · '+(a.status==='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT'?a.history.length+' yük adımı · '+(a.maxM*1000).toFixed(3)+' mm · '+a.finalContactChanges.length+' değişen yay · denge '+a.history.at(-1).localResidual.toExponential(2):'Engellendi: '+a.reason),it);}
      if(!gs.cases.length)el('p','Başlangıç teğeti çözülmedi; artım engellendi.',it);
+
+     const signed=el('section','',it);signed.dataset.signedSectionReceipt='true';
+     el('h4','İşaretli eşzamanlı malzeme kesitleri',signed);
+     el('p','Yalnız tek yakınsayan modal artım + G+Q. Birleşik CQC zarfı veya betonarme tasarım kuvveti değildir.',signed);
+     const available=gs.cases.map(c=>c.iterative?.signedSectionReceipt).filter(q=>q?.status==='SIGNED_MATERIAL_SECTION_RECEIPT');
+     for(const c of gs.cases){const q=c.iterative?.signedSectionReceipt;if(q?.status==='BLOCKED')el('p',c.axis+(c.sign>0?'+':'−')+' · kesit kaydı engellendi: '+q.reason,signed);}
+     if(available.length){
+      const field=(label,key)=>{const l=el('label',label+' ',signed);l.style.display='block';const x=el('select','',l);x.dataset.modalInspect=key;x.setAttribute('aria-label',label);return x};
+      const cs=field('İşaretli yük durumu','signedCase'),ps=field('Malzeme kesit parçası','signedPart'),ss=field('Malzeme kesit istasyonu','signedStation'),info=el('p','',signed),values=el('div','',signed);values.dataset.signedSectionValues='true';
+      const owners=new Map(amBuild().elements.map(e=>[e.key,e]));
+      for(const q of available)cs.add(new Option(q.caseId,q.caseId));
+      const currentCase=()=>available.find(q=>q.caseId===cs.value);
+      const currentPart=()=>currentCase()?.records.find(v=>v.id===ps.value);
+      function showValues(){
+       values.replaceChildren();const q=currentCase(),v=currentPart(),st=v?.stations[Number(ss.value)];if(!q||!v||!st)return;
+       info.textContent=q.caseId+' · '+q.partCount+' parça / '+q.stationCount+' istasyon · konum '+st.xyzM.map(x=>x.toFixed(3)).join(', ')+' m';
+       const t=el('table','',values);t.style.cssText='width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums';
+       const row=(tag,cells)=>{const tr=el('tr','',t);for(const c of cells){const td=el(tag,c,tr);td.style.cssText='text-align:right;padding:4px 2px;border-bottom:1px solid #526475'}};
+       row('th',['Bileşen','G+Q','Artım','Malzeme toplamı']);
+       v.order.forEach((name,j)=>row('td',[name+' ('+v.units[j]+')',st.baseline[j].toFixed(3),st.increment[j].toFixed(3),st.material[j].toFixed(3)]));
+       el('p','Geometrik global düğüm kuvvetleri JSON kaydında ayrı; bu tablo fiziksel ikinci mertebe kesitinin tamamı değildir. Kesin tasarım kapalı.',values);
+      }
+      function fillStations(){const v=currentPart();ss.replaceChildren();if(v)for(const [i,st] of v.stations.entries())ss.add(new Option(v.kind==='frame'?(typeof st.at==='string'?st.at:'s='+st.s.toFixed(4)):'Gauss '+st.at,String(i)));showValues()}
+      function fillParts(){const q=currentCase();ps.replaceChildren();if(q)for(const v of q.records){const name=owners.get(v.element);ps.add(new Option((name?name.floorName+' · '+name.name+' · ':'')+v.id,v.id))}fillStations()}
+      cs.onchange=fillParts;ps.onchange=fillStations;ss.onchange=showValues;fillParts();
+     }else el('p','Malzeme kesit kaydı için kabul edilmiş yük durumu yok.',signed);
+
      el('p','Sabit referans geometrisi, aktif küme ve güncellenen elastik öngerilme. Tam doğrusal olmayan teğet veya tasarım doğrulaması değildir.',it);
      const st=gs.stability;if(st){const ss=el('section','',it);ss.dataset.geometricStability='true';el('h4','Donmuş öngerilme ölçeği · sayısal stabilite tanısı',ss);const label=st.status==='BRACKETED_FROZEN_PRESTRESS_LOSS'?'Pozitif tanımlılık kaybı aralıklandı':st.status==='NO_LOSS_THROUGH_LIMIT'?'Tarama sınırına kadar pozitif tanımlı':st.status==='NO_LOSS_FOR_ZERO_GEOMETRIC_MATRIX'?'Geometrik rijitlik sıfır':st.status==='PARTIAL_FROZEN_PRESTRESS_CHECK'?'Kısmi tarama':st.reason??'Sayısal tarama çözülemedi';el('p',label+' · pozitif ölçek: '+(st.bracket?.lowerScale??'—')+' · negatif üst uç: '+(st.bracket?.upperScale??'belirlenmedi'),ss);el('p','Sabit temas ve öngerilme dağılımı altında aralık; gerçek burkulma güvenliği veya yönetmelik onayı değildir.',ss);}
     }
