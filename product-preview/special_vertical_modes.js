@@ -360,22 +360,24 @@ function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRi
   const matched=specialVerticalClusterMatches({low,high,limits,TLD:profile.TLD,dot,localMassUpper:physicalUpper,fullMassUpper:fullPhysicalUpper});
   const selected=matched.matches.map(h=>({...h,SaG:vertical69j.ordinate(profile,h.periodS)})),{excluded,clusters}=matched;
   const inertia=specialVerticalInertiaCoverage({K,M,selected,clusters,profile});
-  // A second, independent block-search path for verified nonempty gaps.
-  // It is deliberately separate from the retained local Ritz response and
-  // the existing combination bridge; no recovered CQC is added or promoted.
+  // Retain checked vectors only inside this invocation. Recompute a single
+  // locked diagnostic across compatible Ritz and recovered gap eigenvectors.
+  // The original partial combination bridge remains unchanged.
+  const recoveredVectors=[];
   const gapPlan=specialVerticalGapPlan({inertia,dimension:n,maxModes:40});
   let gapRecovery={...locks,status:'NOT_REQUESTED',recoveredCount:0,recoveredGapCount:0,gaps:[],completeModeSetVerified:false,omittedStationForceBoundVerified:false,eigenvectorLocalizationVerified:false,clusterCompleteMultiplicityVerified:false};
   if(gapPlan.status==='GAP_PREFIX_SEARCH_PLANNED'&&typeof solveGlobal==='function'){
    try{
     const a=solveGlobal(d,gapPlan.lowCount),b=solveGlobal(d,gapPlan.highCount);
-    gapRecovery=specialVerticalGapRecovery({plan:gapPlan,d,K,M,fLocal,fFull,low:a,high:b,profile,g,physicalUpper,fullPhysicalUpper,selected,parts,operator});
+    gapRecovery=specialVerticalGapRecovery({plan:gapPlan,d,K,M,fLocal,fFull,low:a,high:b,profile,g,physicalUpper,fullPhysicalUpper,selected,parts,operator,onMatched:group=>recoveredVectors.push(...group)});
    }catch(err){gapRecovery={...gapRecovery,status:'BLOCKED',reason:err.message}}
   }else if(gapPlan.status==='GAP_PREFIX_SEARCH_PLANNED')gapRecovery={...gapRecovery,status:'BLOCKED',reason:'Bağımsız global mod araması sağlanmadı.'};
   else gapRecovery={...gapRecovery,status:gapPlan.status,reason:gapPlan.reason??null};
 
   const capturedMassT=selected.reduce((s,v)=>s+v.gammaLocal*v.gammaLocal,0);
   need(capturedMassT<=estimate*(1+1e-5)+1e-10,'Eşleşmiş katılım kütlesi aşımı');
-  const common={...result,lowCount,highCount:maxCount,lowReturned:low.length,highReturned:high.length,limits,excluded,clusters,inertia,gapPlan,gapRecovery,matchedClusterCount:clusters.filter(c=>c.status==='MATCHED').length,clusterCompleteMultiplicityVerified:false,capturedMassT,constrainedMassEstimateT:estimate,retainedLocalMassRatio:capturedMassT/estimate,omittedMassEstimateT:Math.max(0,estimate-capturedMassT),massSolveResidual:exactResidual,massSolveIterations:iterations,completeModeSetVerified:false,omittedStationForceBoundVerified:false,physicalLocalMassUpperT:physicalUpper,physicalFullMassUpperT:fullPhysicalUpper,conditionalForceBoundScope:'Yalnız spektrum alanındaki toplam veya kalan herhangi bir mod altkümesi için koşullu, geniş üst sınır; fiziksel PSD eleman ve toplam rijitlik üstünlüğü gerekir. Yaklaşık Ritz payı çıkarılmaz.'};
+  const unified=gapRecovery.status==='MATCHED_GAP_MODES_DIAGNOSTIC'?specialVerticalUnifiedDiagnostic({d,K,M,fLocal,fFull,selected,recovered:recoveredVectors,recovery:gapRecovery,profile,g,physicalUpper,fullPhysicalUpper,localEstimate:estimate,parts,operator}):{...locks,status:'NOT_AVAILABLE',reason:gapRecovery.reason??gapRecovery.status,completeModeSetVerified:false,omittedStationForceBoundVerified:false};
+  const common={...result,unified,lowCount,highCount:maxCount,lowReturned:low.length,highReturned:high.length,limits,excluded,clusters,inertia,gapPlan,gapRecovery,matchedClusterCount:clusters.filter(c=>c.status==='MATCHED').length,clusterCompleteMultiplicityVerified:false,capturedMassT,constrainedMassEstimateT:estimate,retainedLocalMassRatio:capturedMassT/estimate,omittedMassEstimateT:Math.max(0,estimate-capturedMassT),massSolveResidual:exactResidual,massSolveIterations:iterations,completeModeSetVerified:false,omittedStationForceBoundVerified:false,physicalLocalMassUpperT:physicalUpper,physicalFullMassUpperT:fullPhysicalUpper,conditionalForceBoundScope:'Yalnız spektrum alanındaki toplam veya kalan herhangi bir mod altkümesi için koşullu, geniş üst sınır; fiziksel PSD eleman ve toplam rijitlik üstünlüğü gerekir. Yaklaşık Ritz payı çıkarılmaz.'};
   if(!selected.length)return {...common,status:'NO_STABLE_RITZ_MODES',reason:'İki aramada yakınsamış tekil mod veya bütün gözlenen özuzay eşleşmesi bulunamadı.'};
   const correlation=selected.map(a=>selected.map(b=>spectrum63gRho(a.periodS,b.periodS))),Mids=new Set();
   for(const h of selected)h.full=T.map(row=>row.reduce((s,[j,c])=>s+c*h.v[j],0));
@@ -701,7 +703,7 @@ function specialVerticalGapPlan({inertia,dimension,maxModes=40}={}){
 // in inertia-counted gaps. Exact represented-pencil interval counts are not
 // rigorous numerical eigenvector localization. Never union independently
 // recovered sets (or their CQC amplitudes) with targeted Ritz diagnostics.
-function specialVerticalGapRecovery({plan,d,K,M,fLocal,fFull,low,high,profile,g,physicalUpper,fullPhysicalUpper,selected,parts,operator}={}){
+function specialVerticalGapRecovery({plan,d,K,M,fLocal,fFull,low,high,profile,g,physicalUpper,fullPhysicalUpper,selected,parts,operator,onMatched}={}){
  const locks={designAllowed:false,realDesignAllowed:false,dynamicDesignAllowed:false,rcDesignAllowed:false,combinationTransferAllowed:false,normVerified:false,adequacyConfirmed:false,fullShiftAuthorized:false,verticalSpecialModalVerified:false,localAdequacyConfirmed:false,combinedContactVerified:false,simultaneousVector:false,completeModeSetVerified:false,eigenvectorLocalizationVerified:false,omittedStationForceBoundVerified:false,clusterCompleteMultiplicityVerified:false};
  const result={...locks,status:'BLOCKED',gaps:[],recoveredCount:0,recoveredGapCount:0,scope:'Yalnız sayımı doğrulanan açık spektral boşluk içinde iki ayrı global düşük-mod önek aramasının sayısal eşleşmesi. Her boşluğun kendi işaretli CQC altkümesi ayrıdır; hedeflenmiş Ritz modları veya başka boşluklarla toplanmaz. Özvektörün kesin aralıkta bulunması, tam mod kapsamı, tasarım ve kalan kuvvet doğrulanmadı.'};
  const finite=Number.isFinite,need=(v,m)=>{if(!v)throw Error(m)},dot=(a,b)=>sparse63eDot(a,b),norm=v=>Math.sqrt(dot(v,v)),mv=(A,v)=>sparse63eMV(A,v);
@@ -811,6 +813,7 @@ function specialVerticalGapRecovery({plan,d,K,M,fLocal,fFull,low,high,profile,g,
       return {key,unit:op.units[k],localVectors,fullVectors,localCqc,fullCqc};
      })}))};
     });
+    if(typeof onMatched==='function')onMatched(modes.map(v=>({...v,gapLower:a.lowerLambda,gapUpper:a.upperLambda})));
     workOut+=output;
     return {...summary,status:'MATCHED_GAP_MODES_DIAGNOSTIC',recoveredCount:modes.length,modes:modes.map(({v,vm,full,...m})=>m),lowModes:l.map(v=>v.mode),highModes:h.map(v=>v.mode),correlation,records,minMassMACLowerBound:Math.min(1,lower),lambdaRelativeChange:change,projectionChecks,capturedLocalMassT:projectionChecks[0].massHigh,capturedFullMassT:projectionChecks[1].massHigh};
    }catch(err){return {...summary,reason:err.message}}
@@ -820,6 +823,70 @@ function specialVerticalGapRecovery({plan,d,K,M,fLocal,fFull,low,high,profile,g,
   result.recoveredGapCount=recovered.length;
   if(recovered.length)return {...result,status:'MATCHED_GAP_MODES_DIAGNOSTIC',lowCount:plan.lowCount,highCount:plan.highCount};
   return {...result,reason:'Hiçbir sayılmış spektral boşluk iki global önekte güvenle eşleşmedi'};
+ }catch(err){return {...result,reason:err.message}}
+}
+// Unified retained-mode diagnosis: the actual signed eigenvectors, not the
+// reported scalar CQC magnitudes, must belong to the same constrained problem.
+// All cross correlations are recomputed. A failed joint check preserves the
+// separate diagnoses and blocks this optional result; it never feeds design.
+function specialVerticalUnifiedDiagnostic({d,K,M,fLocal,fFull,selected,recovered,recovery,profile,g,physicalUpper,fullPhysicalUpper,localEstimate,parts,operator}={}){
+ const locks={designAllowed:false,realDesignAllowed:false,dynamicDesignAllowed:false,rcDesignAllowed:false,combinationTransferAllowed:false,normVerified:false,verticalSpecialModalVerified:false,localAdequacyConfirmed:false,combinedContactVerified:false,simultaneousVector:false,completeModeSetVerified:false,omittedStationForceBoundVerified:false,eigenvectorLocalizationVerified:false,clusterCompleteMultiplicityVerified:false};
+ const result={...locks,status:'BLOCKED',modes:[],records:[],scope:'Aynı donmuş teğette iki doğrulanmış arama kaynağının ortak kısmi özmod tanısı; diğer sistemlerle toplanmaz. Kalan kütle/kuvvet yeterliliği, tasarım zarfı ve aktarım doğrulanmadı.'};
+ const finite=Number.isFinite,need=(v,m)=>{if(!v)throw Error(m)},dot=sparse63eDot,mv=sparse63eMV,norm=v=>Math.sqrt(dot(v,v));
+ const close=(a,b,t=1e-7)=>finite(a)&&finite(b)&&Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b)),rel=(a,b)=>Math.abs(a-b)/Math.max(Math.abs(a),Math.abs(b),1e-30);
+ try{
+  const n=d.reducedDofs,N=d.fullDofs,T=d.T;
+  need(d.realDesignAllowed===false&&d.dynamicDesignAllowed===false&&d.rcDesignAllowed===false&&recovery?.status==='MATCHED_GAP_MODES_DIAGNOSTIC'&&Object.keys(locks).every(k=>!(k in recovery)||recovery[k]===false),'Ortak tanı güvenlik kilidi');
+  need(Number.isInteger(n)&&n>0&&n<=12000&&Number.isInteger(N)&&N>=n&&N<=100000&&T?.length===N&&K?.length===n&&M?.length===n,'Ortak model boyutu');
+  need(profile?.TLD===3&&profile.RoverI===1&&profile.D===1&&profile.damping===.05&&finite(g)&&g>0,'Spektrum profili');
+  const p=vertical69j.parameters(profile.SDS,profile.SD1);need(close(p.TAD,profile.TAD,1e-12)&&close(p.TBD,profile.TBD,1e-12),'Spektrum köşeleri');
+  need([physicalUpper,fullPhysicalUpper,localEstimate].every(finite)&&physicalUpper>0&&localEstimate>0&&localEstimate<=physicalUpper*(1+1e-6)&&fullPhysicalUpper>=physicalUpper&&fLocal?.length===n&&fFull?.length===n&&fLocal.every(finite)&&fFull.every(finite),'Kütle sınırı');
+  need(Array.isArray(selected)&&Array.isArray(recovered)&&recovered.length>0&&recovered.length===recovery.recoveredCount&&selected.length+recovered.length<=Math.min(n,80),'Ortak mod sayısı');
+  const expected=recovery.gaps.filter(v=>v.status==='MATCHED_GAP_MODES_DIAGNOSTIC').flatMap(gap=>gap.modes.map(m=>({...m,gapLower:gap.lowerLambda,gapUpper:gap.upperLambda})));
+  need(expected.length===recovered.length&&recovered.every((v,i)=>v.mode===expected[i].mode&&v.gapLower===expected[i].gapLower&&v.gapUpper===expected[i].gapUpper&&close(v.lambda,expected[i].lambda,1e-12)),'Boşluk özmodu kimliği');
+  const inputs=[...selected.map(v=>({...v,source:'RITZ'})),...recovered.map(v=>({...v,source:'GAP'}))].sort((a,b)=>a.lambda-b.lambda);
+  const checked=[];let maxResidual=0,maxMassCross=0,maxStiffnessCross=0,capturedLocal=0,capturedFull=0;
+  // Independent pairwise validation, including across the two solvers.
+  for(const h of inputs){
+   const v=h.v;need(v?.length===n&&v.every(finite)&&finite(h.lambda)&&h.lambda>0&&h.residual>=0&&h.residual<1e-6,'Ortak mod özvektörü/özdeğeri');
+   const vm=mv(M,v),vk=mv(K,v),massNorm=dot(v,vm),lambda=dot(v,vk)/massNorm;
+   need(close(massNorm,1,1e-6)&&finite(lambda)&&lambda>0&&rel(lambda,h.lambda)<1e-6,'Ortak mod kütle normu/özdeğeri');
+   const residual=norm(vk.map((x,k)=>x-lambda*vm[k]))/(norm(vk)+lambda*norm(vm)),periodS=2*Math.PI/Math.sqrt(lambda),gammaLocal=dot(v,fLocal),gammaFull=dot(v,fFull);
+   need([residual,periodS,gammaLocal,gammaFull].every(finite)&&residual<1e-6&&periodS<=profile.TLD&&rel(periodS,h.periodS)<1e-6&&close(residual,h.residual,1e-7)&&close(gammaLocal,h.gammaLocal,1e-6)&&close(gammaFull,h.gammaFull,1e-6),'Ortak mod yeniden hesaplama');
+   if(h.source==='GAP')need(lambda>h.gapLower&&lambda<h.gapUpper,'Ortak boşluk sınırı');
+   for(const a of checked){
+    const mc=Math.abs(dot(a.v,vm)),kc=Math.abs(dot(a.v,vk))/Math.sqrt(a.lambda*lambda);
+    need(finite(mc)&&finite(kc)&&mc<1e-6&&kc<1e-6,'Ortak mod kümesi kütle/rijitlik dikliği');
+    // Repeated roots are valid within one audited eigenspace, but a
+    // cross-source near-root must be recovered together, not split here.
+    need(a.source===h.source||rel(a.lambda,lambda)>1e-5,'Aramalar arası çakışan/yakın özdeğer');
+    maxMassCross=Math.max(maxMassCross,mc);maxStiffnessCross=Math.max(maxStiffnessCross,kc);
+   }
+   const full=T.map(row=>row.reduce((s,[j,c])=>s+c*v[j],0));need(full.every(finite),'Ortak fiziksel dönüşüm');
+   capturedLocal+=gammaLocal**2;capturedFull+=gammaFull**2;maxResidual=Math.max(maxResidual,residual);
+   checked.push({mode:checked.length+1,source:h.source,sourceMode:h.mode,gapLower:h.gapLower??null,gapUpper:h.gapUpper??null,v,vm,full,lambda,periodS,residual,gammaLocal,gammaFull,SaG:vertical69j.ordinate(profile,periodS)});
+  }
+  need(capturedLocal<=localEstimate*(1+1e-5)+1e-10&&capturedFull<=fullPhysicalUpper*(1+1e-5)+1e-10,'Ortak katılım kütlesi aşımı');
+  const correlation=checked.map(a=>checked.map(b=>spectrum63gRho(a.periodS,b.periodS)));
+  const order=['N','Vy','Vz','T','My','Mz'],units=['kN','kN','kN','kNm','kNm','kNm'];
+  need(Array.isArray(parts)&&parts.length>0&&new Set(parts.map(f=>f.id)).size===parts.length&&parts.length*checked.length*12<=100000&&typeof operator==='function','Ortak fiziksel kapsam/çıktı sınırı');
+  const ritzIndexes=checked.map((v,i)=>v.source==='RITZ'?i:-1).filter(i=>i>=0);
+  const records=parts.map(f=>{
+   need(f.kind==='frame'&&typeof f.id==='string'&&Array.isArray(f.dofs)&&f.dofs.length===12&&new Set(f.dofs).size===12&&f.dofs.every(i=>Number.isInteger(i)&&i>=1&&i<=N),'Ortak çubuk kimliği');
+   const op=operator(f),xyz=[f.from,f.to];need(op.order?.join()===order.join()&&op.units?.join()===units.join()&&op.stations?.length===2&&op.stations.every((s,i)=>s.at===['I','J'][i]&&s.xyzM?.length===3&&s.xyzM.every((v,k)=>close(v,xyz[i]?.[k],1e-9)))&&op.axes?.length===3&&op.axes.every((row,i)=>row.length===3&&row.every((v,k)=>close(v,f.axes?.[i]?.[k],1e-9))),'Ortak fiziksel istasyon/eksen');
+   const q=checked.map(v=>op.evaluate(f.dofs.map(i=>v.full[i-1])).values);
+   need(q.every(v=>v?.length===2&&v.every(a=>a.length===6&&a.every(finite))),'Ortak işaretli modal kuvvet');
+   const ritzCorrelation=ritzIndexes.map(i=>ritzIndexes.map(j=>correlation[i][j]));
+   const combine=x=>spectrum63gCombine(x,correlation).cqc,ritz=x=>ritzIndexes.length?spectrum63gCombine(ritzIndexes.map(i=>x[i]),ritzCorrelation).cqc:0;
+   return {id:f.id,element:f.element,parent:f.parent??f.id,order,units,stations:op.stations.map((s,i)=>({...s,components:order.map((key,k)=>{
+    const localVectors=checked.map((v,j)=>q[j][i][k]*v.gammaLocal*v.SaG*g/v.lambda),fullVectors=checked.map((v,j)=>q[j][i][k]*v.gammaFull*v.SaG*g/v.lambda);
+    need(localVectors.every(finite)&&fullVectors.every(finite),'Ortak işaretli spektral kuvvet taşması');
+    const localCqc=combine(localVectors),fullCqc=combine(fullVectors),ritzLocalCqc=ritz(localVectors),ritzFullCqc=ritz(fullVectors);
+    need([localCqc,fullCqc,ritzLocalCqc,ritzFullCqc].every(v=>finite(v)&&v>=0),'Ortak CQC genliği');
+    return {key,unit:units[k],localVectors,fullVectors,localCqc,fullCqc,ritzLocalCqc,ritzFullCqc};
+   })}))};
+  });
+  return {...result,status:'UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC',ritzCount:selected.length,gapCount:recovered.length,count:checked.length,maxResidual,maxMassCross,maxStiffnessCross,capturedLocalMassT:capturedLocal,capturedFullMassT:capturedFull,localEstimateT:localEstimate,fullPhysicalUpperT:fullPhysicalUpper,observedLocalMassRatio:capturedLocal/localEstimate,observedFullPhysicalMassRatio:capturedFull/fullPhysicalUpper,modes:checked.map(({v,vm,full,...m})=>m),correlation,records};
  }catch(err){return {...result,reason:err.message}}
 }
 // Conditional reduction + physical-base beta on X/Y alone. Static S/H

@@ -67,6 +67,41 @@ const run=new Function('self','postMessage','assert',worker+'\n'+js+String.raw`
  // Use the actual sparse prefix solver too, not merely injected eigenpairs.
  const actual=fixture();actual.low=sparse68tnSolve(actual.d,actual.plan.lowCount);actual.high=sparse68tnSolve(actual.d,actual.plan.highCount);
  verify(actual,specialVerticalGapRecovery(actual));
+ // Retain the genuine checked gap eigenvectors, including rotated
+ // repeated-root basis; recompute the mixed spectrum from a single basis.
+ const jointCases=[];
+ for(const rotated of [true,false]){
+  const x=fixture(),recovered=[];
+  if(!rotated)x.high=x.search(x.basis,x.plan.highCount);
+  const recovery=specialVerticalGapRecovery({...x,onMatched:v=>recovered.push(...v)});
+  const selected=[1,4,6].map(i=>({mode:i+1,lambda:lambda[i],periodS:2*Math.PI/Math.sqrt(lambda[i]),residual:0,v:x.basis[i],gammaLocal:dot(x.basis[i],localMass),gammaFull:dot(x.basis[i],mass)}));
+  const input={...x,selected,recovered,recovery,localEstimate:x.physicalUpper};
+  const u=specialVerticalUnifiedDiagnostic(input);
+  assert.equal(u.status,'UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC',u.reason);
+  assert.deepEqual(u.modes.map(v=>v.lambda).map(Math.round),[10,25,25,40,60,80]);
+  assert.equal(u.count,6);assert.equal(u.ritzCount,3);assert.equal(u.gapCount,3);
+  assert.equal(u.completeModeSetVerified,false);assert.equal(u.omittedStationForceBoundVerified,false);assert.equal(u.combinationTransferAllowed,false);
+  near(u.capturedLocalMassT,[1,2,3,4,5,6].reduce((s,i)=>s+localMass[i]**2/mass[i],0));
+  near(u.capturedFullMassT,[1,2,3,4,5,6].reduce((s,i)=>s+mass[i],0));
+  assert.ok(u.observedLocalMassRatio<1&&u.observedFullPhysicalMassRatio<1);
+  const rho=(T,U)=>{const q=Math.min(T,U)/Math.max(T,U);return 8*.05**2*(1+q)*q**1.5/((1-q*q)**2+4*.05**2*q*(1+q)**2)};
+  const cqc=(a,b,Ta,Tb)=>Math.sqrt(Math.max(0,a*a+b*b+2*a*b*rho(Ta,Tb)));
+  for(const [f,r] of u.records.entries())for(const [i,st] of r.stations.entries())for(const [j,c] of st.components.entries()){
+   const nodes=endNodes[f],coef=coefficients[i][j],T=nodes.map(k=>2*Math.PI/Math.sqrt(lambda[k]));
+   const full=nodes.map((k,p)=>coef[p]*.8*profile.TBD/T[p]*g/lambda[k]),local=full.map((w,p)=>w*localMass[nodes[p]]/mass[nodes[p]]);
+   near(c.fullCqc,cqc(...full,...T));near(c.localCqc,cqc(...local,...T));
+   near(c.ritzFullCqc,f===0?0:Math.abs(full[1]));near(c.ritzLocalCqc,f===0?0:Math.abs(local[1]));
+  }
+  const negatives=[];
+  const reject=(name,obj)=>{const v=specialVerticalUnifiedDiagnostic(obj);assert.equal(v.status,'BLOCKED',name+': '+v.reason);assert.equal(v.records.length,0);negatives.push(name)};
+  reject('duplicate eigenvector across sources',{...input,selected:[...selected,{...recovered[0]}]});
+  reject('bad recovery identity',{...input,recovered:recovered.slice(1)});
+  reject('open design lock',{...input,recovery:{...recovery,completeModeSetVerified:true}});
+  reject('bad mass cap',{...input,localEstimate:.00001});
+  reject('bad participation',{...input,selected:[{...selected[0],gammaFull:99},...selected.slice(1)]});
+  reject('bad station data',{...input,operator:f=>({...operator(f),stations:[]})});
+  jointCases.push({rotated,modes:u.count,negativeTests:negatives.length,localRatio:u.observedLocalMassRatio,physicalFullRatio:u.observedFullPhysicalMassRatio});
+ }
  const tamper=[];
  function check(name,edit,expected='BLOCKED',count=0){
   const x=fixture();edit(x);const a=specialVerticalGapRecovery(x);
@@ -112,6 +147,6 @@ const run=new Function('self','postMessage','assert',worker+'\n'+js+String.raw`
   a.low={...a.low,requested:5,modes:[0,1,2,3,5].map(m)};
   a.high={...a.high,requested:6,modes:[0,1,2,4,5,6].map(m)};
  });
- return {comparisons:checks,maxError,recoveredCount:out.recoveredCount,recoveredGapCount:out.recoveredGapCount,realSparsePrefixSolverCompared:true,tamperTests:tamper.length,tamper};
+ return {comparisons:checks,maxError,recoveredCount:out.recoveredCount,recoveredGapCount:out.recoveredGapCount,realSparsePrefixSolverCompared:true,jointCases,tamperTests:tamper.length,tamper};
 }`);
 console.log(JSON.stringify(run({},()=>{},assert),null,2));

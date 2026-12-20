@@ -1587,6 +1587,16 @@ const miniCadDynamicProduct=(()=>{
         }else el('p','Ek mod araması engellendi: '+(gr?.reason??gr?.status??'Sonuç yok'),box);
         el('p','Bu ayrı kısmi tanıdır. Tüm eksik modlar, yerel titreşim yeterliliği ve kuvvet hatası doğrulanmadı; tasarım aktarımı kapalı.',box);
        }else if(gp?.status==='BLOCKED')el('p','Boşluk arama planı engellendi: '+gp.reason,section);
+       const u=tm.unified;
+       if(u?.status==='UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC'){
+        const box=el('section','',section);box.dataset.specialVerticalUnified='true';
+        el('h5','Ortak düşey mod kümesi (kısmi)',box);
+        el('p',u.ritzCount+' Ritz + '+u.gapCount+' boşluk modu = '+u.count+' ortak mod · yerel kısıtlı kütle payı %'+(100*u.observedLocalMassRatio).toFixed(2)+' · fiziksel toplam Z kütlesi üst sınırına oran %'+(100*u.observedFullPhysicalMassRatio).toFixed(2)+'.',box);
+        const myUnified=u.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(c=>c.key==='My')})));
+        const peak=myUnified.reduce((a,b)=>b.c.fullCqc>a.c.fullCqc?b:a);
+        el('p','My Z CQC: '+peak.c.fullCqc.toFixed(3)+' kNm ('+peak.id+' / '+peak.at+') · aynı kesitte yalnız Ritz '+peak.c.ritzFullCqc.toFixed(3)+' kNm.',box);
+        el('p','Ortak korelasyon yeniden hesaplandı; tüm modların kapsamı, kalan kuvvet hatası ve tasarım birleşimi doğrulanmadı.',box);
+       }else if(u?.status==='BLOCKED')el('p','Ortak düşey mod kümesi engellendi: '+u.reason,section);
        const my=tm.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(v=>v.key==='My')})));
        const lc=my.reduce((a,b)=>b.c.localCqc>a.c.localCqc?b:a),fc=my.reduce((a,b)=>b.c.fullCqc>a.c.fullCqc?b:a);
        el('p','Eşleşmiş modlar · My yerel kütle uyarısı CQC '+lc.c.localCqc.toFixed(3)+' kNm ('+lc.id+' / '+lc.at+') · tüm kütle uyarısı CQC '+fc.c.fullCqc.toFixed(3)+' kNm ('+fc.id+' / '+fc.at+'). Genlikler toplanmaz.',section);

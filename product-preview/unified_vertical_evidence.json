@@ -1,0 +1,343 @@
+{
+  "baseCommit": "ce521cb6ac853f886046c618eb48bf369321824b",
+  "scope": "Locked unified partial vertical modal diagnosis only; not engineering acceptance",
+  "previousCI": {
+    "runs": 31,
+    "success": 31,
+    "productAcceptanceRun": 50629294714
+  },
+  "nodeRegression": [
+    {
+      "command": "node product-preview/form_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 2.06,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/form_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 3.86,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/dynamic_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 2.96,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/dynamic_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 12.37,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/dynamic_engine_test.mjs R1 0.6",
+      "exit": 0,
+      "seconds": 2.48,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/adaptive_engine_test.mjs R1 16",
+      "exit": 0,
+      "seconds": 2.47,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/adaptive_engine_test.mjs R1 32",
+      "exit": 0,
+      "seconds": 4.57,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/adaptive_engine_test.mjs W2-offset 16",
+      "exit": 0,
+      "seconds": 11.91,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/story_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 2.94,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/story_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 17.1,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/modal_actions_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 3.18,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/modal_actions_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 18.25,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/combination_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 2.68,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/combination_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 11.84,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/reduction_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 3.61,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/reduction_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 20.02,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/physical_base_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 2.9,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/physical_base_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 17.78,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/additional_effects_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 3.29,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/additional_effects_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 18.99,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/eccentric_candidates_test.mjs",
+      "exit": 0,
+      "seconds": 0.11,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/story_irregularity_test.mjs",
+      "exit": 0,
+      "seconds": 0.08,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/modal_sufficiency_test.mjs",
+      "exit": 0,
+      "seconds": 0.07,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/drift_limit_test.mjs",
+      "exit": 0,
+      "seconds": 0.07,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/a1_amplification_test.mjs",
+      "exit": 0,
+      "seconds": 0.06,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/b3_geometry_test.mjs",
+      "exit": 0,
+      "seconds": 0.09,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/second_order_test.mjs",
+      "exit": 0,
+      "seconds": 0.07,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/vertical_requirement_test.mjs",
+      "exit": 0,
+      "seconds": 0.16,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_cluster_test.mjs",
+      "exit": 0,
+      "seconds": 0.18,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_inertia_test.mjs",
+      "exit": 0,
+      "seconds": 0.09,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_inertia_coverage_test.mjs",
+      "exit": 0,
+      "seconds": 0.08,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_force_bound_test.mjs",
+      "exit": 0,
+      "seconds": 0.15,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_modes_test.mjs",
+      "exit": 0,
+      "seconds": 0.15,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_static_test.mjs Long",
+      "exit": 0,
+      "seconds": 2.82,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_static_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 4.26,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_static_test.mjs R1",
+      "exit": 0,
+      "seconds": 1.12,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_combination_test.mjs",
+      "exit": 0,
+      "seconds": 0.11,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_gap_plan_test.mjs",
+      "exit": 0,
+      "seconds": 0.12,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_gap_recovery_test.mjs",
+      "exit": 0,
+      "seconds": 0.24,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_scaled_test.mjs",
+      "exit": 0,
+      "seconds": 0.21,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_eccentric_test.mjs",
+      "exit": 0,
+      "seconds": 0.22,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_engine_test.mjs Long",
+      "exit": 0,
+      "seconds": 34.13,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 1.86,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_engine_test.mjs R1 3",
+      "exit": 0,
+      "seconds": 2.21,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/full_eccentric_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 3.7,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/full_eccentric_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 15.85,
+      "last": ""
+    }
+  ],
+  "gapAnalytical": {
+    "comparisons": 796,
+    "maxError": 3.5527136788004883e-15,
+    "jointCases": [
+      {
+        "rotated": true,
+        "modes": 6,
+        "negativeTests": 6,
+        "localRatio": 0.5576168144566308,
+        "physicalFullRatio": 0.56
+      },
+      {
+        "rotated": false,
+        "modes": 6,
+        "negativeTests": 6,
+        "localRatio": 0.5576168144566309,
+        "physicalFullRatio": 0.56
+      }
+    ],
+    "existingTamperTests": 27
+  },
+  "integratedLong": {
+    "count": 49670,
+    "maxError": 6.144053222973071e-07,
+    "systems": [
+      {
+        "seed": "0:5:R1-0-5",
+        "count": 16,
+        "ritzCount": 15,
+        "gapCount": 1,
+        "localRatio": 0.917746867025773,
+        "fullPhysicalRatio": 0.3450890113445778,
+        "unifiedStationChecks": 480,
+        "maxMassCross": 1.6286947918803252e-12,
+        "maxStiffnessCross": 3.837053198595941e-12
+      },
+      {
+        "seed": "0:7:R1-0-7",
+        "count": 17,
+        "ritzCount": 15,
+        "gapCount": 2,
+        "localRatio": 0.9184270513167275,
+        "fullPhysicalRatio": 0.34508901134467274,
+        "unifiedStationChecks": 480,
+        "maxMassCross": 1.2291530640529125e-12,
+        "maxStiffnessCross": 2.2436801883669304e-11
+      }
+    ]
+  },
+  "distributionSHA256": "cefc254084914ccb34bc832db64f4720b9206053c0c6b339e26150de859cb219",
+  "browser": "BLOCKED_LOCAL_CHROMIUM_BINARY_MISSING_EXIT_127; updated browser acceptance in CI",
+  "designAllowed": false,
+  "completeModeSetVerified": false,
+  "omittedStationForceBoundVerified": false,
+  "combinationTransferAllowed": false,
+  "physicalIOSVerified": false
+}

@@ -51,6 +51,7 @@ def main():
         expect(section).to_contain_text('ek global özmod boşluklarda sayısal olarak eşleşti')
         expect(section).to_contain_text('yalnız boşluk My Z CQC')
 
+        assert panel.locator('[data-special-vertical-unified]').count()==2
         combination=panel.locator('[data-special-vertical-combination]')
         expect(combination).to_be_visible()
         expect(combination).to_contain_text('Yaklaşık EZ/G kullanılmaz')
@@ -90,6 +91,11 @@ def main():
             assert gp['status']=='GAP_PREFIX_SEARCH_PLANNED' and gp['lowCount']<gp['highCount']<=40
             assert gr['status']=='MATCHED_GAP_MODES_DIAGNOSTIC',gr.get('reason')
             assert gr['recoveredCount']==ir['minimumEigenvaluesInVerifiedGaps'] and not any(gr[k] for k in ('designAllowed','eigenvectorLocalizationVerified','completeModeSetVerified','omittedStationForceBoundVerified'))
+            u=tm['unified']
+            assert u['status']=='UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC',u.get('reason')
+            assert u['count']==len(u['modes'])==len(tm['modes'])+gr['recoveredCount']
+            assert not any(u[k] for k in ('designAllowed','completeModeSetVerified','omittedStationForceBoundVerified','combinationTransferAllowed'))
+            assert len(u['records'])==len(s['parts'])
             for gap in gr['gaps']:
                 if gap['status']!='MATCHED_GAP_MODES_DIAGNOSTIC': continue
                 assert len(gap['modes'])==gap['multiplicity'] and len(gap['records'])==len(s['parts'])

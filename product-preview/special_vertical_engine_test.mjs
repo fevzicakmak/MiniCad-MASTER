@@ -252,8 +252,32 @@ const main=`{
     }
    }
    eq(recovered===gr.recoveredCount&&recovered===gapTotal&&gapStationChecks>0,'Recovered all known counted gaps in fixture');
+   const u=target.unified;
+   eq(u?.status==='UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC','Unified diagnostic: '+u?.reason);
+   eq(u.ritzCount===target.modes.length&&u.gapCount===recovered&&u.count===u.ritzCount+u.gapCount,'Unified mode inventory');
+   eq(u.completeModeSetVerified===false&&u.omittedStationForceBoundVerified===false&&u.combinationTransferAllowed===false,'Unified locks');
+   const unifiedRefs=[...referenceModes,...gr.gaps.filter(g=>g.status==='MATCHED_GAP_MODES_DIAGNOSTIC').flatMap(g=>allReferenceModes.filter(({v})=>v.lambda>g.lowerLambda&&v.lambda<g.upperLambda))].sort((a,b)=>a.v.lambda-b.v.lambda);
+   eq(unifiedRefs.length===u.modes.length,'Unified independent mode count');
+   for(const [i,m] of u.modes.entries())close(m.lambda,unifiedRefs[i].v.lambda,1e-6);
+   close(u.capturedLocalMassT,unifiedRefs.reduce((q,m)=>q+m.L**2,0),1e-5);
+   close(u.capturedFullMassT,unifiedRefs.reduce((q,m)=>q+m.F**2,0),1e-5);
+   let unifiedStationChecks=0;
+   for(const part of u.records){
+    const f=byPart.get(part.id);eq(f?.element===sys.seed,'Unified physical part');
+    const modes=unifiedRefs.map(({v,L,F})=>{
+     const force=Array.from({length:4},(_,k)=>mv(f.axes,mv(f.Kglobal,f.dofs.map(id=>v.fullVector[id-1])).slice(k*3,k*3+3))).flat().map((x,j)=>j<6?-x:x),factor=Sa(v.periodS)*g/v.lambda;
+     return {L:force.map(x=>x*factor*L),F:force.map(x=>x*factor*F)};
+    });
+    for(const [i,st] of part.stations.entries())for(const [k,c] of st.components.entries()){
+     const periods=unifiedRefs.map(v=>v.v.periodS);
+     close(c.localCqc,cqc(modes.map(v=>v.L[6*i+k]),periods),1e-5);
+     close(c.fullCqc,cqc(modes.map(v=>v.F[6*i+k]),periods),1e-5);
+     const old=target.records.find(p=>p.id===part.id).stations[i].components[k];
+     close(c.ritzLocalCqc,old.localCqc,1e-8);close(c.ritzFullCqc,old.fullCqc,1e-8);unifiedStationChecks+=4;
+    }
+   }
    const gapSummary={plannedCounts:[gp.lowCount,gp.highCount],recoveredCount:recovered,gapStationChecks,intervals:gr.gaps.map(v=>({lowerLambda:v.lowerLambda,upperLambda:v.upperLambda,status:v.status,modes:v.modes?.map(m=>({lambda:m.lambda,periodS:m.periodS,gammaFull:m.gammaFull,gammaLocal:m.gammaLocal})),maxMy:v.records?.length?Math.max(...v.records.flatMap(p=>p.stations.flatMap(st=>st.components.filter(c=>c.key==='My').map(c=>c.fullCqc)))):null}))};
-   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{gapRecovery:gapSummary,inertia:target.inertia,independentInertiaChecks:checkedCounts,reducedDofs:d.reducedDofs,status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,clusters:target.clusters,matchedClusterCount:target.matchedClusterCount,conditionalBoundComponents:boundCount,largestIndependentAbsoluteSumToBoundRatio:maxBoundRatio,maxMyFullUpper,independentChecks:count-beforeTargetCount}});
+   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{unified:{count:u.count,ritzCount:u.ritzCount,gapCount:u.gapCount,localRatio:u.observedLocalMassRatio,fullPhysicalRatio:u.observedFullPhysicalMassRatio,unifiedStationChecks,maxMassCross:u.maxMassCross,maxStiffnessCross:u.maxStiffnessCross},gapRecovery:gapSummary,inertia:target.inertia,independentInertiaChecks:checkedCounts,reducedDofs:d.reducedDofs,status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,clusters:target.clusters,matchedClusterCount:target.matchedClusterCount,conditionalBoundComponents:boundCount,largestIndependentAbsoluteSumToBoundRatio:maxBoundRatio,maxMyFullUpper,independentChecks:count-beforeTargetCount}});
   }
   eq(doc.specialVertical.gapGlobalSearches?.length>=2&&doc.specialVertical.gapGlobalSearches.length<=4&&doc.specialVertical.gapGlobalSearches.every(v=>v.status==='SOLVED'),'Shared bounded global search cache');
   // Re-solve the two literal S/H load cases on the original physical mesh.
