@@ -8,10 +8,11 @@ const diagonal=d=>rows(d.map((x,i)=>d.map((_,j)=>i===j?x:0)));
 const snapshot=a=>JSON.stringify(a.map(r=>[...r]));
 const cases=[];
 let verified=0,unresolved=0,checks=0;
-function run(name,K,M,shift,expected,budget,allowUnresolved=false){
+function run(name,K,M,shift,expected,budget,allowUnresolved=false,options={}){
  const beforeK=Array.isArray(K)&&K.every(r=>r instanceof Map)?snapshot(K):null;
  const beforeM=Array.isArray(M)&&M.every(r=>r instanceof Map)?snapshot(M):null;
- const result=count({K,M,shift,...(budget===undefined?{}:{budget})});
+ const {allowTwoPivot,minDoublePivots,expectedDoublePivots}=options;
+ const result=count({K,M,shift,...(budget===undefined?{}:{budget}),...(allowTwoPivot===undefined?{}:{allowTwoPivot})});
  assert.ok(result&&typeof result==='object',name);
  if(beforeK!==null)assert.equal(snapshot(K),beforeK,name+': K was mutated');
  if(beforeM!==null)assert.equal(snapshot(M),beforeM,name+': M was mutated');
@@ -29,10 +30,18 @@ function run(name,K,M,shift,expected,budget,allowUnresolved=false){
   assert.equal(result.positive,K.length-expected,name+': positive inertia');
   assert.ok(Number.isFinite(result.minimumPivotMargin)&&result.minimumPivotMargin>0,name+': no positive pivot margin');
   assert.ok(Number.isFinite(result.work)&&result.work>0,name+': no work accounting');
+  assert.ok(Number.isInteger(result.singlePivots)&&result.singlePivots>=0,name+': invalid 1x1 pivot count');
+  assert.ok(Number.isInteger(result.doublePivots)&&result.doublePivots>=0,name+': invalid 2x2 pivot count');
+  assert.equal(result.singlePivots+2*result.doublePivots,K.length,name+': pivot dimensions do not close');
+  if(result.doublePivots>0)assert.ok(Number.isFinite(result.minimumDoubleDeterminantMargin)&&result.minimumDoubleDeterminantMargin>0,name+': missing strict block determinant margin');
+  else assert.equal(result.minimumDoubleDeterminantMargin,null,name+': determinant margin reported without block');
+  if(allowTwoPivot===false)assert.equal(result.doublePivots,0,name+': disabled fallback was used');
+  if(minDoublePivots!==undefined)assert.ok(result.doublePivots>=minDoublePivots,name+': expected block pivot fallback');
+  if(expectedDoublePivots!==undefined)assert.equal(result.doublePivots,expectedDoublePivots,name+': unexpected number of block pivots');
   verified++;
  }
  checks++;
- cases.push({name,shift,expected,status:result.status,negative:result.negative,positive:result.positive,minimumPivotMargin:result.minimumPivotMargin??null,work:result.work??null,reason:result.reason??null});
+ cases.push({name,shift,expected,status:result.status,negative:result.negative,positive:result.positive,minimumPivotMargin:result.minimumPivotMargin??null,work:result.work??null,singlePivots:result.singlePivots??null,doublePivots:result.doublePivots??null,reason:result.reason??null});
  return result;
 }
 
@@ -102,8 +111,63 @@ run('exact scalar singular shift',diagonal([1]),diagonal([1]),1,null);
 // zero; the expected conservative interval result is unresolved.
 run('rounding-dominated near-root shift',diagonal([1]),diagonal([10]),.1,null);
 // Both diagonal pivots vanish, but the 2x2 pencil [[0,-1],[-1,0]]
-// has one positive and one negative direction. No 2x2 fallback is allowed.
-run('invertible zero-diagonal 2x2 cannot certify with 1x1 pivots',rows([[2,-1],[-1,2]]),diagonal([1,1]),2,null);
+// has one positive and one negative direction. The optional strict 2x2
+// fallback must resolve it; forced legacy 1x1 must still fail closed.
+const blockK=rows([[2,-1],[-1,2]]),blockM=diagonal([1,1]);
+run('zero-diagonal invertible 2x2: default block fallback',blockK,blockM,2,1,undefined,false,{expectedDoublePivots:1});
+run('zero-diagonal invertible 2x2: explicit block fallback',blockK,blockM,2,1,undefined,false,{allowTwoPivot:true,expectedDoublePivots:1});
+run('zero-diagonal invertible 2x2: forced scalar-only failure',blockK,blockM,2,null,undefined,false,{allowTwoPivot:false});
+run('ordinary definite pencil: forced scalar-only count',diagonal([2,3]),diagonal([1,1]),.5,0,undefined,false,{allowTwoPivot:false,expectedDoublePivots:0});
+
+// These shifted pencils all have zero diagonal, so the initial 2x2 pivot
+// is indispensable. Construct K=shift*M+S^T A S, M=S^T S with explicit
+// nonsingular signed/dyadic/permutation S. Positive K remains guaranteed by
+// shift > max row-sum norm of A in the unscaled coordinates.
+function shiftedGraph(A,perm=A.map((_,i)=>i),scale=A.map(()=>1),shift=16){
+ const n=A.length;
+ assert.equal(new Set(perm).size,n);assert.ok(scale.every(x=>x!==0));
+ const a=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>A[perm[i]][perm[j]]*scale[i]*scale[j]+(i===j?shift*scale[i]**2:0)));
+ return {K:rows(a),M:diagonal(scale.map(x=>x*x)),shift};
+}
+const complete=(n,sign=1)=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?0:sign));
+function blockGraph(name,A,neg,perm,scale,expectedDoublePivots){
+ const q=shiftedGraph(A,perm,scale);
+ return run(name,q.K,q.M,q.shift,neg,undefined,false,{minDoublePivots:1,expectedDoublePivots});
+}
+// Complete graphs have eigenvalues sign*(n-1) and -sign repeated n-1
+// times. With positive edges, the first block's Schur update is negative
+// definite on the remaining directions: skipping or reversing the update
+// changes the count, even though the first block determinant stays negative.
+for(const n of [3,4,5,6]){
+ blockGraph('complete graph coupled block update n='+n+' positive edges',complete(n),n-1);
+ blockGraph('complete graph coupled block update n='+n+' negative edges',complete(n,-1),1);
+}
+blockGraph('complete graph permuted, signed mixed-scale congruence',complete(4),3,[2,0,3,1],[2**-30,-(2**20),2**15,-(2**-10)]);
+const disjoint=[[0,3,0,0],[3,0,0,0],[0,0,0,-2],[0,0,-2,0]];
+blockGraph('two disjoint indefinite blocks interleaved',disjoint,2,[0,2,1,3],undefined,2);
+// A path adjacency has analytic eigenvalues 2*cos(j*pi/(n+1)); every
+// even-length path has equally many positive/negative roots, and odd paths
+// have an exact zero mode. These exercise coupling and successive block
+// eliminations; a singular remainder must never expose partial inertia.
+for(const n of [4,6,8]){
+ const A=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>+(Math.abs(i-j)===1)));
+ blockGraph('sparse even path n='+n,A,n/2);
+}
+for(const n of [3,5,7]){
+ const A=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>+(Math.abs(i-j)===1)));
+ const q=shiftedGraph(A);
+ run('sparse odd path singular remainder n='+n,q.K,q.M,q.shift,null);
+}
+// Nonzero diagonal signs alone are insufficient for a safe 1x1 pivot:
+// a tiny diagonal margin and leading off-diagonal entries require the
+// stable indefinite 2x2 block instead.
+const tinyDiag=2**-32,tinyK=rows([[4+tinyDiag,1],[1,4-tinyDiag]]);
+run('nonzero tiny diagonal unsafe scalar, resolved indefinite block',tinyK,blockM,4,1,undefined,false,{expectedDoublePivots:1});
+run('nonzero tiny diagonal unsafe scalar, forced scalar-only failure',tinyK,blockM,4,null,undefined,false,{allowTwoPivot:false});
+const denseBlock=shiftedGraph(complete(5));
+const completed=run('coupled block budget calibration',denseBlock.K,denseBlock.M,denseBlock.shift,4,{work:0,limit:1000000},false,{minDoublePivots:1});
+run('coupled block work limit before complete count',denseBlock.K,denseBlock.M,denseBlock.shift,null,{work:0,limit:Math.max(1,completed.work-1)});
+
 
 // Exact binary64 dyadics furnish a second reference independent of LDL and
 // of rounded K-shift*M subtraction. For 2x2 symmetric real matrices the
@@ -136,6 +200,9 @@ for(const p of [20,30,40,47,50,52,53,54]){
  exact2('small indefinite determinant 2^-'+p,[[1+e,1],[1,1-e]],[[0,0],[0,0]],0);
  exact2('small positive/zero determinant 2^-'+p,[[1,1],[1,1+e]],[[0,0],[0,0]],0);
 }
+exact2('strict negative determinant with decimal rounded-zero diagonals',[[1,0],[0,1]],[[10,2],[2,10]],.1);
+exact2('indefinite block at disparate exact scales',[[2**-500,1],[1,2**500]],[[2**-500,0],[0,2**500]],1);
+exact2('exact singular decimal-cancellation determinant',[[.5,.3],[.3,.5]],[[5,3],[3,5]],.1);
 exact2('off-diagonal decimal cancellation',[[3,1],[1,3]],[[20,10],[10,20]],.1);
 exact2('all negative, diagonal product rounds to zero',[[1,.1],[.1,1]],[[10,1],[1,10]],.1);
 exact2('one small negative, one positive',[[1,.1],[.1,1+2**-48]],[[10,1],[1,10]],.1);

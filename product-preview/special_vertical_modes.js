@@ -102,15 +102,16 @@ function specialVerticalFrameDiagonal(f,op){
 // Interval inertia of the represented real symmetric pencil K-shift*M.
 // Each arithmetic result encloses the exact operation on binary64 inputs
 // using adjacent representable numbers. Scaling is a congruence by the
-// represented positive sqrt(Kii). No regularization, dropping or 2x2 guess.
+// represented positive stiffness/shift-aware diagonal scale. No regularization or dropping; only a strictly negative interval determinant permits a 2x2 block.
 // A sign-known interval pivot certifies that elimination step; unresolved
 // pivots, overflow, fill and work limits never become numerical counts.
-function specialVerticalInertiaCount({K,M,shift,budget={work:0,limit:30000000}}={}){
+function specialVerticalInertiaCount({K,M,shift,budget={work:0,limit:30000000},allowTwoPivot=true,pivotRatio=2,scaling="shift-aware"}={}){
  const fail=reason=>({status:'UNRESOLVED',negative:null,positive:null,intervalVerified:false,reason,work:Number.isFinite(budget?.work)?budget.work:null});
  const finite=Number.isFinite,need=(v,m)=>{if(!v)throw Error(m)};
  try{
   const n=K?.length;need(Number.isInteger(n)&&n>0&&n<=2400&&Array.isArray(K)&&Array.isArray(M)&&M.length===n,'Inertia boyut sınırı');
   need(finite(shift)&&shift>=0&&budget&&Number.isSafeInteger(budget.work)&&budget.work>=0&&Number.isSafeInteger(budget.limit)&&budget.limit>0&&budget.limit<=100000000,'Inertia kaydırma/bütçe girdisi');
+  need(typeof allowTwoPivot==='boolean'&&finite(pivotRatio)&&pivotRatio>=1&&pivotRatio<=1e4&&['shift-aware','stiffness'].includes(scaling),'Inertia pivot seçenekleri');
   need(budget.work<budget.limit,'Inertia işlem bütçesi');
   const start=budget.work,spend=w=>{budget.work+=w;need(budget.work<=budget.limit,'Inertia işlem bütçesi')};
   const bits=new DataView(new ArrayBuffer(8));
@@ -124,50 +125,104 @@ function specialVerticalInertiaCount({K,M,shift,budget={work:0,limit:30000000}}=
   const zero=[0,0],exact=x=>[x,x],iszero=a=>a[0]===0&&a[1]===0;
   const enclosure=(lo,hi)=>{need(finite(lo)&&finite(hi)&&lo<=hi,'Aralık sonlu değil');return [next(lo,false),next(hi,true)]};
   const mul=(a,b)=>{if(iszero(a)||iszero(b))return zero;const p=a[0]*b[0],q=a[0]*b[1],r=a[1]*b[0],s=a[1]*b[1];return enclosure(Math.min(p,q,r,s),Math.max(p,q,r,s))};
+  const square=a=>{if(iszero(a))return zero;const lo=a[0]<=0&&a[1]>=0?0:Math.min(a[0]*a[0],a[1]*a[1]),hi=Math.max(a[0]*a[0],a[1]*a[1]);return [lo===0?0:next(lo,false),next(hi,true)]};
+  const add=(a,b)=>iszero(a)?b:iszero(b)?a:enclosure(a[0]+b[0],a[1]+b[1]);
+  const neg=a=>[-a[1],-a[0]];
   const sub=(a,b)=>iszero(b)?a:iszero(a)?[-b[1],-b[0]]:enclosure(a[0]-b[1],a[1]-b[0]);
   const div=(a,b)=>{need(b[0]>0||b[1]<0,'Sıfırı içeren pivot');if(iszero(a))return zero;const p=a[0]/b[0],q=a[0]/b[1],r=a[1]/b[0],s=a[1]/b[1];return enclosure(Math.min(p,q,r,s),Math.max(p,q,r,s))};
   const margin=a=>a[0]>0?a[0]:a[1]<0?-a[1]:0,abs=a=>Math.max(Math.abs(a[0]),Math.abs(a[1]));
   const check=A=>{let nnz=0;for(let i=0;i<n;i++){need(A[i] instanceof Map,'Inertia seyrek satır');for(const [j,v] of A[i]){need(Number.isInteger(j)&&j>=0&&j<n&&finite(v)&&A[j] instanceof Map&&v===(A[j].get(i)??0),'Inertia simetri/sonlu değer');nnz++;need(nnz<=600000,'Inertia girdi dolgu sınırı');}}need(nnz<=600000,'Inertia girdi dolgu sınırı');spend(nnz+n)};
   check(K);check(M);
-  const scale=K.map((r,i)=>{const d=r.get(i);need(finite(d)&&d>0,'Pozitif K ölçek köşegeni gerekli');return Math.sqrt(d)});
-  const R=Array.from({length:n},()=>new Map()),active=new Set(Array.from({length:n},(_,i)=>i));let nnz=0,peak=0,min=Infinity,negative=0,positive=0,growth=0;
+  const scale=K.map((r,i)=>{const d=r.get(i);need(finite(d)&&d>0,'Pozitif K ölçek köşegeni gerekli');const k=Math.sqrt(d),m=Math.sqrt(shift)*Math.sqrt(Math.abs(M[i].get(i)??0)),q=scaling==='shift-aware'&&finite(m)?Math.max(k,m):k;need(finite(q)&&q>0,'Inertia kongruens ölçeği');return q});
+  const R=Array.from({length:n},()=>new Map()),active=new Set(Array.from({length:n},(_,i)=>i));let nnz=0,peak=0,min=Infinity,negative=0,positive=0,growth=0,singlePivots=0,doublePivots=0,minDet=Infinity;
   for(let i=0;i<n;i++)for(const j of new Set([...K[i].keys(),...M[i].keys(),i])){
    if(j<i)continue;const a=div(div(sub(exact(K[i].get(j)??0),mul(exact(shift),exact(M[i].get(j)??0))),exact(scale[i])),exact(scale[j]));
    if(i===j||!iszero(a)){R[i].set(j,a);R[j].set(i,a);nnz+=i===j?1:2;growth=Math.max(growth,abs(a))}
   }
   peak=nnz;need(nnz<=600000&&growth<=1e12,'Inertia başlangıç büyüme/dolgu sınırı');
+  const write=(i,j,z)=>{
+   const old=R[i].get(j);growth=Math.max(growth,abs(z));need(growth<=1e12,'Inertia aralık büyüme sınırı');
+   if(i!==j&&iszero(z)){if(old){R[i].delete(j);R[j].delete(i);nnz-=2}}
+   else{if(!old)nnz+=i===j?1:2;R[i].set(j,z);R[j].set(i,z)}
+   need(nnz<=600000,'Inertia dolgu sınırı');peak=Math.max(peak,nnz);
+  };
+  const remove=p=>{for(const j of R[p].keys())if(j!==p&&R[j].delete(p))nnz--;nnz-=R[p].size;R[p].clear();active.delete(p)};
+  const blockFor=(i,j)=>{
+   const a=R[i].get(i)??zero,c=R[j].get(j)??zero,b=R[i].get(j)??zero,det=sub(mul(a,c),square(b));
+   if(!(det[1]<0))return null;
+   // An indefinite symmetric 2x2 has one positive and one negative root.
+   // |lambda_min| >= |det| / ||block||_infty, with outward rounding.
+   const norm=next(Math.max(next(abs(a)+abs(b),true),next(abs(c)+abs(b),true)),true);
+   const m=next(-det[1]/norm,false);if(!(m>0))return null;
+   const ns=[...new Set([...R[i].keys(),...R[j].keys()])].filter(k=>k!==i&&k!==j);
+   const inverse=[div(c,det),div(neg(b),det),div(a,det)];
+   spend(ns.length*5+1);
+   const v=ns.map(k=>[R[i].get(k)??zero,R[j].get(k)??zero]);
+   const f=v.map(([x,y])=>[add(mul(inverse[0],x),mul(inverse[1],y)),add(mul(inverse[1],x),mul(inverse[2],y))]);
+   if(f.some(row=>row.some(z=>abs(z)>1e4)))return null;
+   return {i,j,ns,v,f,m,detMargin:-det[1]};
+  };
   while(active.size){
-   let p=-1,degree=Infinity,best=0;
-   // Min-fill-ish order with a bounded pivot ratio. Intervals, not the
-   // threshold, are the actual sign guarantee for represented matrices.
+   let p=-1,degree=Infinity,best=0,fallback=-1,fd=Infinity,fm=0;
+   // A small multiplier limit is a pivot-selection heuristic only. Interval
+   // sign, not that limit, supplies the mathematical certificate.
    spend(active.size);
    for(const i of active){
-    const a=R[i].get(i)??zero,m=margin(a),deg=R[i].size;if(!(m>0)||deg>degree)continue;
-    spend(deg);let safe=true;for(const [j,b] of R[i])if(i!==j&&abs(b)/m>1e4){safe=false;break}
-    if(safe&&(deg<degree||m>best)){p=i;degree=deg;best=m}
+    const a=R[i].get(i)??zero,m=margin(a),deg=R[i].size;if(!(m>0)||deg>Math.max(degree,fd))continue;
+    spend(deg);let ratio=0;for(const [j,b] of R[i])if(i!==j){ratio=Math.max(ratio,abs(b)/m);if(ratio>1e4)break}
+    if(ratio<=1e4&&(deg<fd||deg===fd&&m>fm)){fallback=i;fd=deg;fm=m}
+    if(ratio<=(allowTwoPivot?pivotRatio:1e4)&&(deg<degree||deg===degree&&m>best)){p=i;degree=deg;best=m}
    }
-   need(p>=0,'Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)');
-   const a=R[p].get(p);min=Math.min(min,margin(a));if(a[1]<0)negative++;else positive++;
+   let block=null;
+   if(p<0&&allowTwoPivot){
+    // Only try real sparse off-diagonal pairs, using the union degree as
+    // fill heuristic. An interval-singular block is never inverted.
+    for(const i of active)for(const [j,b] of R[i]){
+     if(j<=i||iszero(b))continue;spend(1);
+     if(block&&Math.max(R[i].size,R[j].size)-2>block.ns.length)continue;
+     const q=blockFor(i,j);
+     if(q&&(!block||q.ns.length<block.ns.length||q.ns.length===block.ns.length&&q.m>block.m))block=q;
+    }
+   }
+   if(block){
+    const {i,j,ns,v,f,m,detMargin}=block;
+    min=Math.min(min,m);minDet=Math.min(minDet,detMargin);negative++;positive++;doublePivots++;
+    spend(2*ns.length*(ns.length+1)+ns.length*2);
+    for(let x=0;x<ns.length;x++)for(let y=x;y<ns.length;y++){
+     const a=ns[x],b=ns[y],old=R[a].get(b)??zero;
+     // Each term is enclosed before summation. Intersect the two symmetric
+     // evaluation paths, both enclosing the same exact Schur correction.
+     const t=add(mul(f[x][0],v[y][0]),mul(f[x][1],v[y][1]));
+     const u=add(mul(f[y][0],v[x][0]),mul(f[y][1],v[x][1]));
+     const correction=[Math.max(t[0],u[0]),Math.min(t[1],u[1])];need(correction[0]<=correction[1],'Inertia simetrik blok aralığı');
+     write(a,b,sub(old,correction));
+    }
+    remove(i);remove(j);continue;
+   }
+   if(p<0)p=fallback;
+   need(p>=0,'Inertia işareti belirsiz 1×1/2×2 pivot');
+   const a=R[p].get(p);min=Math.min(min,margin(a));if(a[1]<0)negative++;else positive++;singlePivots++;
    const ns=[...R[p]].filter(([j])=>j!==p);spend(ns.length*(ns.length+1)/2+ns.length);
    const factors=ns.map(([,v])=>div(v,a));
    for(let x=0;x<ns.length;x++)for(let y=x;y<ns.length;y++){
-    const [i]=ns[x],[j,w]=ns[y],old=R[i].get(j),z=sub(old??zero,mul(factors[x],w));growth=Math.max(growth,abs(z));
-    need(growth<=1e12,'Inertia aralık büyüme sınırı');
-    if(i!==j&&iszero(z)){if(old){R[i].delete(j);R[j].delete(i);nnz-=2}}
-    else{if(!old)nnz+=i===j?1:2;R[i].set(j,z);R[j].set(i,z)}
-    need(nnz<=600000,'Inertia dolgu sınırı');peak=Math.max(peak,nnz);
+    const [i,v]=ns[x],[j,w]=ns[y],old=R[i].get(j)??zero,t=mul(factors[x],w);
+    // Tighten by the independent symmetric expression. On the diagonal use
+    // interval squaring; all intersections enclose the same exact result.
+    const u=i===j?div(square(v),a):mul(factors[y],v),correction=[Math.max(t[0],u[0]),Math.min(t[1],u[1])];
+    need(correction[0]<=correction[1],'Inertia simetrik aralık');
+    write(i,j,sub(old,correction));
    }
-   for(const [i] of ns){R[i].delete(p);nnz--}nnz-=R[p].size;R[p].clear();active.delete(p);
+   remove(p);
   }
-  need(negative+positive===n&&finite(min)&&min>0,'Inertia pivot sayısı');
-  return {status:'INTERVAL_COUNT',negative,positive,minimumPivotMargin:min,peakEntries:peak,maxIntervalMagnitude:growth,work:budget.work-start,intervalVerified:true,scope:'REPRESENTED_FLOATING_PENCIL_ONLY'};
+  need(negative+positive===n&&singlePivots+2*doublePivots===n&&finite(min)&&min>0,'Inertia pivot sayısı');
+  return {status:'INTERVAL_COUNT',negative,positive,singlePivots,doublePivots,minimumDoubleDeterminantMargin:doublePivots?minDet:null,minimumPivotMargin:min,peakEntries:peak,maxIntervalMagnitude:growth,work:budget.work-start,intervalVerified:true,scaling,pivotRatio,scope:'REPRESENTED_FLOATING_PENCIL_ONLY'};
  }catch(err){return fail(err.message)}
 }
 // Count at nonoverlapping brackets around the observed Ritz groups. Equal
 // inertia difference certifies represented pencil multiplicity INSIDE that
 // bracket, not the exact eigenvector's identity or local mechanical adequacy.
 // A count at omega(TLD)^2 accounts separately for periods outside spectrum.
-function specialVerticalInertiaCoverage({K,M,selected,clusters,profile,budget={work:0,limit:60000000}}={}){
+function specialVerticalInertiaCoverage({K,M,selected,clusters,profile,budget={work:0,limit:90000000}}={}){
  const result={status:'UNRESOLVED',scope:'REPRESENTED_GLOBAL_PENCIL_COUNTS_NOT_LOCAL_DESIGN',intervalVerified:false,designAllowed:false,clusterCompleteMultiplicityVerified:false,completeModeSetVerified:false,omittedStationForceBoundVerified:false,brackets:[]};
  try{
   if(!(profile?.TLD===3&&Array.isArray(selected)&&selected.length<=40&&Array.isArray(clusters)))throw Error('Inertia kapsam girdisi');
@@ -208,9 +263,30 @@ function specialVerticalInertiaCoverage({K,M,selected,clusters,profile,budget={w
   const countedObserved=result.brackets.reduce((n,b)=>n+(b.status==='MATCHED_INTERVAL_MULTIPLICITY'&&b.lowerLambda>cutoffHigh?b.multiplicity:0),0);
   const inDomainThroughLast=!straddles&&outside!==null&&representedBelowLast!==null&&last.upperLambda>=cutoffHigh?representedBelowLast-outside:null;
   const omitted=inDomainThroughLast!==null&&matched.length===result.brackets.length?inDomainThroughLast-countedObserved:null;
+  // Consecutive observed brackets are disjoint. Even when the last
+  // boundary is unresolved, a verified pair of gap endpoints gives the
+  // exact number of represented finite roots OUTSIDE observed intervals
+  // in that gap. These counts are not eigenvector localization.
+  const gaps=[];let priorUpper=cutoffHigh,priorCount=cutoffB;
+  for(const b of result.brackets){
+   if(b.lowerLambda>Math.max(priorUpper,cutoffHigh)){
+    const lo=Math.max(priorUpper,cutoffHigh),a=lo===cutoffHigh?cutoffB:priorCount,c=b.lower;
+    if(valid(a)&&valid(c)&&c.negative<a.negative)throw Error('Inertia boşluk sayım sırası');
+    const ok=valid(a)&&valid(c);
+    gaps.push({lowerLambda:lo,upperLambda:b.lowerLambda,lowerNegative:valid(a)?a.negative:null,upperNegative:valid(c)?c.negative:null,multiplicity:ok?c.negative-a.negative:null,status:ok?'INTERVAL_GAP_COUNT':'UNRESOLVED'});
+   }
+   priorUpper=b.upperLambda;priorCount=b.upper;
+  }
+  const countedGaps=gaps.filter(g=>g.status==='INTERVAL_GAP_COUNT');
+  const minimumEigenvaluesInVerifiedGaps=countedGaps.length?countedGaps.reduce((s,g)=>s+g.multiplicity,0):null;
+  const successful=[...cache.entries()].filter(([shift,r])=>valid(r)).sort((a,b)=>a[0]-b[0]);
+  for(let i=1;i<successful.length;i++)if(successful[i][1].negative<successful[i-1][1].negative)throw Error('Inertia bağımsız sayım sırası');
+  const largest=successful.filter(([shift])=>last&&shift>cutoffHigh&&shift<=last.upperLambda).at(-1);
+  const largestVerifiedCheckpoint=largest?{lambda:largest[0],negative:largest[1].negative,inDomain:outside!==null?largest[1].negative-outside:null}:null;
+  const certifiedDoublePivots=successful.reduce((n,[,r])=>n+r.doublePivots,0),certifiedDoublePivotShifts=successful.filter(([,r])=>r.doublePivots>0).length;
   const minimumUnrepresentedByModeCount=inDomainThroughLast===null?null:Math.max(0,inDomainThroughLast-selected.length);
   if(omitted!==null&&omitted<0)throw Error('Inertia toplam sayım uyuşmazlığı');
-  return {...result,status:result.brackets.length&&matched.length===result.brackets.length&&outside!==null?'OBSERVED_INTERVAL_COUNTS_MATCHED':checked.length?'PARTIAL_INTERVAL_COUNTS':'UNRESOLVED',stiffness,cutoffLambda,cutoff,outsideSpectrumLongPeriodCount:outside,representationCountThroughHighestBracket:representedBelowLast,inDomainCountThroughHighestBracket:inDomainThroughLast,observedModeCountInDomainBrackets:countedObserved,unrepresentedInDomainThroughHighestBracket:omitted,minimumUnrepresentedByModeCount,matchedBracketCount:matched.length,checkedBracketCount:checked.length,intervalVerified:checked.length>0,work:budget.work,reason:matched.length===result.brackets.length?null:'Bazı özdeğer aralıkları eşleşmedi veya sayım belirsiz.'};
+  return {...result,status:result.brackets.length&&matched.length===result.brackets.length&&outside!==null?'OBSERVED_INTERVAL_COUNTS_MATCHED':checked.length?'PARTIAL_INTERVAL_COUNTS':'UNRESOLVED',stiffness,cutoffLambda,cutoff,outsideSpectrumLongPeriodCount:outside,representationCountThroughHighestBracket:representedBelowLast,inDomainCountThroughHighestBracket:inDomainThroughLast,observedModeCountInDomainBrackets:countedObserved,unrepresentedInDomainThroughHighestBracket:omitted,minimumUnrepresentedByModeCount,gaps,minimumEigenvaluesInVerifiedGaps,largestVerifiedCheckpoint,certifiedDoublePivots,certifiedDoublePivotShifts,matchedBracketCount:matched.length,checkedBracketCount:checked.length,intervalVerified:checked.length>0,work:budget.work,reason:matched.length===result.brackets.length?null:'Bazı özdeğer aralıkları eşleşmedi veya sayım belirsiz.'};
  }catch(err){return {...result,reason:err.message}}
 }
 function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRitz,massBound,maxCount=32}={}){

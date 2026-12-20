@@ -55,6 +55,7 @@ const test=new Function('assert',read('./special_vertical_modes.js')+String.raw`
  assert.equal(matched.inDomainCountThroughHighestBracket,4);
  assert.equal(matched.observedModeCountInDomainBrackets,3);
  assert.equal(matched.unrepresentedInDomainThroughHighestBracket,1);assert.equal(matched.minimumUnrepresentedByModeCount,1);
+ assert.equal(matched.minimumEigenvaluesInVerifiedGaps,1);assert.equal(matched.largestVerifiedCheckpoint.negative,6);
  assert.equal(matched.matchedBracketCount,2);assert.equal(matched.checkedBracketCount,2);
  cases.push({name:'exact repeated cluster + omitted interior mode, singular non-diagonal pencil',status:matched.status,represented:matched.representationCountThroughHighestBracket,omitted:matched.unrepresentedInDomainThroughHighestBracket,outside:matched.outsideSpectrumLongPeriodCount});
 
@@ -66,7 +67,7 @@ const test=new Function('assert',read('./special_vertical_modes.js')+String.raw`
  assert.equal(hidden.status,'PARTIAL_INTERVAL_COUNTS');
  assert.equal(hidden.brackets[0].multiplicity,2);assert.equal(hidden.brackets[0].expected,1);
  assert.equal(hidden.brackets[0].status,'MULTIPLICITY_MISMATCH');
- assert.equal(hidden.brackets[1].status,'MATCHED_INTERVAL_MULTIPLICITY');
+ assert.equal(hidden.brackets[1].status,'MATCHED_INTERVAL_MULTIPLICITY');assert.equal(hidden.minimumEigenvaluesInVerifiedGaps,1);
  assert.equal(hidden.unrepresentedInDomainThroughHighestBracket,null);assert.equal(hidden.minimumUnrepresentedByModeCount,2);
  cases.push({name:'hidden repeated mode in a reported singleton',status:hidden.status,multiplicity:hidden.brackets[0].multiplicity});
 
@@ -76,7 +77,7 @@ const test=new Function('assert',read('./special_vertical_modes.js')+String.raw`
  assert.equal(omitted.representationCountThroughHighestBracket,7);
  assert.equal(omitted.inDomainCountThroughHighestBracket,5);
  assert.equal(omitted.observedModeCountInDomainBrackets,2);
- assert.equal(omitted.unrepresentedInDomainThroughHighestBracket,3);assert.equal(omitted.minimumUnrepresentedByModeCount,3);
+ assert.equal(omitted.unrepresentedInDomainThroughHighestBracket,3);assert.equal(omitted.minimumEigenvaluesInVerifiedGaps,3);assert.equal(omitted.minimumUnrepresentedByModeCount,3);
  cases.push({name:'omitted lower and interior in-domain gaps',status:omitted.status,omitted:omitted.unrepresentedInDomainThroughHighestBracket});
 
  // Deliberately budget only for K, both cutoff endpoints and the highest
@@ -87,7 +88,7 @@ const test=new Function('assert',read('./special_vertical_modes.js')+String.raw`
  lock(limited);assert.equal(limited.representationCountThroughHighestBracket,7);
  assert.equal(limited.inDomainCountThroughHighestBracket,5);
  assert.equal(limited.minimumUnrepresentedByModeCount,3);
- assert.equal(limited.unrepresentedInDomainThroughHighestBracket,null);
+ assert.equal(limited.unrepresentedInDomainThroughHighestBracket,null);assert.equal(limited.minimumEigenvaluesInVerifiedGaps,null);
  eq(limited.brackets.some(v=>v.status==='UNRESOLVED'),'Limited budget fabricated complete counts');
  cases.push({name:'highest-endpoint priority under partial interval budget',status:limited.status,minimumOmitted:limited.minimumUnrepresentedByModeCount});
 
@@ -118,6 +119,45 @@ const test=new Function('assert',read('./special_vertical_modes.js')+String.raw`
  assert.equal(exactCutoff.inDomainCountThroughHighestBracket,null);
  assert.equal(exactCutoff.unrepresentedInDomainThroughHighestBracket,null);assert.equal(exactCutoff.minimumUnrepresentedByModeCount,null);
  cases.push({name:'represented eigenvalue in cutoff uncertainty band',status:exactCutoff.status,outside:null});
+
+
+ // An actual bracket endpoint requiring a two-coordinate indefinite
+ // pivot, not merely a synthetic block-helper call. The selected λ=10
+ // has singleton bracket lower endpoint 9.98 in the 0.2% bracket policy.
+ // K=(s-b)I+b*11^T, M=I has exact eigenvalues s-b twice and s+2b=10.
+ // At shift=s every diagonal of K-sM is zero, with all offdiagonals b.
+ // A 1×1-only LDL must stop; one 2×2 indefinite pivot and a nonempty
+ // Schur update certify two negative and one positive directions.
+ const blockShift=9.98,blockB=(10-blockShift)/2;
+ const blockK=sparse(Array.from({length:3},(_,i)=>Array.from({length:3},(_,j)=>i===j?blockShift:blockB))),
+       blockM=sparse(diag([1,1,1])),blockLambdas=[blockShift-blockB,blockShift-blockB,10];
+ const singleOnly=specialVerticalInertiaCount({K:blockK,M:blockM,shift:blockShift,allowTwoPivot:false});
+ assert.equal(singleOnly.status,'UNRESOLVED');assert.equal(singleOnly.intervalVerified,false);
+ assert.equal(singleOnly.negative,null);
+ const blockCount=specialVerticalInertiaCount({K:blockK,M:blockM,shift:blockShift,allowTwoPivot:true});
+ assert.equal(blockCount.status,'INTERVAL_COUNT');assert.equal(blockCount.intervalVerified,true);
+ assert.equal(blockCount.negative,2);assert.equal(blockCount.positive,1);
+ assert.equal(blockCount.doublePivots,1);assert.equal(blockCount.singlePivots,1);
+ const blockCoverage=specialVerticalInertiaCoverage({K:blockK,M:blockM,selected:[mode(1,10)],clusters:[],profile});
+ lock(blockCoverage);assert.equal(blockCoverage.status,'OBSERVED_INTERVAL_COUNTS_MATCHED');
+ assert.equal(blockCoverage.brackets[0].lowerLambda,blockShift);
+ assert.equal(blockCoverage.brackets[0].lower.doublePivots,1);
+ for(const endpoint of ['lower','upper']){
+  const shift=blockCoverage.brackets[0][endpoint+'Lambda'];
+  assert.equal(blockCoverage.brackets[0][endpoint].negative,countReference(blockLambdas,shift));checked++;
+ }
+ assert.equal(blockCoverage.brackets[0].multiplicity,1);
+ assert.equal(blockCoverage.inDomainCountThroughHighestBracket,3);
+ assert.equal(blockCoverage.unrepresentedInDomainThroughHighestBracket,2);
+ assert.equal(blockCoverage.minimumUnrepresentedByModeCount,2);
+ cases.push({name:'actual retained bracket endpoint with mandatory 2×2 pivot and Schur coupling',status:blockCoverage.status,lower:blockCoverage.brackets[0].lowerLambda,negative:blockCount.negative,positive:blockCount.positive,doublePivots:blockCount.doublePivots,singlePivots:blockCount.singlePivots,omitted:blockCoverage.unrepresentedInDomainThroughHighestBracket});
+
+ // A singular shifted pencil remains unresolved even when block fallback
+ // is permitted: K positive definite but shift is an exact generalized root.
+ const singularK=sparse([[2,1],[1,2]]),singularM=sparse(diag([1,1]));
+ const singular=specialVerticalInertiaCount({K:singularK,M:singularM,shift:1,allowTwoPivot:true});
+ assert.equal(singular.status,'UNRESOLVED');assert.equal(singular.intervalVerified,false);assert.equal(singular.negative,null);
+ cases.push({name:'exact shifted root not certified by block fallback',status:singular.status});
 
  const negatives=[];
  const bad=(name,change)=>{

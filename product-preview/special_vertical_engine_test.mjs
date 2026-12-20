@@ -144,14 +144,19 @@ const main=`{
    eq(inertia.clusterCompleteMultiplicityVerified===false&&inertia.completeModeSetVerified===false&&inertia.omittedStationForceBoundVerified===false&&inertia.designAllowed===false,'Inertia lock');
    const checkedCounts=[];function checkCount(shift,row){
     if(!row.intervalVerified){eq(row.negative===null&&row.positive===null,'Unresolved count leaked integer');return}
-    eq(row.status==='INTERVAL_COUNT'&&row.negative+row.positive===d.reducedDofs&&row.minimumPivotMargin>0,'Interval inertia dimensions');
+    eq(row.status==='INTERVAL_COUNT'&&row.negative+row.positive===d.reducedDofs&&row.minimumPivotMargin>0&&row.singlePivots+2*row.doublePivots===d.reducedDofs&&(row.doublePivots?row.minimumDoubleDeterminantMargin>0:row.minimumDoubleDeterminantMargin===null),'Interval inertia dimensions');
     eq(shift<fullRef.modes.at(-1).lambda&&fullRef.modes.every(v=>Math.abs(v.lambda-shift)>1e-7*Math.max(v.lambda,shift)),'Independent 40 mode boundary coverage');
-    const independent=fullRef.modes.filter(v=>v.lambda<shift).length;close(row.negative,independent,0);checkedCounts.push({shift,count:row.negative});
+    const independent=fullRef.modes.filter(v=>v.lambda<shift).length;close(row.negative,independent,0);checkedCounts.push({shift,count:row.negative,doublePivots:row.doublePivots});
    }
    checkCount(inertia.cutoff.lowerLambda,inertia.cutoff.lower);checkCount(inertia.cutoff.upperLambda,inertia.cutoff.upper);
    eq(inertia.outsideSpectrumLongPeriodCount===0,'3 s cutoff');
    for(const b of inertia.brackets){checkCount(b.lowerLambda,b.lower);checkCount(b.upperLambda,b.upper);eq(b.eigenvectorLocalizationVerified===false,'False eigenvector localization');if(b.status==='MATCHED_INTERVAL_MULTIPLICITY')eq(b.multiplicity===b.expected,'Cluster count mismatch')}
-   eq(inertia.matchedBracketCount>=2&&checkedCounts.length>=6,'Independent meaningful interval checks');
+   eq(inertia.matchedBracketCount>=8&&checkedCounts.length>=18&&inertia.certifiedDoublePivotShifts>0,'Independent meaningful block interval checks');
+   let gapTotal=0;for(const gap of inertia.gaps){if(gap.status!=='INTERVAL_GAP_COUNT'){eq(gap.multiplicity===null,'Unresolved gap integer');continue}
+    const number=fullRef.modes.filter(v=>v.lambda>gap.lowerLambda&&v.lambda<gap.upperLambda).length;
+    close(gap.multiplicity,number,0);gapTotal+=number;}
+   close(inertia.minimumEigenvaluesInVerifiedGaps,gapTotal,0);eq(gapTotal>=1,'Known omitted interval not exposed');
+   eq(inertia.largestVerifiedCheckpoint?.negative>=13,'Improved verified checkpoint');
    const fullPhys=mass.reduce((s,v,i)=>s+(d.translationAxes[i]===2?v:0),0);
    close(target.physicalLocalMassUpperT,unconstrained);close(target.physicalFullMassUpperT,fullPhys);
    let boundCount=0,maxBoundRatio=0,maxMyFullUpper=0;

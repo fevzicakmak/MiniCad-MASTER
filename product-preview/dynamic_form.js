@@ -1525,8 +1525,10 @@ const miniCadDynamicProduct=(()=>{
        const ir=tm.inertia;if(ir){
         const stiffness=ir.stiffness?.intervalVerified&&ir.stiffness.negative===0?'Temsil edilen K pozitif: '+ir.stiffness.positive+' pivot.':'Temsil edilen K pozitifliği belirsiz.';
         const domain=ir.outsideSpectrumLongPeriodCount!=null?'T > 3 s: '+ir.outsideSpectrumLongPeriodCount+' özdeğer.':'3 s sınır sayımı belirsiz.';
+        const gap=ir.minimumEigenvaluesInVerifiedGaps!=null?'Doğrulanan aralık boşluklarında '+ir.minimumEigenvaluesInVerifiedGaps+' özdeğer (alt sınır). ':'Aralık boşluk sayımı belirsiz. ';
+        const pivot=ir.certifiedDoublePivotShifts>0?'2×2 pivotlu doğrulanmış kaydırma: '+ir.certifiedDoublePivotShifts+'. ':'';
         const coverage=ir.unrepresentedInDomainThroughHighestBracket!=null?'Son sayım sınırına kadar gözlenen aralıklar dışındaki özdeğer: '+ir.unrepresentedInDomainThroughHighestBracket+'.':ir.minimumUnrepresentedByModeCount!=null?'Son sayım sınırına kadar sayısal kapasite farkı en az '+ir.minimumUnrepresentedByModeCount+' özdeğer.':'Eksik mod sayısı kesinleştirilemedi.';
-        el('p','Aralıklı özdeğer sayımı: '+(ir.matchedBracketCount??0)+'/'+ir.brackets.length+' aralık sayısı eşleşti. '+stiffness+' '+domain+' '+coverage+' Özvektör ve tam yerel yeterlilik doğrulanmadı.',section);
+        el('p','Aralıklı özdeğer sayımı: '+(ir.matchedBracketCount??0)+'/'+ir.brackets.length+' aralık sayısı eşleşti. '+stiffness+' '+domain+' '+pivot+gap+coverage+' Özvektör ve tam yerel yeterlilik doğrulanmadı.',section);
        }
        const my=tm.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(v=>v.key==='My')})));
        const lc=my.reduce((a,b)=>b.c.localCqc>a.c.localCqc?b:a),fc=my.reduce((a,b)=>b.c.fullCqc>a.c.fullCqc?b:a);
