@@ -1,0 +1,173 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const name=process.argv[2]??'Long',dts=process.argv[3]??'1';
+assert.ok(['Long','R1'].includes(name));
+let html=read('../v69j-vertical-review/index.html');
+if(name==='Long'){
+ // This is the same-length isolated synthetic fixture transformation used
+ // by v69j-vertical-review/live.py. No production geometry is modified.
+ const key="id:'R1',title:'Tek katlı dikdörtgen',x:[0,400]";
+ assert.equal(html.split(key).length,2);
+ html=html.replace(key,key.replace('400','2e3'));
+}
+const source=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
+const start=source.indexOf('const verticalWorkerSource69j='),end=source.indexOf('\n})();',start)+6;
+const worker=new Function('document','Blob',source.slice(start,end)+';return verticalWorkerSource69j;')({currentScript:{textContent:source}},function(parts){return {code:parts.join('')}}).code;
+const main=`{
+ M=validateProject(reference68a.project('R1'));fi=0;
+ const api=miniCadDynamicProduct,s=miniCadStaticProduct.schema(),ref=reference68a.inputs();
+ const f={modelHash:s.modelHash,source:'Synthetic special vertical integration test',confirm:true,h:200,psi:.3,elements:s.elements.map(e=>({...ref.elements.find(x=>x.key===e.key),cls:e.allowedClasses[0]})),foundations:ref.foundations,connectionConfirm:true,connectionSource:'Synthetic monolithic reference'};
+ const input=miniCadStaticProduct.input(f),geometry=amBuild(),owners=geometry.elements;
+ const snow=owners.filter(v=>v.type==='Döşeme').map(v=>({element:v.key,pressureKNm2:.6}));
+ const effects={confirm:true,separateFromGravity:true,dts,localExclusion:false,verticalSource:'Synthetic DTS '+dts,snowSource:'Synthetic uniform roof pressure',earthSource:'No walls in fixture',snow,earth:[]};
+ const opts={modeCount:8,eccentric:false,adaptive:false,SDS:1,SD1:.4,source:'Synthetic spectrum—not site data',confirm:true,effects};
+ const original=center65a.canonical(M),doc=api.solve(input,opts),sv=doc.specialVertical,req=api.request(input,opts);
+ if(!sv)throw Error('Missing special vertical result');
+ const checks=[],negatives=[];
+ let count=0,maxError=0;
+ const close=(a,b,t=1e-8)=>{
+  const err=Math.abs(a-b)/Math.max(1,Math.abs(a),Math.abs(b));
+  if(!Number.isFinite(a)||!Number.isFinite(b)||err>t)throw Error('Independent comparison: '+a+' != '+b+' (error '+err+')');
+  maxError=Math.max(maxError,err);count++;
+ };
+ const eq=(ok,msg)=>{if(!ok)throw Error(msg)};
+ if(doc.verticalRequirement.candidateCount>0 && ['1','1a','2','2a'].includes(dts)){
+  // Independently build the physical gravity mesh and solve for the exact
+  // G+Q contact state. Reconstruct local mass from the signed G/Q ledger
+  // and a separate triangle area calculation for declared snow, not from
+  // the special vertical report nor its own partition generator.
+  const a=staticGravityAssembly69j.assemble(input),p=verticalIntegration69j.prepare(a.r,a.raw,a.source),base=liveGravity69j.prepareBatch(a.r,a.source,p).solve(1,1);
+  const r={...a.r,solutions:[{name:'G+Q',contacts:base.contacts}]},g=a.r.mass.gravity,N=p.m.n;
+  const ledger=sections68tc.ledger({n:N},p.els,{...a.source,G:p.m.F.G,Q:p.m.F.Q});
+  const byPart=new Map(p.els.map(v=>[v.id,v])),massByOwner=new Map(),mass=Array(N).fill(0);
+  const add=(id,dof,m)=>{
+   eq(Number.isFinite(m)&&m>=0,'Independent source mass');
+   if(!massByOwner.has(id))massByOwner.set(id,Array(N).fill(0));
+   massByOwner.get(id)[dof-1]+=m;mass[dof-1]+=m;
+  };
+  for(const row of [...ledger.frames,...ledger.shells]){
+   const part=byPart.get(row.id);eq(part?.element===row.element,'Source load identity');
+   for(let i=2;i<row.dofs.length;i+=6){
+    const m=-(row.G[i]+.3*row.Q[i])/g;
+    for(let j=i-2;j<=i;j++)add(row.element,row.dofs[j],m);
+   }
+  }
+  const cross=(v,w)=>[v[1]*w[2]-v[2]*w[1],v[2]*w[0]-v[0]*w[2],v[0]*w[1]-v[1]*w[0]];
+  let snowMass=0;
+  for(const part of p.els){
+   const s=snow.find(v=>v.element===part.element);if(!s)continue;
+   eq(part.kind==='shell','Snow shell owner');
+   const xyz=part.xyz.map(v=>v.map(x=>x/100)),u=xyz[1].map((x,i)=>x-xyz[0][i]),v=xyz[2].map((x,i)=>x-xyz[0][i]);
+   const area=Math.hypot(...cross(u,v))/2,share=.3*s.pressureKNm2*area/(3*g);
+   snowMass+=3*share;
+   for(let i=0;i<18;i+=6)for(let j=0;j<3;j++)add(part.element,part.dofs[i+j],share);
+  }
+  eq(snowMass>0,'Positive snow mass fixture required');
+  close(doc.snowMass.addedMassT,snowMass);
+  const nodes=p.m.nodes.map(v=>mass[v.dofs[2]-1]);
+  const d=modal69e.prepare(r,{...p.m,mass:{...p.m.mass,diagonal:mass,nodal:nodes}}),e=sparse68tnSolve(d,opts.modeCount);
+  const sum=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),mv=(A,x)=>A.map(row=>sum(row,x));
+  const cqc=(v,periods)=>Math.sqrt(Math.max(0,v.reduce((s,x,i)=>s+v.reduce((z,y,j)=>{
+   const q=Math.min(periods[i],periods[j])/Math.max(periods[i],periods[j]),rho=8*.05**2*(1+q)*q**1.5/((1-q*q)**2+4*.05**2*q*(1+q)**2);
+   return z+x*y*rho;
+  },0),0)));
+  // Independent vertical elastic response spectrum (2.3.5), using the
+  // explicit test SDS/SD1. No extrapolation or site-data claim.
+  const Sa=T=>{const TA=opts.SD1/(15*opts.SDS),TB=opts.SD1/(3*opts.SDS);eq(T>0&&T<=3,'Spectrum domain');return opts.SDS*(T<=TA?.32+.48*T/TA:T<=TB?.8:.8*TB/T)};
+  const periods=e.modes.map(m=>m.periodS),basePart=new Map(base.frames.map(v=>[v.id,v]));
+  const candidateKeys=new Set(doc.verticalRequirement.candidates.map(c=>c.element));
+  eq(sv.systems?.length>0,'Candidate modal results missing: '+JSON.stringify(sv));
+  const evaluated=new Set();
+  for(const sys of sv.systems){
+   eq(candidateKeys.has(sys.seed)&&!evaluated.has(sys.seed),'Special seed identity');evaluated.add(sys.seed);
+   const localOwners=new Set(sys.elements);
+   eq(localOwners.has(sys.seed)&&localOwners.size===sys.elements.length&&[...localOwners].every(v=>massByOwner.has(v)),'Special local neighborhood identity');
+   const local=Array(N).fill(0);
+   for(const owner of localOwners)massByOwner.get(owner).forEach((v,i)=>local[i]+=v);
+   const localGamma=[],fullGamma=[];
+   eq(sys.modes.length===e.modes.length,'Mode count');
+   for(const [i,mode] of e.modes.entries()){
+    const L=sum(mode.fullVector,local.map((v,k)=>d.translationAxes[k]===2?v:0)),F=sum(mode.fullVector,mass.map((v,k)=>d.translationAxes[k]===2?v:0));
+    localGamma.push(L);fullGamma.push(F);
+    const got=sys.modes[i];
+    eq(got.mode===i+1,'Mode identity');
+    close(got.periodS,mode.periodS,1e-7);close(got.SaG,Sa(mode.periodS));close(got.gammaLocal,L,1e-6);close(got.gammaFull,F,1e-6);close(got.gammaExternal,F-L,1e-6);close(F,mode.participation[2],1e-6);
+   }
+   const reference=local.reduce((t,v,i)=>t+(d.translationAxes[i]===2?v:0),0),captured=localGamma.reduce((t,v)=>t+v*v,0);
+   const unconstrained=local.reduce((t,v,i)=>t+(d.translationAxes[i]===2&&mass[i]>0?v*v/mass[i]:0),0);
+   close(sys.localMassT,reference);close(sys.capturedMassT,captured,1e-6);
+   eq(sys.constrainedMassEstimateT>0&&sys.constrainedMassEstimateT<=unconstrained*(1+1e-5)&&captured<=sys.constrainedMassEstimateT*(1+1e-5),'Local constrained source mass estimate');
+   close(sys.retainedLocalMassRatio,captured/sys.constrainedMassEstimateT,1e-6);
+   const expectedParts=p.els.filter(v=>v.element===sys.seed&&v.kind==='frame');
+   eq(expectedParts.length===sys.parts.length,'Complete candidate frame parts');
+   const actualParts=new Set();
+   for(const part of sys.parts){
+    const f=byPart.get(part.id),stat=basePart.get(part.id);
+    eq(f?.kind==='frame'&&f.element===sys.seed&&part.element===sys.seed&&stat?.element===sys.seed&&!actualParts.has(part.id),'Exact physical frame identity');actualParts.add(part.id);
+    eq(part.order.join()===['N','Vy','Vz','T','My','Mz'].join()&&part.units.join()===['kN','kN','kN','kNm','kNm','kNm'].join(),'Frame component units/order');
+    const localVectors=[],fullVectors=[];
+    for(const [i,mode] of e.modes.entries()){
+     // Recover local force from Kglobal, rather than product's Klocal operator,
+     // independently transform global nodal forces and apply -I/+J signs.
+     const u=f.dofs.map(j=>mode.fullVector[j-1]),global=mv(f.Kglobal,u),force=Array.from({length:4},(_,k)=>mv(f.axes,global.slice(k*3,k*3+3))).flat().map((x,j)=>j<6?-x:x);
+     const c=Sa(mode.periodS)*g/mode.lambda;
+     localVectors.push(force.map(v=>v*c*localGamma[i]));fullVectors.push(force.map(v=>v*c*fullGamma[i]));
+    }
+    eq(part.stations.length===2,'I/J station count');
+    for(const [j,station] of part.stations.entries()){
+     eq(station.at===['I','J'][j]&&station.xyzM.length===3&&station.components.length===6,'I/J station identity');
+     const xyz=j?f.to:f.from;xyz.forEach((v,k)=>close(station.xyzM[k],v));
+     for(const [k,component] of station.components.entries()){
+      eq(component.key===part.order[k]&&component.unit===part.units[k],'Station component identity');
+      const L=localVectors.map(v=>v[j*6+k]),F=fullVectors.map(v=>v[j*6+k]),statValue=(j?stat.J:stat.I)[k],lc=cqc(L,periods),fc=cqc(F,periods);
+      eq(component.localVectors.length===L.length&&component.fullVectors.length===F.length,'Signed modal vector count');
+      for(let h=0;h<L.length;h++){close(component.localVectors[h],L[h],1e-6);close(component.fullVectors[h],F[h],1e-6)}
+      close(component.localCqc,lc,1e-6);close(component.fullCqc,fc,1e-6);close(component.staticValue,statValue);close(component.partialMin,statValue-.3*fc,1e-6);close(component.partialMax,statValue+.3*fc,1e-6);
+     }
+    }
+   }
+   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size});
+  }
+  // Reconstruct the production bridge's prerequisite objects to attack
+  // identity and ledger guards. These deliberately damaged variants must
+  // never produce a usable number or unlock the approximate method.
+  const pSnow=api.snowMassModel(r,p,owners,effects,g),internal={},sp=api.spectrum(e,opts,g),partition=api.massPartition(r,pSnow,a.source,d,e,sp,owners,M.floors,internal);
+  const args={r,p:pSnow,raw:a.raw,d,e,internal,partition,base:{...base,modelHash:req.modelHash,inputHash:req.inputHash},actions:doc.modalElementActions,combinations:doc.combinationCandidates,requirement:doc.verticalRequirement,o:api.options(opts),req};
+  const variants=[
+   ['stale option identity',{requirement:{...args.requirement,optionHash:'stale'}}],
+   ['stale modal contact',{actions:{...args.actions,contactHash:'wrong'}}],
+   ['wrong static input',{base:{...args.base,inputHash:'wrong'}}],
+   ['modified owner mass',{internal:{...internal,entries:internal.entries.map((v,i)=>i===0?{...v,mass:v.mass+1}:v)}}]
+  ];
+  for(const [name,change] of variants){
+   const v=api.specialVerticalDiagnostic({...args,...change});
+   eq(v.status==='BLOCKED'&&v.systems.length===0&&v.combinationTransferAllowed===false,'Damaged special vertical inputs produced results: '+name);
+   negatives.push({name,status:v.status,reason:v.reason});
+  }
+ }
+ return {doc,req,count,maxError,checks,negatives,sameProject:original===center65a.canonical(M),staleOptionsRejected:!api.matches(req,api.request(input,{...opts,effects:{...effects,snow:snow.map(v=>({...v,pressureKNm2:v.pressureKNm2+.1}))}}))};
+}`;
+const modules=['../v69j-vertical-shell-gravity/live_gravity.js','../v69j-vertical-shell-gravity/active_gravity.js','eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','second_order.js','vertical_requirement.js','dynamic_form.js','static_form.js'];
+const result=new Function('self','postMessage','dts',worker+'\n'+modules.map(read).join('\n')+'\n'+main)({},()=>{},dts);
+const {doc,req,count,maxError,checks,negatives,sameProject,staleOptionsRejected}=result,v=doc.specialVertical;
+assert.equal(sameProject,true);assert.equal(staleOptionsRejected,true);
+for(const k of ['modelHash','inputHash','optionHash'])assert.equal(v[k],req[k]);
+for(const k of ['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed','adequacyConfirmed','normVerified'])assert.equal(v[k],false,k);
+if(!['1','1a','2','2a'].includes(dts)){
+ assert.equal(v.status,'NOT_REQUESTED');
+ assert.equal(doc.additionalEffects.status,'DECLARED_ADDITIONAL_STATIC_EFFECTS');
+}else if(name==='R1'){
+ assert.equal(doc.verticalRequirement.candidateCount,0);
+ assert.equal(v.status,'NO_IDENTIFIED_CANDIDATE',v.reason);
+ assert.equal(doc.additionalEffects.status,'BLOCKED_SPECIAL_VERTICAL_SCOPE_UNRESOLVED');
+ assert.equal(v.systems?.length??0,0);
+}else{
+ assert.ok(doc.verticalRequirement.candidateCount>=2,JSON.stringify(doc.verticalRequirement));
+ assert.equal(v.status,'PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC',v.reason);
+ assert.equal(doc.additionalEffects.status,'BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED');
+ assert.equal(doc.extendedEffectCandidates.status,'BLOCKED');
+ assert.ok(count>500&&checks.length>=2&&maxError<1e-6,JSON.stringify({count,checks,maxError}));
+ assert.equal(negatives.length,4);
+}
+console.log(JSON.stringify({model:name,dts,status:v.status,candidates:doc.verticalRequirement.candidateCount,approximation:doc.additionalEffects.status,checks,negatives,count,maxError,snowMassT:doc.snowMass.addedMassT,sameProject,staleOptionsRejected},null,2));

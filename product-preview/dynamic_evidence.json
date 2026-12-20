@@ -33571,12 +33571,12 @@
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "caac77b794a1b9dc8507c13ffb6e68ae7ce2ece0b3eccd4a247f1f6ff1012b87",
+    "product-preview/dynamic_form.js": "7dd3f73276c7992e4d1349d352dcd72dd5dc5509beeeca1bba6149995d9d1339",
     "product-preview/reduction_engine_test.mjs": "075bf1f6703101fc2a98be15eca42d48649352be12f74913e814fdf0741330b6",
     "product-preview/dynamic_browser_test.py": "74260658cb68334c7ed39249bbdcd89df1d811ae9aa8a5b8c05218c5652af636",
-    ".github/workflows/product-preview.yml": "9e59d59043fe5050b294e06707d509a1ea1a2b2f016cc56cfcd675254cdf0d1f",
+    ".github/workflows/product-preview.yml": "5d2cbca974b967815435d464b6c93257d557f0d1a3ba8d32150f297ed2f35988",
     "v69j-vertical-review/worker_test.py": "c50d415311a57a609e18b9f4aa177d6fd76709af594cd66a6bb3b09b433dd3cc",
-    "product-preview/index.html": "1f3c7eef9c140bf0066dd54efd9678f6d4dce338f5fe27a0051d8b7b5e5ebf45",
+    "product-preview/index.html": "7a0ae47b6d7130bb46227e31c4905eb2eeb1d199664004d3851b80425dd4e4b2",
     "product-preview/build.py": "4c2aa4afc95c6e1dd1ec06686ef93672513fbacb1ecb09a1dd553510cf0d394b",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
     "product-preview/dynamic_engine_test.mjs": "1ecc6cbad8fb9e399c51cd4d325cfb2152a320d219d5ad0eedc9de34efafdd66",
@@ -33604,7 +33604,9 @@
     "product-preview/second_order.js": "bb63fea763bef1e07129c49db094a4c18321e58f3789b3aa1a00620197ece4fc",
     "product-preview/second_order_test.mjs": "759d3e9df2f7b94b6c3f8eabaf7fa4a53745030bd9bd1bf2552341e2627def73",
     "product-preview/vertical_requirement.js": "900095aa5cf1abfc7cc4fe2dcc3e14196fe0a51d8dd61fdca52cf9f85fb3fe66",
-    "product-preview/vertical_requirement_test.mjs": "c0ef902239bc6cacc81ce1879c0a6191001af66315a58b22870b0c807e6e7482"
+    "product-preview/vertical_requirement_test.mjs": "c0ef902239bc6cacc81ce1879c0a6191001af66315a58b22870b0c807e6e7482",
+    "product-preview/special_vertical_browser_test.py": "504b25d37545e4775b8ce29f442a12cea33ccc7f4e3b0b2ff1366ba3c3f4c154",
+    "product-preview/special_vertical_engine_test.mjs": "4221d6524dff056217df3cd2d180d889802b1c1ef30f10b5c343ba2d89bb37fa"
   },
   "previousModelEvidenceSource": "20963272d3aaa6c104cb60c24d227516c02a3f52",
   "reductionModels": [
@@ -41608,5 +41610,259 @@
     "TBDY 2018 4.9.2.1–4; conditional same signed modal alternative / gamma branch; CQC endpoint samples with equal element weighting; separate reduced drift/force scales, no effective R/I multiplier.",
     "Weight geometric level mass*g, excluding raft/base share; unverified RC applicability Ch=0.5; betaII candidate never applied. No geometric P–Delta solve, stability approval or RC transfer.",
     "TBDY 4.4.3.1 a–d conservative geometry preflight; high DTS approximation scope blocked with or without negative declaration. Actual local modal response and load transfer open."
-  ]
+  ],
+  "specialVertical20261220": {
+    "sourceCommit": "8733ca593233b914e0b43eedfc03522935a521d5",
+    "priorCI": {
+      "total": 31,
+      "success": 31,
+      "productPreviewRun": 50452355116
+    },
+    "source": "https://www.resmigazete.gov.tr/eskiler/2018/03/20180318M1-2-1.pdf",
+    "models": [
+      {
+        "model": "Long",
+        "dts": "1",
+        "status": "PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC",
+        "candidates": 2,
+        "approximation": "BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED",
+        "checks": [
+          {
+            "seed": "0:5:R1-0-5",
+            "owners": 4,
+            "frameParts": 10
+          },
+          {
+            "seed": "0:7:R1-0-7",
+            "owners": 4,
+            "frameParts": 10
+          }
+        ],
+        "negatives": [
+          {
+            "name": "stale option identity",
+            "status": "BLOCKED",
+            "reason": "Özel düşey kapsam kimliği veya ön kontrol eksik"
+          },
+          {
+            "name": "stale modal contact",
+            "status": "BLOCKED",
+            "reason": "Aynı G+Q temas ve istasyon doğrulaması gerekli"
+          },
+          {
+            "name": "wrong static input",
+            "status": "BLOCKED",
+            "reason": "Aynı G+Q temas ve istasyon doğrulaması gerekli"
+          },
+          {
+            "name": "modified owner mass",
+            "status": "BLOCKED",
+            "reason": "Kar dahil kütle defteri kapanışı"
+          }
+        ],
+        "count": 5263,
+        "maxError": 8.72013572461583e-12,
+        "snowMassT": 1.3378880657513021,
+        "sameProject": true,
+        "staleOptionsRejected": true
+      },
+      {
+        "model": "R1",
+        "dts": "1",
+        "status": "NO_IDENTIFIED_CANDIDATE",
+        "candidates": 0,
+        "approximation": "BLOCKED_SPECIAL_VERTICAL_SCOPE_UNRESOLVED",
+        "checks": [],
+        "negatives": [],
+        "count": 0,
+        "maxError": 0,
+        "snowMassT": 0.251278469202021,
+        "sameProject": true,
+        "staleOptionsRejected": true
+      },
+      {
+        "model": "R1",
+        "dts": "3",
+        "status": "NOT_REQUESTED",
+        "candidates": 0,
+        "approximation": "DECLARED_ADDITIONAL_STATIC_EFFECTS",
+        "checks": [],
+        "negatives": [],
+        "count": 0,
+        "maxError": 0,
+        "snowMassT": 0.251278469202021,
+        "sameProject": true,
+        "staleOptionsRejected": true
+      }
+    ],
+    "localRegression": {
+      "passed": 34,
+      "failed": 0,
+      "existingCI": [
+        {
+          "command": "node product-preview/form_engine_test.mjs R1",
+          "exit": 0,
+          "seconds": 1.16
+        },
+        {
+          "command": "node product-preview/form_engine_test.mjs W2-offset",
+          "exit": 0,
+          "seconds": 3.09
+        },
+        {
+          "command": "node product-preview/dynamic_engine_test.mjs R1",
+          "exit": 0,
+          "seconds": 1.77
+        },
+        {
+          "command": "node product-preview/dynamic_engine_test.mjs W2-offset",
+          "exit": 0,
+          "seconds": 9.67
+        },
+        {
+          "command": "node product-preview/dynamic_engine_test.mjs R1 0.6",
+          "exit": 0,
+          "seconds": 1.88
+        },
+        {
+          "command": "node product-preview/adaptive_engine_test.mjs R1 16",
+          "exit": 0,
+          "seconds": 1.89
+        },
+        {
+          "command": "node product-preview/adaptive_engine_test.mjs R1 32",
+          "exit": 0,
+          "seconds": 3.4
+        },
+        {
+          "command": "node product-preview/adaptive_engine_test.mjs W2-offset 16",
+          "exit": 0,
+          "seconds": 9.11
+        },
+        {
+          "command": "node product-preview/story_engine_test.mjs R1",
+          "exit": 0,
+          "seconds": 1.98
+        },
+        {
+          "command": "node product-preview/story_engine_test.mjs W2-offset",
+          "exit": 0,
+          "seconds": 12.93
+        },
+        {
+          "command": "node product-preview/modal_actions_engine_test.mjs R1",
+          "exit": 0,
+          "seconds": 2.49
+        },
+        {
+          "command": "node product-preview/modal_actions_engine_test.mjs W2-offset",
+          "exit": 0,
+          "seconds": 15.03
+        },
+        {
+          "command": "node product-preview/combination_engine_test.mjs R1",
+          "exit": 0,
+          "seconds": 2.31
+        },
+        {
+          "command": "node product-preview/combination_engine_test.mjs W2-offset",
+          "exit": 0,
+          "seconds": 9.77
+        },
+        {
+          "command": "node product-preview/reduction_engine_test.mjs R1",
+          "exit": 0,
+          "seconds": 2.98
+        },
+        {
+          "command": "node product-preview/reduction_engine_test.mjs W2-offset",
+          "exit": 0,
+          "seconds": 16.2
+        },
+        {
+          "command": "node product-preview/physical_base_engine_test.mjs R1",
+          "exit": 0,
+          "seconds": 2.4
+        },
+        {
+          "command": "node product-preview/physical_base_engine_test.mjs W2-offset",
+          "exit": 0,
+          "seconds": 14.12
+        },
+        {
+          "command": "node product-preview/additional_effects_engine_test.mjs R1",
+          "exit": 0,
+          "seconds": 2.57
+        },
+        {
+          "command": "node product-preview/additional_effects_engine_test.mjs W2-offset",
+          "exit": 0,
+          "seconds": 14.81
+        },
+        {
+          "command": "node product-preview/eccentric_candidates_test.mjs",
+          "exit": 0,
+          "seconds": 0.08
+        },
+        {
+          "command": "node product-preview/story_irregularity_test.mjs",
+          "exit": 0,
+          "seconds": 0.06
+        },
+        {
+          "command": "node product-preview/modal_sufficiency_test.mjs",
+          "exit": 0,
+          "seconds": 0.07
+        },
+        {
+          "command": "node product-preview/drift_limit_test.mjs",
+          "exit": 0,
+          "seconds": 0.08
+        },
+        {
+          "command": "node product-preview/a1_amplification_test.mjs",
+          "exit": 0,
+          "seconds": 0.07
+        },
+        {
+          "command": "node product-preview/b3_geometry_test.mjs",
+          "exit": 0,
+          "seconds": 0.06
+        },
+        {
+          "command": "node product-preview/second_order_test.mjs",
+          "exit": 0,
+          "seconds": 0.07
+        },
+        {
+          "command": "node product-preview/vertical_requirement_test.mjs",
+          "exit": 0,
+          "seconds": 0.07
+        },
+        {
+          "command": "node product-preview/full_eccentric_engine_test.mjs R1",
+          "exit": 0,
+          "seconds": 3.22
+        },
+        {
+          "command": "node product-preview/full_eccentric_engine_test.mjs W2-offset",
+          "exit": 0,
+          "seconds": 15.35
+        }
+      ],
+      "extraAdaptiveR1Modes": 24,
+      "newTests": 3,
+      "build": "exact",
+      "syntax": "success",
+      "browser": "new test added; local Chromium executable missing (127); GitHub run pending"
+    },
+    "limits": [
+      "Only retained converged global modes; local neighborhood excitation contribution separated, not proof of required local vibration modes.",
+      "Ritz residual checks only; Ritz vectors excluded from spectrum.",
+      "G+Q ±0.3 retained whole-mass vertical CQC partial scalar candidates only; 0.2S, horizontal earthquake, separate 4.12, unretained modes and combined contact not included.",
+      "Four systems max; shown skipped or blocked; no RC transfer, code approval, physical iPhone/iPad acceptance."
+    ],
+    "normVerified": false,
+    "designAllowed": false
+  }
 }
