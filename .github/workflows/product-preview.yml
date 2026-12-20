@@ -54,6 +54,10 @@ jobs:
       - run: node product-preview/special_vertical_inertia_coverage_test.mjs
       - run: node product-preview/special_vertical_force_bound_test.mjs
       - run: node product-preview/special_vertical_modes_test.mjs
+      - run: node product-preview/special_vertical_static_test.mjs Long
+      - run: node product-preview/special_vertical_static_test.mjs W2-offset
+      - run: node product-preview/special_vertical_static_test.mjs R1
+      - run: node product-preview/special_vertical_combination_test.mjs
       - run: node product-preview/special_vertical_engine_test.mjs Long
       - run: node product-preview/special_vertical_engine_test.mjs R1
       - run: node product-preview/special_vertical_engine_test.mjs R1 3

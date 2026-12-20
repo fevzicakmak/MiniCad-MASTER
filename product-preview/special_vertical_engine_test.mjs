@@ -201,6 +201,52 @@ const main=`{
    }
    checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{inertia:target.inertia,independentInertiaChecks:checkedCounts,reducedDofs:d.reducedDofs,status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,clusters:target.clusters,matchedClusterCount:target.matchedClusterCount,conditionalBoundComponents:boundCount,largestIndependentAbsoluteSumToBoundRatio:maxBoundRatio,maxMyFullUpper,independentChecks:count-beforeTargetCount}});
   }
+  // Re-solve the two literal S/H load cases on the original physical mesh.
+  // No approximate EZ factor; check the recorded recovered forces and the
+  // actual contact status independently of the candidate bridge.
+  const sb=doc.specialVerticalStatic,sc=doc.specialVerticalCombinations;
+  eq(sb?.status==='SPECIAL_VERTICAL_STATIC_BASELINES','Special static baselines: '+sb?.reason);
+  eq(sc?.status==='CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES','Special partial combinations: '+JSON.stringify({reason:sc?.reason,systems:sc?.systems?.map(v=>({seed:v.seed,reason:v.reason}))}));
+  const literal=[{id:'GQ_S',weights:{G:1,Q:1,S:.2,H:0},coef:.3},{id:'G09_H',weights:{G:.9,Q:0,S:0,H:1},coef:-.3}];
+  const batch=liveGravity69j.prepareEffectBatch(r,a.source,p,snow.map(v=>({element:v.element,kind:'S',q:[0,0,-v.pressureKNm2]})));
+  close(-batch.audit.resultS[2],snowMass*g/.3,1e-8);
+  const baselineHash=api.combinationContactPattern(base,N).hash,accepted=new Map();
+  for(const spec of literal){
+   const c=sb.cases.find(v=>v.id===spec.id),real=batch.solve(spec.weights);
+   eq(c?.staticResult&&c.verticalSign===spec.coef,'Literal static case '+spec.id);
+   for(const [k,v] of Object.entries(spec.weights))close(c.weights[k],v,0);
+   const matched=api.combinationContactPattern(real,N).hash===baselineHash;
+   eq(c.status===(matched?'STATIC_EFFECTS_CONTACT_MATCHED':'STATIC_EFFECTS_CONTACT_UNMATCHED'),'Actual separate case contact '+spec.id);
+   for(const f of real.frames){const got=c.staticResult.frames.find(v=>v.id===f.id);eq(got?.element===f.element,'Physical static frame');for(const at of ['I','J'])f[at].forEach((x,i)=>close(x,got[at][i],1e-7))}
+   if(matched)accepted.set(c.id,new Map(real.frames.map(f=>[f.id,f])));
+  }
+  eq(accepted.size>=1,'At least one same-contact baseline');
+  const aux=new Map(doc.modalElementActions.parts.map(v=>[v.id,v]));let candidateChecks=0;
+  for(const sys of sc.systems){
+   eq(sys.status==='MATCHED_SYSTEM_PARTIAL_COMPONENT_CANDIDATES','Candidate system '+sys.seed+': '+sys.reason);
+   const target=sv.systems.find(v=>v.seed===sys.seed).targetedModes;
+   for(const part of sys.records){
+    const tf=target.records.find(v=>v.id===part.id),hf=aux.get(part.id);
+    eq(tf&&hf?.element===sys.seed,'Candidate physical part');
+    for(const [i,st] of part.stations.entries())for(const [j,c] of st.components.entries()){
+     const full=tf.stations[i].components[j],EZ=cqc(full.fullVectors,target.modes.map(v=>v.periodS));
+     const dX=hf.stations[i].directions.find(v=>v.axis==='X'),dY=hf.stations[i].directions.find(v=>v.axis==='Y');
+     const EX=cqc(dX.vectors.map(v=>v[j]),periods),EY=cqc(dY.vectors.map(v=>v[j]),periods);
+     eq(c.baselines.length===accepted.size,'No contact mismatch candidates');
+     for(const b of c.baselines){
+      const staticValue=accepted.get(b.caseId)?.get(part.id)?.[st.at]?.[j],coefficient=literal.find(v=>v.id===b.caseId).coef;
+      close(b.staticValue,staticValue);close(b.EX,EX,1e-7);close(b.EY,EY,1e-7);close(b.EZ,EZ,1e-7);
+      const want=[];for(const main of ['X','Y'])for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1])want.push(staticValue+(main==='X'?1:.3)*sx*EX+(main==='Y'?1:.3)*sy*EY+coefficient*sz*EZ);
+      const actual=b.values.map(v=>v.value).sort((a,b)=>a-b);want.sort((a,b)=>a-b);
+      eq(actual.length===16,'16 distinct sign alternatives, not joint response');actual.forEach((x,k)=>close(x,want[k],1e-7));
+      close(b.min,want[0],1e-7);close(b.max,want[15],1e-7);candidateChecks+=16;
+     }
+    }
+   }
+  }
+  eq(sc.candidateCount===candidateChecks&&candidateChecks>0,'All scalar partial candidates counted');
+  for(const k of ['designAllowed','normVerified','combinationTransferAllowed','verticalSpecialModalVerified','combinedContactVerified','simultaneousVector'])eq(sc[k]===false,'Special combination lock '+k);
+  checks.push({specialCombination:true,staticCases:sb.cases.map(v=>({id:v.id,status:v.status,reason:v.reason,weights:v.weights})),candidateCount:sc.candidateCount,matchedCases:[...accepted.keys()],systems:sc.systems.map(v=>({seed:v.seed,candidateCount:v.candidateCount,parts:v.records.length}))});
   // Reconstruct the production bridge's prerequisite objects to attack
   // identity and ledger guards. These deliberately damaged variants must
   // never produce a usable number or unlock the approximate method.
@@ -228,11 +274,15 @@ for(const k of ['modelHash','inputHash','optionHash'])assert.equal(v[k],req[k]);
 for(const k of ['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed','adequacyConfirmed','normVerified'])assert.equal(v[k],false,k);
 if(!['1','1a','2','2a'].includes(dts)){
  assert.equal(v.status,'NOT_REQUESTED');
+ assert.equal(doc.specialVerticalStatic.status,'NOT_REQUESTED');
+ assert.equal(doc.specialVerticalCombinations.status,'NOT_REQUESTED');
  assert.equal(doc.additionalEffects.status,'DECLARED_ADDITIONAL_STATIC_EFFECTS');
 }else if(name==='R1'){
  assert.equal(doc.verticalRequirement.candidateCount,0);
  assert.equal(v.status,'NO_IDENTIFIED_CANDIDATE',v.reason);
  assert.equal(doc.additionalEffects.status,'BLOCKED_SPECIAL_VERTICAL_SCOPE_UNRESOLVED');
+ assert.equal(doc.specialVerticalStatic.cases.length,0);
+ assert.notEqual(doc.specialVerticalCombinations.status,'CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES');
  assert.equal(v.systems?.length??0,0);
 }else{
  assert.ok(doc.verticalRequirement.candidateCount>=2,JSON.stringify(doc.verticalRequirement));

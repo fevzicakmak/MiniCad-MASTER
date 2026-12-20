@@ -43,6 +43,12 @@ def main():
         expect(section).to_contain_text('2×2 pivotlu doğrulanmış kaydırma')
         expect(section).to_contain_text('Doğrulanan aralık boşluklarında')
         expect(section).to_contain_text('My koşullu toplam / kalan mod üst sınırı')
+        combination=panel.locator('[data-special-vertical-combination]')
+        expect(combination).to_be_visible()
+        expect(combination).to_contain_text('Yaklaşık EZ/G kullanılmaz')
+        expect(combination).to_contain_text('Statik çözüm ve temas eşleşti')
+        expect(combination).to_contain_text('azaltılmamış, kaydırılmamış elastik tek bileşen adayı')
+        expect(combination).to_contain_text('Tam 4.11/4.12 birleşimi veya tasarım zarfı değildir')
         with page.expect_download() as d: download.click()
         doc=json.loads(d.value.path().read_text())
         v=doc['specialVertical']
@@ -72,9 +78,23 @@ def main():
                     for c in st['components']:
                         assert abs(c['partialMax']-(c['staticValue']+.3*c['fullCqc']))<1e-8
                         assert abs(c['partialMin']-(c['staticValue']-.3*c['fullCqc']))<1e-8
+        static=doc['specialVerticalStatic']
+        assert static['status']=='SPECIAL_VERTICAL_STATIC_BASELINES',static.get('reason')
+        assert {c['id']:c['weights'] for c in static['cases']}=={'GQ_S':{'G':1,'Q':1,'S':.2,'H':0},'G09_H':{'G':.9,'Q':0,'S':0,'H':1}}
+        combos=doc['specialVerticalCombinations']
+        assert combos['status']=='CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES',combos.get('reason')
+        assert combos['candidateCount']>0 and not any(combos[k] for k in ('designAllowed','normVerified','verticalSpecialModalVerified','combinedContactVerified','combinationTransferAllowed','simultaneousVector'))
+        accepted={c['id'] for c in static['cases'] if c['status']=='STATIC_EFFECTS_CONTACT_MATCHED'}
+        values=[b for sys in combos['systems'] for p in sys['records'] for st in p['stations'] for c in st['components'] for b in c['baselines']]
+        assert accepted and 16*len(values)==combos['candidateCount']
+        for b in values:
+            assert b['caseId'] in accepted and len(b['values'])==16
+            v=[x['value'] for x in b['values']]
+            assert min(v)==b['min'] and max(v)==b['max']
         panel.locator('input[data-dynamic="SDS"]').fill('1.1')
         expect(download).to_be_disabled()
         expect(section).to_be_hidden()
+        expect(combination).to_be_hidden()
         browser.close()
         print('Long Chromium: real form/Worker, two special candidates, locked station arithmetic, stale spectrum invalidation')
 if __name__=='__main__': main()

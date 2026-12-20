@@ -495,7 +495,7 @@ const miniCadDynamicProduct=(()=>{
    need(finite(tangentError)&&tangentError<1e-7&&finite(equilibriumError)&&equilibriumError<2e-5,'Modal teğet veya indirgenmiş atalet dengesi');
    return {mode:mode.mode,assemblyError,tangentError,equilibriumError};
   });
-  return {...locks,status:'SIGNED_MODAL_ELEMENT_ACTION_DIAGNOSTIC',modeCount:n,contactHash:combinationContactPattern(base,N).hash,budget,partCount:parts.length,elementCount:byOwner.size,
+  return {...locks,status:'SIGNED_MODAL_ELEMENT_ACTION_DIAGNOSTIC',modeCount:n,periodsS:e.modes.map(v=>v.periodS),correlation:sp.correlation,contactHash:combinationContactPattern(base,N).hash,budget,partCount:parts.length,elementCount:byOwner.size,
    elements:[...byOwner].map(([key,partIds])=>({key,cls:r.classes[key],partIds})),parts,audit,maxLocalError,maxEndError,
    directionCombinationApplied:false,scaleApplied:false,combinationStatus:'BLOCKED_REQUIRES_VERIFIED_DESIGN_SPECTRUM_SCALE_ECCENTRIC_CASES_AND_MATCHED_SIGNED_STATIC_ACTIONS',
    scope:'Fiziksel modal hareketten işaretli çubuk parça I/J ve yerel kabuk Gauss bileşkeleri. X/Y ayrı, azaltılmamış elastik; CQC/SRSS ve kovaryans eşzamanlı işaretli tasarım vektörü değildir. Eleman içi dağıtılmış modal atalet diyagramı, perde tüm kesit entegrasyonu, normatif birleşim ve betonarme yok.'};
@@ -1345,6 +1345,9 @@ const miniCadDynamicProduct=(()=>{
   }
   progress('Özel düşey modal adayların aynı ağda spektral tanısı');
   const specialVertical=specialVerticalDiagnostic({r,p,raw:a.raw,d,e,internal,partition,base,actions,combinations,requirement:verticalRequirement,o,req});
+  progress('Özel düşey adaylar: S/H statik taban ve ayrı yatay/düşey bileşen tanısı');
+  const specialVerticalStatic=specialVerticalStaticBaselines({r,p,raw:a.raw,source:a.source,o,base,owners,req,requirement:verticalRequirement,locks,matches,contactPattern:combinationContactPattern,prepareEffectBatch:liveGravity69j.prepareEffectBatch});
+  const specialVerticalCombinations=specialVerticalCombinationCandidates({special:specialVertical,staticBaselines:specialVerticalStatic,actions,combinations,scaled:scaledCombinations,req,locks,matches,contactPattern:combinationContactPattern,componentCandidates});
   let eccentric={...locks,fullShiftAuthorized:false,status:'NOT_REQUESTED'};
   if(o.eccentric&&!o.fullEccentric)try{
    need(partition.status==='SOURCE_OWNER_PARTITION_DIAGNOSTIC','Kütle ayrımı doğrulanmadı');
@@ -1384,7 +1387,7 @@ const miniCadDynamicProduct=(()=>{
    fullDofs:d.fullDofs,reducedDofs:d.reducedDofs,massOrthError:e.massOrthError,stiffOrthError:e.stiffOrthError,
    totalDirectionalMassT:e.totalDirectionalMassT,cumulativeRatio:e.cumulativeRatio,
    modes:e.modes.map(({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})=>({mode,lambda,periodS,frequencyHz,residual,participation,effectiveMassT,effectiveRatio,cumulativeRatio})),
-   spectrum:sp,reduction,physicalBase,scaledCombinationCandidates:scaledCombinations,additionalEffects,extendedEffectCandidates:extendedEffects,massPartition:partition,physicalLevels,storyResponse:story,modalElementActions:actions,combinationCandidates:combinations,modalCoverage:coverage,adaptiveModal:scan.audit,missingMode:missing,eccentric,fullEccentric,eccentricEnvelope,eccentricStory,modalSufficiency,driftLimit,b3,secondOrder,verticalRequirement,specialVertical,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q ayrık temas teğeti sabittir; temas değiştirme ve geometrik ikinci mertebe çözümü yok; yalnız koşullu gösterge.','Yatay toplam atalet, tasarım taban kesmesi değildir; beyanlı azaltma ve koşullu ölçek ayrı tanıdır; tam dışmerkezlik, normatif kat kesmesi ve tam yük birleşimi yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik mod için yalnız teorik elastik atalet sınırı, kesin tasarım kapalı.']};
+   spectrum:sp,reduction,physicalBase,scaledCombinationCandidates:scaledCombinations,additionalEffects,extendedEffectCandidates:extendedEffects,massPartition:partition,physicalLevels,storyResponse:story,modalElementActions:actions,combinationCandidates:combinations,modalCoverage:coverage,adaptiveModal:scan.audit,missingMode:missing,eccentric,fullEccentric,eccentricEnvelope,eccentricStory,modalSufficiency,driftLimit,b3,secondOrder,verticalRequirement,specialVertical,specialVerticalStatic,specialVerticalCombinations,limitations:['Kısıtlı brüt toplam model kütlesi (radye dahil); yönetmelik üstyapı kütlesi değildir.','G+Q ayrık temas teğeti sabittir; temas değiştirme ve geometrik ikinci mertebe çözümü yok; yalnız koşullu gösterge.','Yatay toplam atalet, tasarım taban kesmesi değildir; beyanlı azaltma ve koşullu ölçek ayrı tanıdır; tam dışmerkezlik, normatif kat kesmesi ve tam yük birleşimi yok.','Modal kapsam taraması normatif yeterlilik değildir; eksik mod için yalnız teorik elastik atalet sınırı, kesin tasarım kapalı.']};
  }
  function mount(parent,getInput){
   const el=(tag,txt,p=parent)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;p.append(x);return x};
@@ -1545,6 +1548,29 @@ const miniCadDynamicProduct=(()=>{
      if(sv.skipped.length)el('p',sv.skipped.length+' aday kaynak sınırı nedeniyle çözülmedi.',section);
      el('p','Yalnız kısmi bileşen tanısı (tam birleşim değil). Tüm bileşen ve modlar JSON dosyasında; özel yerel mod yeterliliği ve kesin aktarım kapalı.',section);
     }else el('p',sv.reason??sv.systems.map(v=>v.reason).filter(Boolean).join('; '),section);
+   }
+   const svStatic=d.specialVerticalStatic,svComb=d.specialVerticalCombinations;
+   if(svStatic?.status==='SPECIAL_VERTICAL_STATIC_BASELINES'||(svStatic?.status==='BLOCKED'&&(d.verticalRequirement?.candidateCount??0)>0)){
+    const section=el('section','',summary);section.dataset.specialVerticalCombination='true';
+    el('h4','Özel düşey adaylar · S/H statik çözüm ve kısmi X/Y/Z',section);
+    el('p','Yaklaşık EZ/G kullanılmaz. G + Q + 0,2S ve 0,9G + H ayrı statik çözülür.',section);
+    for(const c of svStatic.cases??[])el('p',c.equation+' · '+c.label+' · '+(c.status==='STATIC_EFFECTS_CONTACT_MATCHED'?'Statik çözüm ve temas eşleşti':c.staticResult?'Statik çözüm var; modal temas farklı':'Engellendi')+(c.reason?' · '+c.reason:''),section);
+    if(svStatic.reason)el('p',svStatic.reason,section);
+    if(svComb?.status==='CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES'){
+     el('p',svComb.candidateCount+' azaltılmamış, kaydırılmamış elastik tek bileşen adayı · X/Y 100/30 + her iki 0,3Z işaret olasılığı. Yalnız eşleşen G+Q temas teğeti.',section);
+     for(const sys of svComb.systems){
+      if(sys.status!=='MATCHED_SYSTEM_PARTIAL_COMPONENT_CANDIDATES'){el('p',sys.seed+' · '+(sys.reason??'Engellendi'),section);continue}
+      el('p',sys.seed+' · '+sys.candidateCount+' aday · yerel uyarı ile hedeflenen modların tüm kütle Z CQC genliği, diğer mod kümeleriyle toplanmaz.',section);
+      for(const c of svComb.cases??[]){
+       const my=sys.records.flatMap(p=>p.stations.flatMap(st=>(st.components.find(v=>v.key==='My')?.baselines??[]).filter(v=>v.caseId===c.id).map(v=>({id:p.id,at:st.at,...v}))));
+       if(my.length){
+        const low=my.reduce((a,b)=>b.min<a.min?b:a),high=my.reduce((a,b)=>b.max>a.max?b:a);
+        el('p',c.id+' · My kısmi min '+low.min.toFixed(3)+' kNm ('+low.id+' / '+low.at+') · max '+high.max.toFixed(3)+' kNm ('+high.id+' / '+high.at+')',section);
+       }
+      }
+     }
+    }else el('p','Kısmi X/Y/Z adayları engellendi: '+(svComb?.reason??'Aynı temas ve modal kapsam gerekli'),section);
+    el('p','Tam 4.11/4.12 birleşimi veya tasarım zarfı değildir. Yerel mod yeterliliği, eksik modlar, azaltma/ölçek, dışmerkezlik ve birleşik temas doğrulanmadı. Kesin aktarım kapalı; tüm adaylar JSON raporunda.',section);
    }
    if(effects?.status==='DECLARED_ADDITIONAL_STATIC_EFFECTS'){
     el('h4','Kar / yatay zemin itkisi / yaklaşık düşey deprem',summary);

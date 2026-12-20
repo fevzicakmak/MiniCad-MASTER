@@ -33571,12 +33571,14 @@
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "916442502492716deb74da2d229213b88fa5c3a9baaf0203b673abf582226609",
+    "product-preview/special_vertical_combination_test.mjs": "85dbd46eb0ed5642a1a8c5ddb28ab066219dc4d5fa7e63a70a89448bac03c9a1",
+    "product-preview/special_vertical_static_test.mjs": "a50cf7cb9773b8781ae8bdb7cf9dafe2ce2091428f904e902b8a2c371e893004",
+    "product-preview/dynamic_form.js": "5b11ef2473793042ed787c4d004e9213ec2a059639e983becb4fbe4c40ad4750",
     "product-preview/reduction_engine_test.mjs": "11e3490fc1fdcc744937b678fe9423373ecb1d6f46c844b8708b3ef832af35f0",
     "product-preview/dynamic_browser_test.py": "74260658cb68334c7ed39249bbdcd89df1d811ae9aa8a5b8c05218c5652af636",
-    ".github/workflows/product-preview.yml": "a7cf46d6f764eb27046950b35765a18e101b12fc859a3d51d818d98a7ee4e5f7",
+    ".github/workflows/product-preview.yml": "0b0cf630a9919bc63b634783516d9a6272a670bb59def7cffa15909aa0816f55",
     "v69j-vertical-review/worker_test.py": "c50d415311a57a609e18b9f4aa177d6fd76709af594cd66a6bb3b09b433dd3cc",
-    "product-preview/index.html": "e5ad56e5b13a2acc1501a83295dfefd4a662a45ae3c7ddc66c851a1049633708",
+    "product-preview/index.html": "b8eed64aa06ef3c540c465a469614765790025f3fe7fd90b6386944fedd4a022",
     "product-preview/build.py": "ef231abf97b84299055ff0c42ae3f0232551e7c27f1cc106a761d414b508bd43",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
     "product-preview/dynamic_engine_test.mjs": "0d7f72367ebff7b97f4646c88eb33e382a495bd499871aa6c55695a461bd4e3d",
@@ -33610,9 +33612,9 @@
     "product-preview/special_vertical_force_bound_test.mjs": "f258792e0183350762a6a9d9289ae78fbbecbab086ce0a08f08ab9320addf8e8",
     "product-preview/special_vertical_cluster_test.mjs": "96e9d0aff26a0c806f29b0cbe19eccdd9ee122cdb4767fe25daee781b5ad547a",
     "product-preview/special_vertical_modes_test.mjs": "9cceb985746b71c9e544beed2925c7cc8711da67d5f9c8a6bea89292a2e5f992",
-    "product-preview/special_vertical_modes.js": "53348cc02caf22babe2c3d2ddc6f7385e7fb218f2288eb2e581c01330db6ec3c",
-    "product-preview/special_vertical_browser_test.py": "b0fb4e815dc248c8ed5076b03276e930a50b568f1c9bc5f67bc1fef89aaff87c",
-    "product-preview/special_vertical_engine_test.mjs": "fcd89efc99c79b2a0e9fb5f6a3c69344bfefc70f3c6901462e198aaa2fc83b63"
+    "product-preview/special_vertical_modes.js": "81654890977cfaf8d502d11bb6bc1b876281c5afd5e2e35d32e87a81a9d11c19",
+    "product-preview/special_vertical_browser_test.py": "b17f35d65f8ba2af3defaf51d8cded9877f10eb888dfdba3e707f3bb08b7bf4d",
+    "product-preview/special_vertical_engine_test.mjs": "4507da9658183eec6ea5ac5c153cd3dbb0c3ebe0c9e05b762a52eda61e84d873"
   },
   "previousModelEvidenceSource": "20963272d3aaa6c104cb60c24d227516c02a3f52",
   "reductionModels": [
@@ -50663,5 +50665,673 @@
       "Counts and interval gaps certify represented pencil cardinalities only, no independent localization of approximate eigenvectors or local vibration adequacy.",
       "Work limit increased 60M to 90M per candidate; no physical iPhone/iPad performance confirmation. No force, combination, RC or design lock change."
     ]
+  },
+  "specialVerticalStaticComb20261220": {
+    "baseCommit": "9a6bd0db128907dcb2e71eb61cc4f623e04b5c4e",
+    "priorActions": {
+      "commit": "7a6b1683e48af81801dcf5be0b8411ac6fb18cac",
+      "success": 31,
+      "total": 31,
+      "productPreviewRun": 50625649793
+    },
+    "stageCount": 3,
+    "source": "https://www.resmigazete.gov.tr/eskiler/2018/03/20180318M1-2-1.pdf#page=62",
+    "long": {
+      "model": "Long",
+      "dts": "1",
+      "status": "PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC",
+      "candidates": 2,
+      "approximation": "BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED",
+      "count": 25623,
+      "maxError": 2.143475535903923e-10,
+      "snowMassT": 1.3378880657513021,
+      "sameProject": true,
+      "staleOptionsRejected": true
+    },
+    "longCombination": {
+      "specialCombination": true,
+      "staticCases": [
+        {
+          "id": "GQ_S",
+          "status": "STATIC_EFFECTS_CONTACT_MATCHED",
+          "reason": null,
+          "weights": {
+            "G": 1,
+            "Q": 1,
+            "S": 0.2,
+            "H": 0
+          }
+        },
+        {
+          "id": "G09_H",
+          "status": "STATIC_EFFECTS_CONTACT_MATCHED",
+          "reason": null,
+          "weights": {
+            "G": 0.9,
+            "Q": 0,
+            "S": 0,
+            "H": 1
+          }
+        }
+      ],
+      "candidateCount": 7680,
+      "matchedCases": [
+        "GQ_S",
+        "G09_H"
+      ],
+      "systems": [
+        {
+          "seed": "0:5:R1-0-5",
+          "candidateCount": 3840,
+          "parts": 10
+        },
+        {
+          "seed": "0:7:R1-0-7",
+          "candidateCount": 3840,
+          "parts": 10
+        }
+      ]
+    },
+    "staticTests": [
+      {
+        "name": "Long",
+        "actualCandidates": 2,
+        "syntheticCandidate": false,
+        "status": "SPECIAL_VERTICAL_STATIC_BASELINES",
+        "matched": 2,
+        "contactStates": [
+          "STATIC_EFFECTS_CONTACT_MATCHED",
+          "STATIC_EFFECTS_CONTACT_MATCHED"
+        ],
+        "Sdirect": [
+          0,
+          0,
+          -43.73400000000002,
+          -87.46800000000003,
+          437.34000000000003,
+          0
+        ],
+        "Hdirect": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "count": 7550,
+        "maxError": 1.4551915228366852e-11,
+        "negatives": [
+          "stale option",
+          "stale candidate",
+          "unsafe approximate",
+          "unlocked",
+          "stale base",
+          "tampered GQ vector",
+          "tampered modal contact",
+          "snow audit replay",
+          "missing declared S",
+          "wrong weights",
+          "replay other case",
+          "unbalanced recovery",
+          "missing recovered part",
+          "contact mismatch"
+        ]
+      },
+      {
+        "name": "W2-offset",
+        "actualCandidates": 0,
+        "syntheticCandidate": true,
+        "status": "SPECIAL_VERTICAL_STATIC_BASELINES",
+        "matched": 2,
+        "contactStates": [
+          "STATIC_EFFECTS_CONTACT_MATCHED",
+          "STATIC_EFFECTS_CONTACT_MATCHED"
+        ],
+        "Sdirect": [
+          0,
+          0,
+          -16.427999999999997,
+          -32.856,
+          65.71199999999999,
+          0
+        ],
+        "Hdirect": [
+          0,
+          -0.6400000000000001,
+          0,
+          1.0240000000000005,
+          0,
+          -1.2800000000000002
+        ],
+        "count": 8606,
+        "maxError": 1.4551915228366852e-11,
+        "negatives": [
+          "stale option",
+          "stale candidate",
+          "unsafe approximate",
+          "unlocked",
+          "stale base",
+          "tampered GQ vector",
+          "tampered modal contact",
+          "snow audit replay",
+          "missing declared S",
+          "missing declared H",
+          "wrong weights",
+          "replay other case",
+          "unbalanced recovery",
+          "missing recovered part",
+          "contact mismatch"
+        ]
+      },
+      {
+        "name": "R1",
+        "actualCandidates": 0,
+        "status": "NOT_REQUESTED",
+        "count": 0,
+        "negatives": []
+      }
+    ],
+    "combinationTest": {
+      "comparisons": 1224,
+      "maxError": 1.0658141036401503e-14,
+      "successfulCandidates": 768,
+      "tamperTests": 32,
+      "tests": [
+        {
+          "name": "not requested",
+          "status": "NOT_REQUESTED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": null
+        },
+        {
+          "name": "wrong global identity",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": "İstek kimliği veya tasarım kilidi uyuşmazlığı"
+        },
+        {
+          "name": "wrong static identity",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": "İstek kimliği veya tasarım kilidi uyuşmazlığı"
+        },
+        {
+          "name": "wrong combination geometry",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": "Temas/geometri teğeti kimliği uyuşmuyor"
+        },
+        {
+          "name": "wrong global contact",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": "Temas/geometri teğeti kimliği uyuşmuyor"
+        },
+        {
+          "name": "required security lock open",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": "İstek kimliği veya tasarım kilidi uyuşmazlığı"
+        },
+        {
+          "name": "approximation was applied",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": "Özel düşey, işaretli yatay veya S/H statik kapsamı eksik"
+        },
+        {
+          "name": "global horizontal correlation changed",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": "Modal CQC korelasyonu uyuşmuyor"
+        },
+        {
+          "name": "wrong target correlation (both)",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 2,
+          "candidates": 0,
+          "reason": "Hiçbir özel düşey sistemin hedeflenmiş Ritz adayı güvenle eşleşmedi"
+        },
+        {
+          "name": "wrong target period identity (both)",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 2,
+          "candidates": 0,
+          "reason": "Hiçbir özel düşey sistemin hedeflenmiş Ritz adayı güvenle eşleşmedi"
+        },
+        {
+          "name": "nonconverged targeted modes (both)",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 2,
+          "candidates": 0,
+          "reason": "Hiçbir özel düşey sistemin hedeflenmiş Ritz adayı güvenle eşleşmedi"
+        },
+        {
+          "name": "wrong target full CQC (both)",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 2,
+          "candidates": 0,
+          "reason": "Hiçbir özel düşey sistemin hedeflenmiş Ritz adayı güvenle eşleşmedi"
+        },
+        {
+          "name": "wrong target full vectors (both)",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 2,
+          "candidates": 0,
+          "reason": "Hiçbir özel düşey sistemin hedeflenmiş Ritz adayı güvenle eşleşmedi"
+        },
+        {
+          "name": "wrong signed X vector (both)",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 2,
+          "candidates": 0,
+          "reason": "Hiçbir özel düşey sistemin hedeflenmiş Ritz adayı güvenle eşleşmedi"
+        },
+        {
+          "name": "wrong covariance diagonal (both)",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 2,
+          "candidates": 0,
+          "reason": "Hiçbir özel düşey sistemin hedeflenmiş Ritz adayı güvenle eşleşmedi"
+        },
+        {
+          "name": "stale geometry only one target",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 1,
+          "matchedCases": 2,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "wrong station xyz only one target",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 1,
+          "matchedCases": 2,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "wrong parent only one target",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 1,
+          "matchedCases": 2,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "wrong unit only one target",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 1,
+          "matchedCases": 2,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "wrong target safety lock only one target",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 1,
+          "matchedCases": 2,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "old low or unmatched Ritz result excluded",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 1,
+          "matchedCases": 2,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "duplicate system seed",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": "Ayrı özel düşey sistem kimliği"
+        },
+        {
+          "name": "partial static matching",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 2,
+          "matchedCases": 1,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "static case residual failure",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 2,
+          "matchedCases": 1,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "static weight mismatch",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 2,
+          "matchedCases": 1,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "static contact recomputation failure",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 2,
+          "matchedCases": 1,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "no actual matched static case",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": "Hiçbir S/H statik durum aynı temasla eşleşmedi"
+        },
+        {
+          "name": "stale static rows all cases",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 0,
+          "candidates": 0,
+          "reason": "Hiçbir S/H statik durum aynı temasla eşleşmedi"
+        },
+        {
+          "name": "wrong baseline frame length",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 1,
+          "matchedCases": 2,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "targeted record missing",
+          "status": "CONDITIONAL_SPECIAL_VERTICAL_PARTIAL_COMPONENT_CANDIDATES",
+          "matchedSystems": 1,
+          "matchedCases": 2,
+          "candidates": 384,
+          "reason": null
+        },
+        {
+          "name": "no actual matched Ritz source",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 2,
+          "candidates": 0,
+          "reason": "Hiçbir özel düşey sistemin hedeflenmiş Ritz adayı güvenle eşleşmedi"
+        },
+        {
+          "name": "invalid horizontal candidate helper",
+          "status": "BLOCKED",
+          "matchedSystems": 0,
+          "matchedCases": 2,
+          "candidates": 0,
+          "reason": "Hiçbir özel düşey sistemin hedeflenmiş Ritz adayı güvenle eşleşmedi"
+        }
+      ]
+    },
+    "regression": [
+      {
+        "command": "node product-preview/form_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 1.69
+      },
+      {
+        "command": "node product-preview/form_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 3.44
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.82
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 11.03
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs R1 0.6",
+        "exit": 0,
+        "seconds": 2.1
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 16",
+        "exit": 0,
+        "seconds": 2.26
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 32",
+        "exit": 0,
+        "seconds": 4.23
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs W2-offset 16",
+        "exit": 0,
+        "seconds": 11.02
+      },
+      {
+        "command": "node product-preview/story_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.47
+      },
+      {
+        "command": "node product-preview/story_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 15.31
+      },
+      {
+        "command": "node product-preview/modal_actions_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.91
+      },
+      {
+        "command": "node product-preview/modal_actions_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 16.47
+      },
+      {
+        "command": "node product-preview/combination_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.42
+      },
+      {
+        "command": "node product-preview/combination_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 10.62
+      },
+      {
+        "command": "node product-preview/reduction_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.19
+      },
+      {
+        "command": "node product-preview/reduction_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 16.94
+      },
+      {
+        "command": "node product-preview/physical_base_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.59
+      },
+      {
+        "command": "node product-preview/physical_base_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 14.98
+      },
+      {
+        "command": "node product-preview/additional_effects_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.55
+      },
+      {
+        "command": "node product-preview/additional_effects_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 16.52
+      },
+      {
+        "command": "node product-preview/eccentric_candidates_test.mjs",
+        "exit": 0,
+        "seconds": 0.1
+      },
+      {
+        "command": "node product-preview/story_irregularity_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/modal_sufficiency_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/drift_limit_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/a1_amplification_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/b3_geometry_test.mjs",
+        "exit": 0,
+        "seconds": 0.07
+      },
+      {
+        "command": "node product-preview/second_order_test.mjs",
+        "exit": 0,
+        "seconds": 0.09
+      },
+      {
+        "command": "node product-preview/vertical_requirement_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/special_vertical_cluster_test.mjs",
+        "exit": 0,
+        "seconds": 0.17
+      },
+      {
+        "command": "node product-preview/special_vertical_inertia_test.mjs",
+        "exit": 0,
+        "seconds": 0.09
+      },
+      {
+        "command": "node product-preview/special_vertical_inertia_coverage_test.mjs",
+        "exit": 0,
+        "seconds": 0.1
+      },
+      {
+        "command": "node product-preview/special_vertical_force_bound_test.mjs",
+        "exit": 0,
+        "seconds": 0.18
+      },
+      {
+        "command": "node product-preview/special_vertical_modes_test.mjs",
+        "exit": 0,
+        "seconds": 0.16
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 1.88
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs R1 3",
+        "exit": 0,
+        "seconds": 1.89
+      },
+      {
+        "command": "node product-preview/full_eccentric_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.35
+      },
+      {
+        "command": "node product-preview/full_eccentric_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 16.14
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 24",
+        "exit": 0,
+        "seconds": 2.68
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs Long",
+        "exit": 0
+      },
+      {
+        "command": "node product-preview/special_vertical_static_test.mjs Long",
+        "exit": 0
+      },
+      {
+        "command": "node product-preview/special_vertical_static_test.mjs W2-offset",
+        "exit": 0
+      },
+      {
+        "command": "node product-preview/special_vertical_static_test.mjs R1",
+        "exit": 0
+      },
+      {
+        "command": "node product-preview/special_vertical_combination_test.mjs",
+        "exit": 0
+      }
+    ],
+    "nodePassed": 43,
+    "nodeTotal": 43,
+    "htmlBuildVerified": true,
+    "htmlMatchesBuild": true,
+    "localBrowser": {
+      "status": "BLOCKED_MISSING_CHROMIUM_BINARY",
+      "launcherExit": 127,
+      "ciAcceptanceAdded": true,
+      "currentCommitCi": "PENDING_COMMIT"
+    },
+    "locks": {
+      "designAllowed": false,
+      "realDesignAllowed": false,
+      "rcDesignAllowed": false,
+      "dynamicDesignAllowed": false,
+      "combinationTransferAllowed": false,
+      "normVerified": false,
+      "verticalSpecialModalVerified": false,
+      "combinedContactVerified": false,
+      "simultaneousVector": false,
+      "scaleApplied": false,
+      "reductionApplied": false,
+      "completeModeSetVerified": false,
+      "omittedStationForceBoundVerified": false
+    }
   }
 }
