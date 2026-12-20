@@ -1,0 +1,538 @@
+{
+  "baseCommit": "df9e4b59862c5b04687b86dc2004247e766b6ef6",
+  "previousCI": {
+    "runs": 31,
+    "success": 31
+  },
+  "scope": "Represented pencil rank and interval inventory; conditional high-frequency bound, not complete engineering mode adequacy",
+  "nodeRegression": [
+    {
+      "command": "node product-preview/form_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 2.12,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/form_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 4.26,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/dynamic_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 3.23,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/dynamic_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 13.66,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/dynamic_engine_test.mjs R1 0.6",
+      "exit": 0,
+      "seconds": 3.22,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/adaptive_engine_test.mjs R1 16",
+      "exit": 0,
+      "seconds": 2.7,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/adaptive_engine_test.mjs R1 32",
+      "exit": 0,
+      "seconds": 4.45,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/adaptive_engine_test.mjs W2-offset 16",
+      "exit": 0,
+      "seconds": 12.24,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/story_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 2.57,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/story_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 17.99,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/modal_actions_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 3.31,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/modal_actions_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 19.86,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/combination_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 2.8,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/combination_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 13.42,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/reduction_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 3.78,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/reduction_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 22.16,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/physical_base_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 2.75,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/physical_base_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 19.78,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/additional_effects_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 3.6,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/additional_effects_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 21.06,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/eccentric_candidates_test.mjs",
+      "exit": 0,
+      "seconds": 0.11,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/story_irregularity_test.mjs",
+      "exit": 0,
+      "seconds": 0.08,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/modal_sufficiency_test.mjs",
+      "exit": 0,
+      "seconds": 0.08,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/drift_limit_test.mjs",
+      "exit": 0,
+      "seconds": 0.09,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/a1_amplification_test.mjs",
+      "exit": 0,
+      "seconds": 0.09,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/b3_geometry_test.mjs",
+      "exit": 0,
+      "seconds": 0.09,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/second_order_test.mjs",
+      "exit": 0,
+      "seconds": 0.09,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/vertical_requirement_test.mjs",
+      "exit": 0,
+      "seconds": 0.09,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_cluster_test.mjs",
+      "exit": 0,
+      "seconds": 0.21,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_inertia_test.mjs",
+      "exit": 0,
+      "seconds": 0.13,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_inertia_coverage_test.mjs",
+      "exit": 0,
+      "seconds": 0.12,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_force_bound_test.mjs",
+      "exit": 0,
+      "seconds": 0.2,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_modes_test.mjs",
+      "exit": 0,
+      "seconds": 0.2,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_static_test.mjs Long",
+      "exit": 0,
+      "seconds": 3.58,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_static_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 4.27,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_static_test.mjs R1",
+      "exit": 0,
+      "seconds": 1.25,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_combination_test.mjs",
+      "exit": 0,
+      "seconds": 0.13,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_gap_plan_test.mjs",
+      "exit": 0,
+      "seconds": 0.22,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_gap_recovery_test.mjs",
+      "exit": 0,
+      "seconds": 0.2,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_coverage_test.mjs",
+      "exit": 0,
+      "seconds": 0.18,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_asymmetric_test.mjs",
+      "exit": 0,
+      "seconds": 63.98,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_scaled_test.mjs",
+      "exit": 0,
+      "seconds": 0.21,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_eccentric_test.mjs",
+      "exit": 0,
+      "seconds": 0.24,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_engine_test.mjs Long",
+      "exit": 0,
+      "seconds": 37.91,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 2.36,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/special_vertical_engine_test.mjs R1 3",
+      "exit": 0,
+      "seconds": 2.42,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/full_eccentric_engine_test.mjs R1",
+      "exit": 0,
+      "seconds": 3.99,
+      "last": ""
+    },
+    {
+      "command": "node product-preview/full_eccentric_engine_test.mjs W2-offset",
+      "exit": 0,
+      "seconds": 16.82,
+      "last": ""
+    }
+  ],
+  "independentUnit": {
+    "comparisons": 131,
+    "inequalities": 3003,
+    "maxError": 1.0001859341735223e-12,
+    "cases": [
+      {
+        "name": "positive diagonal with massless rotation",
+        "status": "INTERVAL_MASS_RANK",
+        "rank": 3,
+        "rankUpper": 3
+      },
+      {
+        "name": "positive coupled block with exact zero row",
+        "status": "INTERVAL_MASS_RANK",
+        "rank": 2,
+        "rankUpper": 2
+      },
+      {
+        "name": "all zero",
+        "status": "INTERVAL_MASS_RANK",
+        "rank": 0,
+        "rankUpper": 0
+      },
+      {
+        "name": "singular nonzero coupled block",
+        "status": "UNRESOLVED",
+        "rank": null,
+        "rankUpper": 2
+      },
+      {
+        "name": "negative mass direction",
+        "status": "UNRESOLVED",
+        "rank": null,
+        "rankUpper": 2
+      },
+      {
+        "name": "zero diagonal with coupling",
+        "status": "UNRESOLVED",
+        "rank": null,
+        "rankUpper": 2
+      },
+      {
+        "name": "partial root inventory with recovered interval",
+        "matched": 4,
+        "unmatched": 0,
+        "tail": 2
+      },
+      {
+        "name": "hidden repeated root not inferred from Ritz singleton",
+        "matched": 2,
+        "unmatched": 2,
+        "tail": 2
+      },
+      {
+        "name": "all represented roots in domain, no gaps",
+        "matched": 6,
+        "unmatched": 0,
+        "tail": 0
+      },
+      {
+        "name": "limited interval budget, rank-only inventory",
+        "status": "RANK_ONLY_ROOT_INVENTORY",
+        "finiteInSpectrumCount": 6
+      }
+    ],
+    "negativeTests": 7,
+    "negatives": [
+      {
+        "name": "unified transfer lock open",
+        "reason": "Ortak sayım güvenlik kilidi"
+      },
+      {
+        "name": "duplicated source mode",
+        "reason": "Ortak mod sayıları / kaynak kimliği tekrarı"
+      },
+      {
+        "name": "incorrect gap limits",
+        "reason": "Boşluk aralık / ortak mod eşleşmesi"
+      },
+      {
+        "name": "inconsistent highest verified checkpoint",
+        "reason": "Son temsil edilen sayım ucu belirsiz"
+      },
+      {
+        "name": "changed plan count",
+        "reason": "Boşluk sayımı/plan kimliği"
+      },
+      {
+        "name": "changed recovered count",
+        "reason": "Ortak mod sayıları / kaynak kimliği tekrarı"
+      },
+      {
+        "name": "rank conflict",
+        "reason": "Kütle rankı/sayım çelişkisi"
+      }
+    ]
+  },
+  "syntheticAsymmetric": [
+    {
+      "spanCm": 2000,
+      "asymmetricBeamDepthCm": 60,
+      "extraFirstBeamG": 0,
+      "status": "PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC",
+      "reducedDofs": 1294,
+      "physicalFrameParts": 34,
+      "count": 785,
+      "maxError": 6.38641373400424e-11,
+      "totalZMassT": 216.85098377121616,
+      "recoveredCount": 0,
+      "meaningfulGapMassRatio": 0,
+      "meaningfulGapMyKNm": 0,
+      "maximumPrefixMyDifferenceKNm": 0.5920374768532675,
+      "tailComponentChecks": 480,
+      "systems": [
+        {
+          "seed": "0:5:R1-0-5",
+          "targetedModes": 15,
+          "recoveredGapModes": 0,
+          "unifiedStatus": "UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC",
+          "stationComponents": 120,
+          "maxSelectedMy": 61.572812483348734,
+          "maxPrefixMy": 61.81581296714194,
+          "selectedFullZMassRatio": 0.35888640421698825,
+          "referencePrefixFullZMassRatio": 0.9995080517793387,
+          "referencePrefixModes": 40,
+          "coverageStatus": "REPRESENTED_ROOT_INVENTORY",
+          "coverageReason": null,
+          "coverageCheckpointLambda": 6163.400000000001,
+          "finiteInSpectrumCount": null,
+          "possibleFiniteInSpectrumCountUpper": null
+        },
+        {
+          "seed": "0:7:R1-0-7",
+          "targetedModes": 16,
+          "recoveredGapModes": 0,
+          "unifiedStatus": "UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC",
+          "stationComponents": 120,
+          "maxSelectedMy": 54.08535905877126,
+          "maxPrefixMy": 54.33672668612259,
+          "selectedFullZMassRatio": 0.35888640421698825,
+          "referencePrefixFullZMassRatio": 0.9995080517793387,
+          "referencePrefixModes": 40,
+          "coverageStatus": "REPRESENTED_ROOT_INVENTORY",
+          "coverageReason": null,
+          "coverageCheckpointLambda": 6163.400000000001,
+          "finiteInSpectrumCount": null,
+          "possibleFiniteInSpectrumCountUpper": null
+        }
+      ]
+    },
+    {
+      "spanCm": 2000,
+      "asymmetricBeamDepthCm": 50,
+      "extraFirstBeamG": 1,
+      "status": "PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC",
+      "reducedDofs": 1282,
+      "physicalFrameParts": 32,
+      "count": 801,
+      "maxError": 2.23983458986441e-11,
+      "totalZMassT": 217.36084187770516,
+      "recoveredCount": 4,
+      "meaningfulGapMassRatio": 3.660616706393139e-05,
+      "meaningfulGapMyKNm": 0.38830688716583256,
+      "maximumPrefixMyDifferenceKNm": 0.5454433234220915,
+      "tailComponentChecks": 480,
+      "systems": [
+        {
+          "seed": "0:5:R1-0-5",
+          "targetedModes": 15,
+          "recoveredGapModes": 2,
+          "unifiedStatus": "UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC",
+          "stationComponents": 120,
+          "maxSelectedMy": 55.14714532584894,
+          "maxPrefixMy": 55.42834352276551,
+          "selectedFullZMassRatio": 0.35082048696421736,
+          "referencePrefixFullZMassRatio": 0.999513136642071,
+          "referencePrefixModes": 40,
+          "coverageStatus": "REPRESENTED_ROOT_INVENTORY",
+          "coverageReason": null,
+          "coverageCheckpointLambda": 5060,
+          "finiteInSpectrumCount": null,
+          "possibleFiniteInSpectrumCountUpper": null
+        },
+        {
+          "seed": "0:7:R1-0-7",
+          "targetedModes": 15,
+          "recoveredGapModes": 2,
+          "unifiedStatus": "UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC",
+          "stationComponents": 120,
+          "maxSelectedMy": 52.486118798353324,
+          "maxPrefixMy": 52.760146939346384,
+          "selectedFullZMassRatio": 0.35082048696421736,
+          "referencePrefixFullZMassRatio": 0.999513136642071,
+          "referencePrefixModes": 40,
+          "coverageStatus": "REPRESENTED_ROOT_INVENTORY",
+          "coverageReason": null,
+          "coverageCheckpointLambda": 5060,
+          "finiteInSpectrumCount": null,
+          "possibleFiniteInSpectrumCountUpper": null
+        }
+      ]
+    }
+  ],
+  "integratedLong": {
+    "count": 49670,
+    "maxError": 6.144053222973071e-07,
+    "systems": [
+      {
+        "seed": "0:5:R1-0-5",
+        "finiteInSpectrumCount": null,
+        "rank": null,
+        "rootsAboveCheckpoint": null,
+        "matchedIntervalRootCount": 13,
+        "rootCountThroughCheckpoint": 13,
+        "countOutsideMatchedIntervalsThroughCheckpoint": 0,
+        "possibleRootsAboveCheckpointUpper": 805,
+        "maxPeriodS": 0.08687353789052236,
+        "tailStationChecks": 240
+      },
+      {
+        "seed": "0:7:R1-0-7",
+        "finiteInSpectrumCount": null,
+        "rank": null,
+        "rootsAboveCheckpoint": null,
+        "matchedIntervalRootCount": 13,
+        "rootCountThroughCheckpoint": 13,
+        "countOutsideMatchedIntervalsThroughCheckpoint": 0,
+        "possibleRootsAboveCheckpointUpper": 805,
+        "maxPeriodS": 0.08687353789052236,
+        "tailStationChecks": 240
+      }
+    ]
+  },
+  "distributionSHA256": "8b2d08b8f085f7e0ba8cda58245de169c2779361c7920983185dc09010c3a74f",
+  "localBrowser": "BLOCKED_CHROMIUM_BINARY_MISSING_EXIT_127",
+  "designAllowed": false,
+  "completeModeSetVerified": false,
+  "omittedStationForceBoundVerified": false,
+  "combinationTransferAllowed": false,
+  "physicalIOSVerified": false
+}

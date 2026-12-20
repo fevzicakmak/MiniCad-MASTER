@@ -1595,6 +1595,18 @@ const miniCadDynamicProduct=(()=>{
         const myUnified=u.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(c=>c.key==='My')})));
         const peak=myUnified.reduce((a,b)=>b.c.fullCqc>a.c.fullCqc?b:a);
         el('p','My Z CQC: '+peak.c.fullCqc.toFixed(3)+' kNm ('+peak.id+' / '+peak.at+') · aynı kesitte yalnız Ritz '+peak.c.ritzFullCqc.toFixed(3)+' kNm.',box);
+        const cv=u.coverage;
+        if(cv?.status==='REPRESENTED_ROOT_INVENTORY'){
+         const details=el('section','',box);details.dataset.specialVerticalCoverage='true';
+         el('p','Temsil edilen spektrum: '+(cv.finiteInSpectrumCount==null?'toplam kök sayısı belirsiz':cv.finiteInSpectrumCount+' sonlu kök')+' · son sayım ucuna kadar '+cv.rootCountThroughCheckpoint+' kök; eşleşen aralıklarda '+cv.matchedIntervalRootCount+' · eşleşen aralıklar dışında '+cv.countOutsideMatchedIntervalsThroughCheckpoint+' kök.',details);
+         el('p','Son sayım ucunun üzerinde '+(cv.rootsAboveCheckpoint==null?'en çok '+cv.possibleRootsAboveCheckpointUpper+' olası':cv.rootsAboveCheckpoint)+' kök; bu bölgede gözlenen '+cv.observedModesAboveCheckpoint+' mod (kütle rankı '+(cv.rank?.intervalVerified?'doğrulandı: '+cv.rank.rank:'belirsiz')+').',details);
+         const hb=cv.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,b:st.components.find(c=>c.key==='My').highFrequencyBound}))).filter(v=>v.b);
+         if(hb.length){const h=hb.reduce((a,b)=>b.b.fullUpper>a.b.fullUpper?b:a);
+          el('p','Yalnız yüksek frekans bölgesi T ≤ '+h.b.maxPeriodS.toFixed(4)+' s: My koşullu üst sınırı '+h.b.fullUpper.toFixed(3)+' kNm ('+h.id+' / '+h.at+', tüm kütle). Diğer eksik modları kapsamaz.',details);}
+         else if(cv.rootsAboveCheckpoint!==0)el('p','Yüksek frekans kuvvet sınırı hesaplanamadı.',details);
+        }else if(cv?.status==='RANK_ONLY_ROOT_INVENTORY'){
+         el('p','Temsil edilen spektrum: '+(cv.finiteInSpectrumCount==null?'en çok '+cv.possibleFiniteInSpectrumCountUpper+' olası':cv.finiteInSpectrumCount+' sonlu')+' kök · '+cv.observedModeCount+' gözlenen mod. Aralık aidiyeti ve yüksek frekans sınırı belirsiz.',box);
+        }else if(cv)el('p','Kök kapsamı doğrulanamadı: '+(cv.reason??cv.status),box);
         el('p','Ortak korelasyon yeniden hesaplandı; tüm modların kapsamı, kalan kuvvet hatası ve tasarım birleşimi doğrulanmadı.',box);
        }else if(u?.status==='BLOCKED')el('p','Ortak düşey mod kümesi engellendi: '+u.reason,section);
        const my=tm.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(v=>v.key==='My')})));

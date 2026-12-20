@@ -60,6 +60,8 @@ jobs:
       - run: node product-preview/special_vertical_combination_test.mjs
       - run: node product-preview/special_vertical_gap_plan_test.mjs
       - run: node product-preview/special_vertical_gap_recovery_test.mjs
+      - run: node product-preview/special_vertical_coverage_test.mjs
+      - run: node product-preview/special_vertical_asymmetric_test.mjs
       - run: node product-preview/special_vertical_scaled_test.mjs
       - run: node product-preview/special_vertical_eccentric_test.mjs
       - run: node product-preview/special_vertical_engine_test.mjs Long

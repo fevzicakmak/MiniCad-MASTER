@@ -13628,7 +13628,8 @@ function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRi
 
   const capturedMassT=selected.reduce((s,v)=>s+v.gammaLocal*v.gammaLocal,0);
   need(capturedMassT<=estimate*(1+1e-5)+1e-10,'Eşleşmiş katılım kütlesi aşımı');
-  const unified=gapRecovery.status==='MATCHED_GAP_MODES_DIAGNOSTIC'?specialVerticalUnifiedDiagnostic({d,K,M,fLocal,fFull,selected,recovered:recoveredVectors,recovery:gapRecovery,profile,g,physicalUpper,fullPhysicalUpper,localEstimate:estimate,parts,operator}):{...locks,status:'NOT_AVAILABLE',reason:gapRecovery.reason??gapRecovery.status,completeModeSetVerified:false,omittedStationForceBoundVerified:false};
+  const unified=['MATCHED_GAP_MODES_DIAGNOSTIC','NO_VERIFIED_GAPS'].includes(gapRecovery.status)&&selected.length?specialVerticalUnifiedDiagnostic({d,K,M,fLocal,fFull,selected,recovered:recoveredVectors,recovery:gapRecovery,profile,g,physicalUpper,fullPhysicalUpper,localEstimate:estimate,parts,operator}):{...locks,status:'NOT_AVAILABLE',reason:gapRecovery.reason??gapRecovery.status,completeModeSetVerified:false,omittedStationForceBoundVerified:false};
+  if(unified.status==='UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC')unified.coverage=specialVerticalUnifiedCoverage({K,M,profile,g,inertia,recovery:gapRecovery,unified,parts,operator,physicalUpper,fullPhysicalUpper});
   const common={...result,unified,lowCount,highCount:maxCount,lowReturned:low.length,highReturned:high.length,limits,excluded,clusters,inertia,gapPlan,gapRecovery,matchedClusterCount:clusters.filter(c=>c.status==='MATCHED').length,clusterCompleteMultiplicityVerified:false,capturedMassT,constrainedMassEstimateT:estimate,retainedLocalMassRatio:capturedMassT/estimate,omittedMassEstimateT:Math.max(0,estimate-capturedMassT),massSolveResidual:exactResidual,massSolveIterations:iterations,completeModeSetVerified:false,omittedStationForceBoundVerified:false,physicalLocalMassUpperT:physicalUpper,physicalFullMassUpperT:fullPhysicalUpper,conditionalForceBoundScope:'Yalnız spektrum alanındaki toplam veya kalan herhangi bir mod altkümesi için koşullu, geniş üst sınır; fiziksel PSD eleman ve toplam rijitlik üstünlüğü gerekir. Yaklaşık Ritz payı çıkarılmaz.'};
   if(!selected.length)return {...common,status:'NO_STABLE_RITZ_MODES',reason:'İki aramada yakınsamış tekil mod veya bütün gözlenen özuzay eşleşmesi bulunamadı.'};
   const correlation=selected.map(a=>selected.map(b=>spectrum63gRho(a.periodS,b.periodS))),Mids=new Set();
@@ -14088,12 +14089,12 @@ function specialVerticalUnifiedDiagnostic({d,K,M,fLocal,fFull,selected,recovered
  const close=(a,b,t=1e-7)=>finite(a)&&finite(b)&&Math.abs(a-b)<=t*Math.max(1,Math.abs(a),Math.abs(b)),rel=(a,b)=>Math.abs(a-b)/Math.max(Math.abs(a),Math.abs(b),1e-30);
  try{
   const n=d.reducedDofs,N=d.fullDofs,T=d.T;
-  need(d.realDesignAllowed===false&&d.dynamicDesignAllowed===false&&d.rcDesignAllowed===false&&recovery?.status==='MATCHED_GAP_MODES_DIAGNOSTIC'&&Object.keys(locks).every(k=>!(k in recovery)||recovery[k]===false),'Ortak tanı güvenlik kilidi');
+  need(d.realDesignAllowed===false&&d.dynamicDesignAllowed===false&&d.rcDesignAllowed===false&&['MATCHED_GAP_MODES_DIAGNOSTIC','NO_VERIFIED_GAPS'].includes(recovery?.status)&&Object.keys(locks).every(k=>!(k in recovery)||recovery[k]===false),'Ortak tanı güvenlik kilidi');
   need(Number.isInteger(n)&&n>0&&n<=12000&&Number.isInteger(N)&&N>=n&&N<=100000&&T?.length===N&&K?.length===n&&M?.length===n,'Ortak model boyutu');
   need(profile?.TLD===3&&profile.RoverI===1&&profile.D===1&&profile.damping===.05&&finite(g)&&g>0,'Spektrum profili');
   const p=vertical69j.parameters(profile.SDS,profile.SD1);need(close(p.TAD,profile.TAD,1e-12)&&close(p.TBD,profile.TBD,1e-12),'Spektrum köşeleri');
   need([physicalUpper,fullPhysicalUpper,localEstimate].every(finite)&&physicalUpper>0&&localEstimate>0&&localEstimate<=physicalUpper*(1+1e-6)&&fullPhysicalUpper>=physicalUpper&&fLocal?.length===n&&fFull?.length===n&&fLocal.every(finite)&&fFull.every(finite),'Kütle sınırı');
-  need(Array.isArray(selected)&&Array.isArray(recovered)&&recovered.length>0&&recovered.length===recovery.recoveredCount&&selected.length+recovered.length<=Math.min(n,80),'Ortak mod sayısı');
+  need(Array.isArray(selected)&&Array.isArray(recovered)&&selected.length>0&&recovered.length===recovery.recoveredCount&&((recovery.status==='NO_VERIFIED_GAPS'&&recovered.length===0&&recovery.gaps?.length===0)||(recovery.status==='MATCHED_GAP_MODES_DIAGNOSTIC'&&recovered.length>0))&&selected.length+recovered.length<=Math.min(n,80),'Ortak mod sayısı');
   const expected=recovery.gaps.filter(v=>v.status==='MATCHED_GAP_MODES_DIAGNOSTIC').flatMap(gap=>gap.modes.map(m=>({...m,gapLower:gap.lowerLambda,gapUpper:gap.upperLambda})));
   need(expected.length===recovered.length&&recovered.every((v,i)=>v.mode===expected[i].mode&&v.gapLower===expected[i].gapLower&&v.gapUpper===expected[i].gapUpper&&close(v.lambda,expected[i].lambda,1e-12)),'Boşluk özmodu kimliği');
   const inputs=[...selected.map(v=>({...v,source:'RITZ'})),...recovered.map(v=>({...v,source:'GAP'}))].sort((a,b)=>a.lambda-b.lambda);
@@ -14139,6 +14140,110 @@ function specialVerticalUnifiedDiagnostic({d,K,M,fLocal,fFull,selected,recovered
    })}))};
   });
   return {...result,status:'UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC',ritzCount:selected.length,gapCount:recovered.length,count:checked.length,maxResidual,maxMassCross,maxStiffnessCross,capturedLocalMassT:capturedLocal,capturedFullMassT:capturedFull,localEstimateT:localEstimate,fullPhysicalUpperT:fullPhysicalUpper,observedLocalMassRatio:capturedLocal/localEstimate,observedFullPhysicalMassRatio:capturedFull/fullPhysicalUpper,modes:checked.map(({v,vm,full,...m})=>m),correlation,records};
+ }catch(err){return {...result,reason:err.message}}
+}
+// Inventory the represented pencil, not the engineering model's adequacy.
+// For SPD K, K^-1/2 M K^-1/2 has one positive reciprocal eigenvalue
+// per finite positive root. Exact zero rows and an interval-positive
+// active principal mass block certify rank for this represented pencil.
+// A singular *nonzero* block is intentionally unresolved (no guessed rank).
+function specialVerticalMassRank({M,budget={work:0,limit:12000000}}={}){
+ const result={status:'UNRESOLVED',scope:'REPRESENTED_MASS_RANK_ONLY',rank:null,rankUpper:null,intervalVerified:false,designAllowed:false};
+ const finite=Number.isFinite,need=(v,m)=>{if(!v)throw Error(m)};
+ try{
+  const n=M?.length;need(Array.isArray(M)&&Number.isInteger(n)&&n>0&&n<=2400&&M.every(r=>r instanceof Map),'Kütle rank boyutu');
+  const active=[];let nnz=0;
+  for(let i=0;i<n;i++){let nonzero=false;for(const [j,v] of M[i]){
+   need(Number.isInteger(j)&&j>=0&&j<n&&finite(v)&&v===(M[j].get(i)??0)&&++nnz<=600000,'Kütle simetri/sonluluk');if(v!==0)nonzero=true;
+  }if(nonzero)active.push(i);}
+  const upper=active.length;result.rankUpper=upper;result.activeDofs=upper;result.zeroRows=n-upper;
+  if(!upper)return {...result,status:'INTERVAL_MASS_RANK',rank:0,intervalVerified:true};
+  // A PSD matrix cannot have nonzero off-diagonal entries on a zero
+  // diagonal; no regularization or tolerance-based zeroing is allowed.
+  need(active.every(i=>(M[i].get(i)??0)>0),'Sıfır/negatif köşegenli etkin kütle');
+  const indices=new Map(active.map((j,i)=>[j,i]));
+  const A=active.map(j=>new Map([...M[j]].filter(([k,v])=>v!==0&&indices.has(k)).map(([k,v])=>[indices.get(k),v])));
+  const count=specialVerticalInertiaCount({K:A,M:A.map(()=>new Map()),shift:0,budget});
+  if(!(count.intervalVerified&&count.negative===0&&count.positive===upper))return {...result,reason:count.reason??'Etkin kütle bloğu pozitifliği/rankı doğrulanamadı',count};
+  return {...result,status:'INTERVAL_MASS_RANK',rank:upper,intervalVerified:true,count};
+ }catch(err){return {...result,reason:err.message}}
+}
+// Only modes above a verified positive lambda checkpoint fall in the
+// short-period band. Sa(T)*T is nondecreasing on the existing 0<T<=TLD
+// profile. No subtraction of approximate retained modal mass or energy.
+// The cap remains conditional on exact physical PSD stiffness domination.
+function specialVerticalHighFrequencyBound({profile,g,checkpointLambda,physicalUpper,fullPhysicalUpper,localStiffnessDiagonal}={}){
+ const total=specialVerticalPhysicalForceBound({profile,g,localMassUpper:physicalUpper,fullMassUpper:fullPhysicalUpper,localStiffnessDiagonal});
+ if(!Number.isFinite(checkpointLambda)||checkpointLambda<=(2*Math.PI/profile.TLD)**2)throw Error('Yüksek frekans sınırı');
+ const maxPeriodS=Math.min(profile.TLD,2*Math.PI/Math.sqrt(checkpointLambda)),Sa=vertical69j.ordinate(profile,maxPeriodS);
+ // Small outward numerical padding is not an interval certificate.
+ const factor=Math.min(total.spectralVelocityFactor,g*Sa*maxPeriodS/(2*Math.PI))*(1+1e-12);
+ if(!Number.isFinite(factor)||factor<=0)throw Error('Yüksek frekans spektral çarpanı');
+ const localUpper=factor*Math.sqrt(physicalUpper*localStiffnessDiagonal),fullUpper=factor*Math.sqrt(fullPhysicalUpper*localStiffnessDiagonal);
+ if(![localUpper,fullUpper].every(Number.isFinite))throw Error('Yüksek frekans kuvvet sınırı taşması');
+ return {scope:'CONDITIONAL_ABOVE_CHECKPOINT_ONLY',maxPeriodS,checkpointLambda,spectralVelocityFactor:factor,localUpper,fullUpper,omittedStationForceBoundVerified:false};
+}
+function specialVerticalUnifiedCoverage({K,M,profile,g,inertia,recovery,unified,parts,operator,physicalUpper,fullPhysicalUpper}={}){
+ const locks={designAllowed:false,realDesignAllowed:false,dynamicDesignAllowed:false,rcDesignAllowed:false,combinationTransferAllowed:false,completeModeSetVerified:false,omittedStationForceBoundVerified:false,eigenvectorLocalizationVerified:false,clusterCompleteMultiplicityVerified:false,localAdequacyConfirmed:false,verticalSpecialModalVerified:false};
+ const result={...locks,status:'UNRESOLVED',scope:'REPRESENTED_ROOT_INVENTORY_AND_CONDITIONAL_HIGH_FREQUENCY_ONLY',rank:null,intervals:[],records:[]};
+ const need=(v,m)=>{if(!v)throw Error(m)},finite=Number.isFinite,int=Number.isSafeInteger;
+ try{
+  const n=K?.length;
+  need(int(n)&&n>0&&n<=2400&&M?.length===n&&profile?.TLD===3,'Ortak sayım boyutu');
+  need(unified?.status==='UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC'&&['MATCHED_GAP_MODES_DIAGNOSTIC','NO_VERIFIED_GAPS'].includes(recovery?.status)&&[unified,recovery].every(v=>Object.keys(locks).every(k=>!(k in v)||v[k]===false)),'Ortak sayım güvenlik kilidi');
+  const plan=specialVerticalGapPlan({inertia,dimension:n,maxModes:40});
+  need(['GAP_PREFIX_SEARCH_PLANNED','NO_VERIFIED_GAPS'].includes(plan.status)&&((recovery.status==='NO_VERIFIED_GAPS')===(plan.status==='NO_VERIFIED_GAPS')),'Özgün aralık sayımları doğrulanmadı');
+  const modes=unified.modes;
+  need(Array.isArray(modes)&&modes.length===unified.count&&modes.length<=80&&new Set(modes.map(v=>v.mode)).size===modes.length&&modes.every(m=>int(m.mode)&&int(m.sourceMode)&&m.sourceMode>0&&finite(m.lambda)&&m.lambda>plan.cutoffHigh&&['RITZ','GAP'].includes(m.source)),'Ortak mod kimlikleri');
+  const ritz=modes.filter(m=>m.source==='RITZ'),gap=modes.filter(m=>m.source==='GAP');
+  need(ritz.length===unified.ritzCount&&gap.length===unified.gapCount&&gap.length===recovery.recoveredCount&&new Set(ritz.map(m=>m.sourceMode)).size===ritz.length&&new Set(gap.map(m=>m.sourceMode)).size===gap.length,'Ortak mod sayıları / kaynak kimliği tekrarı');
+  const cp=inertia.largestVerifiedCheckpoint;
+  // The largest verified endpoint can be a lower bracket edge when the
+  // interval budget was exhausted. Do not promote unresolved later edges.
+  const endpoints=inertia.brackets.flatMap(b=>[[b.lowerLambda,b.lower],[b.upperLambda,b.upper]]).filter(([x,r])=>x>plan.cutoffHigh&&r.intervalVerified===true).sort((a,b)=>a[0]-b[0]);
+  const maximal=endpoints.at(-1),outside=inertia.outsideSpectrumLongPeriodCount;
+  const rank=specialVerticalMassRank({M});result.rank=rank;
+  need(rank.rankUpper!==null&&outside<=rank.rankUpper&&(rank.rank===null||outside<=rank.rank),'Kütle rankı/spektrum kesim sayımı çelişkisi');
+  // No later certified endpoint: still expose independent mass rank and
+  // the cutoff count, but never invent a prefix or a tail frequency bound.
+  if(!maximal&&!cp)return {...result,status:'RANK_ONLY_ROOT_INVENTORY',finiteRootCount:rank.rank,finiteInSpectrumCount:rank.rank===null?null:rank.rank-outside,possibleFiniteInSpectrumCountUpper:rank.rankUpper-outside,outsideSpectrumCount:outside,observedModeCount:modes.length,reason:'Son temsil edilen sayım ucu belirsiz; aralık aidiyeti ve yüksek frekans sınırı hesaplanmadı.'};
+  need(maximal&&cp&&cp.lambda===maximal[0]&&cp.negative===maximal[1].negative&&cp.lambda>plan.cutoffHigh&&int(cp.negative)&&cp.negative>=outside,'Son temsil edilen sayım ucu belirsiz');
+  const through=cp.negative-outside;
+  need(cp.negative<=rank.rankUpper&&(rank.rank===null||cp.negative<=rank.rank),'Kütle rankı/sayım çelişkisi');
+  const seen=new Set();
+  // A matched interval is an arithmetic occupancy match, not localization.
+  for(const b of inertia.brackets){
+   const h=ritz.filter(v=>b.modes.includes(v.sourceMode));
+   need(h.length===b.modes.length&&h.every(m=>m.lambda>b.lowerLambda&&m.lambda<b.upperLambda&&!seen.has(m.mode)),'Ritz aralık / ortak mod eşleşmesi');
+   h.forEach(m=>seen.add(m.mode));
+   const matched=b.status==='MATCHED_INTERVAL_MULTIPLICITY'&&b.lowerLambda>plan.cutoffHigh;
+   result.intervals.push({kind:'RITZ',lowerLambda:b.lowerLambda,upperLambda:b.upperLambda,representedCount:b.multiplicity,modeCount:h.length,matched,localized:false});
+  }
+  need(Array.isArray(recovery.gaps)&&recovery.gaps.length===plan.gaps.length,'Boşluk kayıt kapsamı');
+  for(const p of plan.gaps){
+   const r=recovery.gaps.find(v=>v.lowerLambda===p.lowerLambda&&v.upperLambda===p.upperLambda);
+   need(r&&r.multiplicity===p.multiplicity&&r.plannedStatus===p.status,'Boşluk sayımı/plan kimliği');
+   const h=gap.filter(v=>v.gapLower===p.lowerLambda&&v.gapUpper===p.upperLambda);
+   const matched=r.status==='MATCHED_GAP_MODES_DIAGNOSTIC';
+   need(matched?h.length===p.multiplicity&&r.recoveredCount===h.length&&h.every(m=>m.lambda>p.lowerLambda&&m.lambda<p.upperLambda&&r.modes.some(v=>v.mode===m.sourceMode)&&!seen.has(m.mode)):h.length===0,'Boşluk aralık / ortak mod eşleşmesi');
+   h.forEach(m=>seen.add(m.mode));
+   result.intervals.push({kind:'GAP',lowerLambda:p.lowerLambda,upperLambda:p.upperLambda,representedCount:p.multiplicity,modeCount:h.length,matched,localized:false});
+  }
+  need(seen.size===modes.length,'Ortak mod aralık aidiyeti eksik');
+  const matchedRoots=result.intervals.reduce((s,v)=>s+(v.matched&&v.upperLambda<=cp.lambda?v.representedCount:0),0);
+  const observedModesAboveCheckpoint=modes.filter(v=>v.lambda>cp.lambda).length;
+  need(matchedRoots<=through,'Ortak aralık çokluk aşımı');
+  const finiteRootCount=rank.intervalVerified?rank.rank:null,above=finiteRootCount===null?null:finiteRootCount-cp.negative;
+  const countOutsideMatchedIntervalsThroughCheckpoint=through-matchedRoots;
+  const tailPossible=above===null||above>0;
+  need(Array.isArray(parts)&&parts.length>0&&parts.length<=8333,'Yüksek frekans kesit kaynak sınırı');
+  // Separate cap for roots strictly above checkpoint, even when lower
+  // interval occupancy is incomplete. It does NOT bound those lower roots.
+  const records=tailPossible?parts.map(f=>{
+   let diagonal=null;try{diagonal=specialVerticalFrameDiagonal(f,operator(f))}catch(_){}
+   return {id:f.id,element:f.element,stations:['I','J'].map((at,i)=>({at,components:['N','Vy','Vz','T','My','Mz'].map((key,k)=>({key,unit:k<3?'kN':'kNm',highFrequencyBound:diagonal?specialVerticalHighFrequencyBound({profile,g,checkpointLambda:cp.lambda,physicalUpper,fullPhysicalUpper,localStiffnessDiagonal:diagonal[i*6+k]}):null}))}))};
+  }):[];
+  return {...result,status:'REPRESENTED_ROOT_INVENTORY',highestCheckpointLambda:cp.lambda,outsideSpectrumCount:outside,rootCountThroughCheckpoint:through,matchedIntervalRootCount:matchedRoots,countOutsideMatchedIntervalsThroughCheckpoint,finiteRootCount,finiteInSpectrumCount:finiteRootCount===null?null:finiteRootCount-outside,rootsAboveCheckpoint:above,possibleRootsAboveCheckpointUpper:rank.rankUpper-cp.negative,observedModesAboveCheckpoint,intervalInventoryClosesThroughCheckpoint:countOutsideMatchedIntervalsThroughCheckpoint===0,records};
  }catch(err){return {...result,reason:err.message}}
 }
 // Conditional reduction + physical-base beta on X/Y alone. Static S/H
@@ -16055,6 +16160,18 @@ const miniCadDynamicProduct=(()=>{
         const myUnified=u.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(c=>c.key==='My')})));
         const peak=myUnified.reduce((a,b)=>b.c.fullCqc>a.c.fullCqc?b:a);
         el('p','My Z CQC: '+peak.c.fullCqc.toFixed(3)+' kNm ('+peak.id+' / '+peak.at+') · aynı kesitte yalnız Ritz '+peak.c.ritzFullCqc.toFixed(3)+' kNm.',box);
+        const cv=u.coverage;
+        if(cv?.status==='REPRESENTED_ROOT_INVENTORY'){
+         const details=el('section','',box);details.dataset.specialVerticalCoverage='true';
+         el('p','Temsil edilen spektrum: '+(cv.finiteInSpectrumCount==null?'toplam kök sayısı belirsiz':cv.finiteInSpectrumCount+' sonlu kök')+' · son sayım ucuna kadar '+cv.rootCountThroughCheckpoint+' kök; eşleşen aralıklarda '+cv.matchedIntervalRootCount+' · eşleşen aralıklar dışında '+cv.countOutsideMatchedIntervalsThroughCheckpoint+' kök.',details);
+         el('p','Son sayım ucunun üzerinde '+(cv.rootsAboveCheckpoint==null?'en çok '+cv.possibleRootsAboveCheckpointUpper+' olası':cv.rootsAboveCheckpoint)+' kök; bu bölgede gözlenen '+cv.observedModesAboveCheckpoint+' mod (kütle rankı '+(cv.rank?.intervalVerified?'doğrulandı: '+cv.rank.rank:'belirsiz')+').',details);
+         const hb=cv.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,b:st.components.find(c=>c.key==='My').highFrequencyBound}))).filter(v=>v.b);
+         if(hb.length){const h=hb.reduce((a,b)=>b.b.fullUpper>a.b.fullUpper?b:a);
+          el('p','Yalnız yüksek frekans bölgesi T ≤ '+h.b.maxPeriodS.toFixed(4)+' s: My koşullu üst sınırı '+h.b.fullUpper.toFixed(3)+' kNm ('+h.id+' / '+h.at+', tüm kütle). Diğer eksik modları kapsamaz.',details);}
+         else if(cv.rootsAboveCheckpoint!==0)el('p','Yüksek frekans kuvvet sınırı hesaplanamadı.',details);
+        }else if(cv?.status==='RANK_ONLY_ROOT_INVENTORY'){
+         el('p','Temsil edilen spektrum: '+(cv.finiteInSpectrumCount==null?'en çok '+cv.possibleFiniteInSpectrumCountUpper+' olası':cv.finiteInSpectrumCount+' sonlu')+' kök · '+cv.observedModeCount+' gözlenen mod. Aralık aidiyeti ve yüksek frekans sınırı belirsiz.',box);
+        }else if(cv)el('p','Kök kapsamı doğrulanamadı: '+(cv.reason??cv.status),box);
         el('p','Ortak korelasyon yeniden hesaplandı; tüm modların kapsamı, kalan kuvvet hatası ve tasarım birleşimi doğrulanmadı.',box);
        }else if(u?.status==='BLOCKED')el('p','Ortak düşey mod kümesi engellendi: '+u.reason,section);
        const my=tm.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(v=>v.key==='My')})));

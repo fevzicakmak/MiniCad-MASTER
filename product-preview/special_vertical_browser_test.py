@@ -52,6 +52,7 @@ def main():
         expect(section).to_contain_text('yalnız boşluk My Z CQC')
 
         assert panel.locator('[data-special-vertical-unified]').count()==2
+        assert panel.locator('[data-special-vertical-coverage]').count()==2
         combination=panel.locator('[data-special-vertical-combination]')
         expect(combination).to_be_visible()
         expect(combination).to_contain_text('Yaklaşık EZ/G kullanılmaz')
@@ -96,6 +97,12 @@ def main():
             assert u['count']==len(u['modes'])==len(tm['modes'])+gr['recoveredCount']
             assert not any(u[k] for k in ('designAllowed','completeModeSetVerified','omittedStationForceBoundVerified','combinationTransferAllowed'))
             assert len(u['records'])==len(s['parts'])
+            cv=u['coverage']
+            assert cv['status']=='REPRESENTED_ROOT_INVENTORY',cv.get('reason')
+            assert cv['matchedIntervalRootCount']<=u['count']
+            assert cv['countOutsideMatchedIntervalsThroughCheckpoint']==cv['rootCountThroughCheckpoint']-cv['matchedIntervalRootCount']
+            assert not any(cv[k] for k in ('designAllowed','completeModeSetVerified','omittedStationForceBoundVerified','combinationTransferAllowed'))
+
             for gap in gr['gaps']:
                 if gap['status']!='MATCHED_GAP_MODES_DIAGNOSTIC': continue
                 assert len(gap['modes'])==gap['multiplicity'] and len(gap['records'])==len(s['parts'])

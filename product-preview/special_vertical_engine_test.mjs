@@ -256,6 +256,22 @@ const main=`{
    eq(u?.status==='UNIFIED_PARTIAL_SPECTRUM_DIAGNOSTIC','Unified diagnostic: '+u?.reason);
    eq(u.ritzCount===target.modes.length&&u.gapCount===recovered&&u.count===u.ritzCount+u.gapCount,'Unified mode inventory');
    eq(u.completeModeSetVerified===false&&u.omittedStationForceBoundVerified===false&&u.combinationTransferAllowed===false,'Unified locks');
+   const cv=u.coverage;
+   eq(cv?.status==='REPRESENTED_ROOT_INVENTORY','Unified count inventory: '+JSON.stringify({reason:cv?.reason,rank:cv?.rank?.reason}));
+   eq(cv.completeModeSetVerified===false&&cv.omittedStationForceBoundVerified===false&&cv.combinationTransferAllowed===false,'Count inventory locks');
+   eq(cv.rootCountThroughCheckpoint===target.inertia.largestVerifiedCheckpoint.inDomain&&cv.matchedIntervalRootCount===cv.intervals.filter(v=>v.matched&&v.upperLambda<=cv.highestCheckpointLambda).reduce((s,v)=>s+v.representedCount,0)&&cv.countOutsideMatchedIntervalsThroughCheckpoint===cv.rootCountThroughCheckpoint-cv.matchedIntervalRootCount,'Unified count occupancy');
+   eq(cv.rank.rankUpper>=cv.rootCountThroughCheckpoint&&cv.possibleRootsAboveCheckpointUpper>=0,'Mass rank count upper bound');
+   const cvRefs=allReferenceModes.filter(({v})=>v.lambda>cv.highestCheckpointLambda&&v.periodS<=3);
+   if(cv.rootsAboveCheckpoint!==null)eq(cv.rootsAboveCheckpoint>=cvRefs.length,'Rank tail below independent 40-mode subset');
+   let tailStationChecks=0;
+   for(const rec of cv.records){
+    const f=byPart.get(rec.id);eq(f?.element===sys.seed,'High frequency physical part');
+    const ref=cvRefs.map(({v,L,F})=>{const force=Array.from({length:4},(_,k)=>mv(f.axes,mv(f.Kglobal,f.dofs.map(id=>v.fullVector[id-1])).slice(k*3,k*3+3))).flat().map((x,j)=>j<6?-x:x),factor=Sa(v.periodS)*g/v.lambda;return {L:force.map(x=>x*factor*L),F:force.map(x=>x*factor*F)};});
+    for(const [i,st] of rec.stations.entries())for(const [k,c] of st.components.entries()){
+     const b=c.highFrequencyBound;eq(b&&b.scope==='CONDITIONAL_ABOVE_CHECKPOINT_ONLY'&&b.omittedStationForceBoundVerified===false,'High frequency conditional bound missing');
+     eq(ref.reduce((q,v)=>q+Math.abs(v.L[6*i+k]),0)<=b.localUpper+1e-6&&ref.reduce((q,v)=>q+Math.abs(v.F[6*i+k]),0)<=b.fullUpper+1e-6,'Independent 40-mode high frequency bound exceeded');tailStationChecks+=2;
+    }
+   }
    const unifiedRefs=[...referenceModes,...gr.gaps.filter(g=>g.status==='MATCHED_GAP_MODES_DIAGNOSTIC').flatMap(g=>allReferenceModes.filter(({v})=>v.lambda>g.lowerLambda&&v.lambda<g.upperLambda))].sort((a,b)=>a.v.lambda-b.v.lambda);
    eq(unifiedRefs.length===u.modes.length,'Unified independent mode count');
    for(const [i,m] of u.modes.entries())close(m.lambda,unifiedRefs[i].v.lambda,1e-6);
@@ -277,7 +293,7 @@ const main=`{
     }
    }
    const gapSummary={plannedCounts:[gp.lowCount,gp.highCount],recoveredCount:recovered,gapStationChecks,intervals:gr.gaps.map(v=>({lowerLambda:v.lowerLambda,upperLambda:v.upperLambda,status:v.status,modes:v.modes?.map(m=>({lambda:m.lambda,periodS:m.periodS,gammaFull:m.gammaFull,gammaLocal:m.gammaLocal})),maxMy:v.records?.length?Math.max(...v.records.flatMap(p=>p.stations.flatMap(st=>st.components.filter(c=>c.key==='My').map(c=>c.fullCqc)))):null}))};
-   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{unified:{count:u.count,ritzCount:u.ritzCount,gapCount:u.gapCount,localRatio:u.observedLocalMassRatio,fullPhysicalRatio:u.observedFullPhysicalMassRatio,unifiedStationChecks,maxMassCross:u.maxMassCross,maxStiffnessCross:u.maxStiffnessCross},gapRecovery:gapSummary,inertia:target.inertia,independentInertiaChecks:checkedCounts,reducedDofs:d.reducedDofs,status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,clusters:target.clusters,matchedClusterCount:target.matchedClusterCount,conditionalBoundComponents:boundCount,largestIndependentAbsoluteSumToBoundRatio:maxBoundRatio,maxMyFullUpper,independentChecks:count-beforeTargetCount}});
+   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{coverage:{finiteInSpectrumCount:cv.finiteInSpectrumCount,rank:cv.rank.rank,rootsAboveCheckpoint:cv.rootsAboveCheckpoint,matchedIntervalRootCount:cv.matchedIntervalRootCount,rootCountThroughCheckpoint:cv.rootCountThroughCheckpoint,countOutsideMatchedIntervalsThroughCheckpoint:cv.countOutsideMatchedIntervalsThroughCheckpoint,possibleRootsAboveCheckpointUpper:cv.possibleRootsAboveCheckpointUpper,maxPeriodS:cv.records[0]?.stations[0]?.components[0]?.highFrequencyBound?.maxPeriodS,tailStationChecks},unified:{count:u.count,ritzCount:u.ritzCount,gapCount:u.gapCount,localRatio:u.observedLocalMassRatio,fullPhysicalRatio:u.observedFullPhysicalMassRatio,unifiedStationChecks,maxMassCross:u.maxMassCross,maxStiffnessCross:u.maxStiffnessCross},gapRecovery:gapSummary,inertia:target.inertia,independentInertiaChecks:checkedCounts,reducedDofs:d.reducedDofs,status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,clusters:target.clusters,matchedClusterCount:target.matchedClusterCount,conditionalBoundComponents:boundCount,largestIndependentAbsoluteSumToBoundRatio:maxBoundRatio,maxMyFullUpper,independentChecks:count-beforeTargetCount}});
   }
   eq(doc.specialVertical.gapGlobalSearches?.length>=2&&doc.specialVertical.gapGlobalSearches.length<=4&&doc.specialVertical.gapGlobalSearches.every(v=>v.status==='SOLVED'),'Shared bounded global search cache');
   // Re-solve the two literal S/H load cases on the original physical mesh.
