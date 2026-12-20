@@ -65,6 +65,12 @@ jobs:
       - run: node product-preview/special_vertical_prefix_test.mjs
       - run: node product-preview/geometric_second_order_test.mjs R1
       - run: node product-preview/geometric_second_order_test.mjs W2-offset
+      - run: node product-preview/stability_diagnostic_test.mjs
+      - run: node product-preview/iterative_geometric_test.mjs R1 .01
+      - run: node product-preview/iterative_geometric_test.mjs W2-offset .01
+      - run: node product-preview/iterative_geometric_test.mjs R1 2.4
+      - run: node product-preview/iterative_geometric_test.mjs R1 3
+      - run: node product-preview/iterative_geometric_test.mjs W2-offset 3
       - run: node product-preview/special_vertical_scaled_test.mjs
       - run: node product-preview/special_vertical_eccentric_test.mjs
       - run: node product-preview/special_vertical_engine_test.mjs Long

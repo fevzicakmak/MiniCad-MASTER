@@ -1,12 +1,13 @@
 // Active G+Q prestress, single signed elastic modal inertia increments.
 // No nonlinear iteration, design combination, stability certification or lock release.
-const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,contactPattern})=>{
+const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,contactPattern,iterate=false})=>{
  const need=(v,m)=>{if(!v)throw Error(m)},finite=Number.isFinite,
   norm=x=>Math.sqrt(x.reduce((s,v)=>s+v*v,0)),rel=(a,b)=>norm(a.map((v,i)=>v-b[i]))/Math.max(1e-12,norm(a),norm(b)),
   mv=(A,x)=>A.map(r=>r.reduce((s,v,i)=>s+v*x[i],0));
  const identity={...locks,...req,designAllowed:false,stabilityVerified:false,normativeSecondOrderVerified:false,geometricNonlinearSolvePerformed:false,actionMagnificationApplied:false};
  const scope='Sabit G+Q öngerilmesi ve temas teğeti; X/Y baskın tutulan tek modun işaretli azaltılmamış elastik atalet artımı. Çubuk/kabuk başlangıç gerilmesi rijitliği; malzeme kesit artımları ve geometrik düğüm kuvvetleri ayrı. Tam modal birleşim, yük birleşimi, değişen öngerilme/temas iterasyonu veya tasarım değildir.';
- const fail=reason=>({...identity,scope,status:'BLOCKED',reason,cases:[]});
+ let stability={...identity,status:'NOT_REQUESTED'};
+ const fail=reason=>({...identity,scope,status:'BLOCKED',reason,cases:[],stability});
  try{
   const N=d.fullDofs,n=d.reducedDofs;
   need(Object.values(locks).every(v=>v===false)&&base.realDesignAllowed===false&&base.modelHash===req.modelHash&&base.inputHash===req.inputHash&&base.weights?.G===1&&base.weights?.Q===1&&base.equilibriumError<1e-7,'Güncel dengeli G+Q tabanı gerekli');
@@ -37,6 +38,7 @@ const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,cont
   const geo=shell63rCombined(d,{frames,shells}),K=sparse63eRows(d.K,n),G=sparse63eRows(geo,n),S=Array.from(K,(r,i)=>1/Math.sqrt(r.get(i)));
   need(S.every(v=>finite(v)&&v>0),'Elastik rijitlik köşegeni');
   const A=K.map((r,i)=>{const z=new Map(r);for(const [j,v] of G[i])z.set(j,(z.get(j)||0)+v);return z});
+  if(iterate)stability=geometricStabilityDiagnostic({K,G,locks});
   const budget={work:0,limit:240000000,stored:0,factors:0,peak:0};
   const factor=B=>contact61rFactor(B.map((r,i)=>new Map([...r].map(([j,v])=>[j,v*S[i]*S[j]]))),0,budget);
   const f0=factor(K),f1=factor(A);need(f0&&f1,'Elastik veya öngerilmeli rijitlik pozitif LDL pivot denetiminden geçmedi');
@@ -60,13 +62,14 @@ const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,cont
    for(const sign of [-1,1]){
     const first=u0.map(v=>sign*v),second=u1.map(v=>sign*v),changes=contact.pattern.filter(([id,,state])=>[first,second].some(u=>{const down=-(base.displacements[id-1]+u[id-1]);return Math.abs(down)<=1e-8||(down>0)!==(state==='COMPRESSION')})).map(v=>v[0]);
     const firstMaxM=maxU(first,k),secondMaxM=maxU(second,k);
-    const record={axis,sign,mode:m.mode,periodS:m.periodS,SaG:sa.SaG,effectiveMassT:m.effectiveMassT[k],elasticError,residual0,residual1,localResidual,contactChanges:changes};
+    const iterative=iterate?iterativeGeometricIncrement({d,r,p,base,contact,parts,frames,shells,K,S,F,axis:k,sign,locks,req}):null;
+    const record={axis,sign,iterative,mode:m.mode,periodS:m.periodS,SaG:sa.SaG,effectiveMassT:m.effectiveMassT[k],elasticError,residual0,residual1,localResidual,contactChanges:changes};
     if(changes.length){cases.push({...record,status:'CONTACT_CHANGE_REJECTED'});continue}
     need(firstMaxM>0&&finite(secondMaxM),'Öteleme artımı');
     cases.push({...record,status:'FIXED_PRESTRESS_INCREMENT',firstMaxM,secondMaxM,displacementRatio:secondMaxM/firstMaxM,
      firstFull:first,secondFull:second,parts:parts.map(({f,op,H})=>{const a=f.dofs.map(i=>first[i-1]),b=f.dofs.map(i=>second[i-1]);return {id:f.id,element:f.element,kind:f.kind,order:op.order,units:op.units,firstMaterial:op.evaluate(a).values,secondMaterial:op.evaluate(b).values,geometricGlobal:mv(H,b)}})});
    }
   }
-  return {...identity,scope,status:cases.some(c=>c.status==='FIXED_PRESTRESS_INCREMENT')?'FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC':'CONTACT_CHANGE_REJECTED',contactHash:contact.hash,frameCount:frames.length,shellCount:shells.length,geometricEntries:geo.length,minScaledElasticPivot:f0.min,minScaledPrestressedPivot:f1.min,cases};
+  return {...identity,scope,status:cases.some(c=>c.status==='FIXED_PRESTRESS_INCREMENT')?'FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC':'CONTACT_CHANGE_REJECTED',contactHash:contact.hash,frameCount:frames.length,shellCount:shells.length,geometricEntries:geo.length,minScaledElasticPivot:f0.min,minScaledPrestressedPivot:f1.min,stability,cases};
  }catch(err){return fail(err.message)}
 };

@@ -14649,15 +14649,216 @@ function specialVerticalGlobalPrefixDiagnostic({d,solveGlobal,profile,g,parts,op
  }catch(err){return {...result,reason:err.message}}
 }
 
+// Bounded frozen-prestress stability diagnostic. For represented symmetric K,G,
+// positive K and K+s1*G imply positive definiteness for every 0<=s<=s1
+// by convexity. A strictly negative inertia direction at s2 proves that the
+// first loss lies below s2; it cannot regain positive definiteness as s grows.
+// Use the existing outward-rounded inertia count, NEVER a failed numerical
+// factor as evidence of instability. No physical buckling/design certification.
+function geometricStabilityDiagnostic({K,G,dimension,locks={},maxScale=256,maxChecks=10,workLimit=16000000,relativeTolerance=.02}={}){
+ const finite=Number.isFinite,need=(v,m)=>{if(!v)throw Error(m)};
+ const safety={...Object.fromEntries(Object.keys(locks??{}).map(k=>[k,false])),designAllowed:false,realDesignAllowed:false,dynamicDesignAllowed:false,rcDesignAllowed:false,combinationTransferAllowed:false,stabilityVerified:false,normativeSecondOrderVerified:false,localBucklingVerified:false,globalBucklingVerified:false,geometricNonlinearSolvePerformed:false};
+ const scope='Temsil edilen indirgenmiş K + s Kg kaleminin sabit öngerilme/temas doğrultusunda aralık hesabıyla pozitif tanımlılık kaybı. Ölçek bütün geometrik rijitliğe uygulanır; gerçek yük artırımı, temas değişimi, yerel/global burkulma, kapasite veya normatif tasarım onayı değildir.';
+ const blank=(reason,status='UNRESOLVED_FROZEN_PRESTRESS')=>({...safety,scope,status,reason,dimension:null,intervalVerified:false,current:{scale:1,status:'UNRESOLVED',negative:null,positive:null,intervalVerified:false},bracket:null,checks:[],work:0});
+ try{
+  need(locks&&typeof locks==='object'&&Object.values(locks).every(v=>v===false),'Güvenlik kilidi açık.');
+  need(finite(maxScale)&&maxScale>=1&&maxScale<=1e4&&Number.isInteger(maxChecks)&&maxChecks>=2&&maxChecks<=40&&Number.isSafeInteger(workLimit)&&workLimit>=1&&workLimit<=100000000&&finite(relativeTolerance)&&relativeTolerance>=1e-6&&relativeTolerance<=.5,'Stabilite arama/bütçe sınırı.');
+  const n=dimension??(K?.length&&K[0] instanceof Map?K.length:null);
+  need(Number.isInteger(n)&&n>=1&&n<=2400,'Aralık stabilite boyut sınırı (1–2400 indirgenmiş DOF).');
+  // Copy only for upper-list inputs or sign reversal. Do not mutate either source.
+  function rows(A){
+   need(Array.isArray(A),'Stabilite matris girdisi.');
+   if(A.length===n&&A.every(r=>r instanceof Map))return A;
+   const R=Array.from({length:n},()=>new Map());
+   need(A.length<=300000,'Stabilite üst matris sınırı.');
+   for(const t of A){need(Array.isArray(t)&&t.length===3,'Üst matris kaydı.');const [i,j,v]=t;
+    need(Number.isInteger(i)&&Number.isInteger(j)&&i>=1&&j>=i&&j<=n&&finite(v)&&!R[i-1].has(j-1),'Üst matris indeks/değer/tekrar.');
+    R[i-1].set(j-1,v);R[j-1].set(i-1,v);}
+   return R;
+  }
+  const KR=rows(K),GR=rows(G);
+  let zeroGeometric=true;
+  for(const [a,geo] of [[KR,false],[GR,true]]){
+   let count=0;
+   for(let i=0;i<n;i++){
+    need(a[i] instanceof Map,'Seyrek satır girdisi.');
+    if(!geo)need(finite(a[i].get(i))&&a[i].get(i)>0,'Pozitif elastik köşegen gerekli.');
+    for(const [j,v] of a[i]){
+     need(Number.isInteger(j)&&j>=0&&j<n&&finite(v)&&v===(a[j].get(i)??0)&&++count<=600000,'Seyrek simetri/değer/kaynak sınırı.');
+     if(geo&&v!==0)zeroGeometric=false;
+    }
+   }
+  }
+  const M=GR.map(r=>new Map([...r].map(([i,v])=>[i,-v]))),budget={work:0,limit:workLimit},checks=[];
+  const cache=new Map();let lower=null,upper=null;
+  const unresolved=(scale,reason)=>({scale,status:'UNRESOLVED',negative:null,positive:null,intervalVerified:false,reason});
+  function evaluate(scale){
+   if(cache.has(scale))return cache.get(scale);
+   if(checks.length>=maxChecks||budget.work>=budget.limit)return unresolved(scale,'Aralık arama bütçesi.');
+   const result=specialVerticalInertiaCount({K:KR,M,shift:scale,budget,scaling:'shift-aware'});
+   let check;
+   if(result.status==='INTERVAL_COUNT'&&result.intervalVerified===true&&Number.isInteger(result.negative)&&Number.isInteger(result.positive)&&result.negative>=0&&result.positive>=0&&result.negative+result.positive===n){
+    check={scale,status:result.negative===0?'POSITIVE_DEFINITE':'NEGATIVE_DIRECTIONS',negative:result.negative,positive:result.positive,intervalVerified:true,minimumPivotMargin:result.minimumPivotMargin,work:result.work};
+    if(result.negative===0)lower=lower===null?scale:Math.max(lower,scale);else upper=upper===null?scale:Math.min(upper,scale);
+   }else check={...unresolved(scale,result.reason||'Inertia çözülmedi.'),work:result.work??null};
+   checks.push(check);cache.set(scale,check);return check;
+  }
+  const result=(status,reason,current,intervalVerified,bracket=null)=>({...safety,scope,status,reason,dimension:n,maxScale,maxChecks,relativeTolerance,workLimit,work:budget.work,intervalVerified,zeroGeometric,current,bracket,checks});
+  const elastic=evaluate(0);
+  if(elastic.status!=='POSITIVE_DEFINITE'){
+   return result(elastic.status==='NEGATIVE_DIRECTIONS'?'ELASTIC_K_NOT_POSITIVE':'UNRESOLVED_FROZEN_PRESTRESS','s=0 elastik referansının pozitif tanımlılığı doğrulanmadı.',unresolved(1,'Pozitif elastik başlangıç gerekli.'),false);
+  }
+  if(zeroGeometric){
+   const current={...elastic,scale:1,derivedFromScale:0};
+   return result('NO_LOSS_FOR_ZERO_GEOMETRIC_MATRIX','Kg tam sıfır; temsil edilen kalem s ile değişmez.',current,true,{lowerScale:maxScale,upperScale:null,lowerStrict:true,upperStrict:false});
+  }
+  // For the larger product pencil, check the horizon and one midpoint
+  // before s=1: if a larger positive scale is proved, convexity gives
+  // the current positive tangent for free. Otherwise test s=1 directly.
+  if(n>=100&&maxScale>1&&maxChecks>=3){
+   evaluate(maxScale);
+   if(upper!==null&&maxChecks>=4)evaluate((1+maxScale)/2);
+  }
+  let current;
+  if(lower!==null&&lower>1)current={scale:1,status:'POSITIVE_DEFINITE',negative:0,positive:n,intervalVerified:true,derivedFromScale:lower};
+  else if(upper!==null&&upper<1)current={scale:1,status:'NEGATIVE_DIRECTION_EXISTS',negative:null,positive:null,intervalVerified:true,inertiaCountVerified:false,derivedFromScale:upper};
+  else current=evaluate(1);
+  // Check the bounded horizon if a negative endpoint is not yet established.
+  if(maxScale>1&&upper===null&&lower!==maxScale)evaluate(maxScale);
+  // If the cap was nonsingular and negative, bisection tightens the bound.
+  // At an unresolved midpoint (including an exact singular root) try one
+  // point on each side. Those unknown points do NOT become bounds.
+  while(upper!==null&&lower!==null&&upper>lower&&upper-lower>relativeTolerance*Math.max(upper,1e-12)&&checks.length<maxChecks&&budget.work<budget.limit){
+   let progress=false;
+   const lo=lower,hi=upper;
+   for(const ratio of [.5,.375,.625]){
+    const scale=lo+(hi-lo)*ratio;
+    if(!(scale>lower&&scale<upper)||cache.has(scale)||checks.length>=maxChecks||budget.work>=budget.limit)continue;
+    const c=evaluate(scale);
+    if(c.intervalVerified){progress=true;break;}
+   }
+   if(!progress)break;
+  }
+  // Infer *sign possibility only* from demonstrated convexity of the pencil
+  // or persistence of a strictly negative Rayleigh direction at larger s.
+  // Do not invent an inertia count on an unevaluated/uncertain endpoint.
+  if(current.status==='UNRESOLVED'){
+   if(lower!==null&&lower>1)current={...current,status:'POSITIVE_DEFINITE',negative:0,positive:n,intervalVerified:true,derivedFromScale:lower};
+   else if(upper!==null&&upper<1)current={...current,status:'NEGATIVE_DIRECTION_EXISTS',intervalVerified:true,inertiaCountVerified:false,derivedFromScale:upper};
+  }
+  if(upper!==null&&lower!==null&&lower<upper)return result('BRACKETED_FROZEN_PRESTRESS_LOSS','Pozitif ve kesin negatif yön gösteren uçlar arasında temsil edilen ilk kayıp.',current,true,{lowerScale:lower,upperScale:upper,lowerStrict:true,upperStrict:true,relativeWidth:(upper-lower)/upper});
+  if(lower===maxScale)return result('NO_LOSS_THROUGH_LIMIT','Belirtilen son ölçeğe kadar temsil edilen kalem pozitif tanımlı; ötesi araştırılmadı.',current,true,{lowerScale:lower,upperScale:null,lowerStrict:true,upperStrict:false});
+  return result('PARTIAL_FROZEN_PRESTRESS_CHECK','Sonlu arama içinde negatif yönlü üst uç doğrulanamadı.',current,lower!==null,{lowerScale:lower,upperScale:null,lowerStrict:lower!==null,upperStrict:false});
+ }catch(err){return blank(err.message)}
+}
+
+// Reference-geometry incremental secant equilibrium after the remeshed G+Q
+// base. This is not an energy-consistent large-displacement tangent.
+const iterativeGeometricIncrement=({d,r,p,base,contact,parts,frames,shells,K,S,F,axis,sign,locks,req})=>{
+ const identity={...locks,...req,designAllowed:false,stabilityVerified:false,normativeSecondOrderVerified:false,geometricNonlinearSolvePerformed:false,actionMagnificationApplied:false};
+ const scope='G+Q doğrusal tabanı üzerine adımlı, sabit referans geometrili Kmat·q + Kg(N0+ΔN(q))·q + ΔRtemas(q) = f; güncellenen elastik öngerilme ve tek yönlü düşey yay. Tutarlı büyük yer değiştirme teğeti, tam deprem birleşimi veya tasarım değildir.';
+ const need=(v,m)=>{if(!v)throw Error(m)},finite=Number.isFinite,norm=x=>Math.sqrt(x.reduce((s,v)=>s+v*v,0)),rel=(a,b)=>norm(a.map((v,i)=>v-b[i]))/Math.max(1e-12,norm(a),norm(b)),mv=(A,x)=>A.map(r=>r.reduce((s,v,i)=>s+v*x[i],0));
+ const n=d.reducedDofs,N=d.fullDofs,history=[],attempts=[];
+ const budget={work:0,limit:240000000,stored:0,factors:0,peak:0};
+ let evaluations=0,acceptedScale=0,maxContactChanges=0;
+ const failure=reason=>({...identity,scope,status:'BLOCKED',axis,sign,reason,acceptedScale,history,attempts,evaluations,factorizations:budget.factors});
+ try{
+  need(Object.values(locks).every(v=>v===false)&&[0,1].includes(axis)&&[-1,1].includes(sign)&&n<=4200&&N<=18000&&parts.length<=1200&&F.length===n&&F.every(finite)&&norm(F)>1e-12,'İteratif ağ/yük kaynak sınırı');
+  need(K.length===n&&S.length===n&&S.every(v=>finite(v)&&v>0)&&contact.pattern.length>0,'Taban teğeti/temas kapsamı');
+  const lift=q=>d.T.map(row=>row.reduce((s,[j,c])=>s+c*q[j],0)),reduce=x=>{const y=Array(n).fill(0);d.T.forEach((row,i)=>row.forEach(([j,c])=>y[j]+=c*x[i]));return y};
+  const copy=A=>A.map(r=>new Map(r)),add=(A,B)=>{B.forEach((r,i)=>{for(const [j,v] of r)A[i].set(j,(A[i].get(j)||0)+v)});return A};
+  const spring=(A,id,v)=>{for(const [i,a] of d.T[id-1])for(const [j,b] of d.T[id-1])A[i].set(j,(A[i].get(j)||0)+v*a*b)};
+  // Use the actual physical material assembly, rather than assuming contact
+  // terms can be safely subtracted from a badly scaled tangent.
+  const material=sparse63eRows(rigid68ur.project(N,d.T.map(row=>new Map(row)),p.m.upper).upper,n),initial=copy(material);
+  for(const [id,k,state] of contact.pattern){need(finite(k)&&k>0,'Yay rijitliği');if(state==='COMPRESSION')spring(initial,id,k)}
+  need(initial.every((row,i)=>new Set([...row.keys(),...K[i].keys()]).size<100000&&[...new Set([...row.keys(),...K[i].keys()])].every(j=>Math.abs((row.get(j)||0)-(K[i].get(j)||0))*S[i]*S[j]<1e-8)),'Bağımsız taban rijitlik montajı');
+  const fr=new Map(frames.map(f=>[f.id,f])),sh=new Map(shells.map(f=>[f.id,f]));
+  need(fr.size+sh.size===parts.length,'Öngerilme parça kimliği');
+  const scaleF=F.map(v=>sign*v);
+  function evaluate(q,loadFactor){
+   need(++evaluations<=180&&q.length===n&&q.every(finite),'İteratif değerlendirme bütçesi/vektör');
+   const u=lift(q),st={frames:[],shells:[]},states=[],offset=Array(N).fill(0),totalU=base.displacements.map((v,i)=>v+u[i]);
+   for(const {f,op} of parts){
+    const x=f.dofs.map(i=>u[i-1]),v=op.evaluate(x).values;
+    if(f.kind==='frame'){const f0=fr.get(f.id);need(f0,'Çubuk öngerilme kimliği');st.frames.push({...f0,N0:f0.N0+v[0][0],N1:f0.N1+v[1][0]})}
+    else {const f0=sh.get(f.id);need(f0,'Kabuk öngerilme kimliği');const N0=v[0].slice(0,3);need(v.every(w=>rel(w.slice(0,3),N0)<1e-8),'Membran artımı sabit değil');st.shells.push({...f0,N:f0.N.map((z,i)=>z+N0[i])})}
+   }
+   const G=sparse63eRows(shell63rCombined(d,st),n),A=add(copy(material),G);
+   for(const [id,k,state] of contact.pattern){
+    const ub=base.displacements[id-1],ut=totalU[id-1],active=ut<0,was=state==='COMPRESSION';
+    const freeGapM=Math.max(0,ut),compressionKN=-k*Math.min(0,ut);
+    need([ut,freeGapM,compressionKN].every(finite)&&freeGapM>=0&&compressionKN>=0,'Temas tamamlayıcılığı');
+    if(active)spring(A,id,k);
+    offset[id-1]=k*((active?ub:0)-Math.min(ub,0));
+    states.push({dof:id,active,was,freeGapM,compressionKN,nearBoundary:Math.abs(ut)<=1e-8});
+   }
+   const off=reduce(offset),target=scaleF.map(v=>v*loadFactor),left=Array.from(sparse63eMV(A,q),(v,i)=>v+off[i]),rhs=target.map((v,i)=>v-off[i]),residual=rel(left,target);
+   need(finite(residual)&&rhs.every(finite),'İteratif denge sonlu değil');
+   return {q,u,totalU,st,A,states,off,rhs,target,residual};
+  }
+  function factor(A){
+   const f=contact61rFactor(A.map((row,i)=>new Map([...row].map(([j,v])=>[j,v*S[i]*S[j]]))),0,budget);
+   need(f,'Öngerilmeli/temas sekantı pozitif pivot denetiminden geçmedi');return f;
+  }
+  function localAudit(z){
+   const f1=new Map(z.st.frames.map(f=>[f.id,f])),s1=new Map(z.st.shells.map(f=>[f.id,f])),global=Array(N).fill(0);
+   for(const {f,op} of parts){
+    const x=f.dofs.map(i=>z.u[i-1]),v=op.evaluate(x).global,b=f.kind==='frame'?f1.get(f.id):s1.get(f.id);
+    const H=f.kind==='frame'?pdelta63qGeo(b,b.N0,b.N1):shell63rGeo(b.xyz,b.N),w=mv(H,x);
+    f.dofs.forEach((id,i)=>global[id-1]+=v[i]+w[i]);
+   }
+   for(const h of r.horizontal){const k=h.kKNperM??h.k;need(finite(k)&&k>=0&&Number.isInteger(h.dof)&&h.dof>=1&&h.dof<=N,'Yatay yay');global[h.dof-1]+=k*z.u[h.dof-1]}
+   for(const [id,k] of contact.pattern)global[id-1]+=k*(Math.min(z.totalU[id-1],0)-Math.min(base.displacements[id-1],0));
+   return rel(reduce(global),z.target);
+  }
+  function step(q,loadFactor){
+   let z=evaluate(q,loadFactor),its=0;
+   for(;its<16&&z.residual>5e-8;its++){
+    const f=factor(z.A),x=contact61rBack(f,z.rhs.map((v,i)=>v*S[i]));
+    need(x,'İteratif sekant çözümü');
+    const next=Array.from(x,(v,i)=>v*S[i]),delta=next.map((v,i)=>v-z.q[i]);
+    let best=null;
+    for(const a of [1,.5,.25,.125]){
+     const trial=evaluate(z.q.map((v,i)=>v+a*delta[i]),loadFactor);
+     if(trial.residual<z.residual*(1-1e-5)||trial.residual<=5e-8){best=trial;break}
+    }
+    need(best,'Artım kalanı azalmadı');z=best;
+   }
+   need(z.residual<=5e-8,'Artım yakınsamadı: '+z.residual);
+   const check=factor(z.A),audit=localAudit(z);need(audit<=5e-7,'Bağımsız fiziksel kuvvet dengesi: '+audit);
+   const changes=z.states.filter(v=>v.active!==v.was).length;
+   return {z,record:{loadFactor,iterations:its,residual:z.residual,localResidual:audit,active:z.states.filter(v=>v.active).length,changed:changes,nearBoundary:z.states.filter(v=>v.nearBoundary).length,minScaledSecantPivot:check.min}};
+  }
+  let q=Array(n).fill(0),increment=.25,final;
+  while(acceptedScale<1-1e-12){
+   need(history.length<16&&attempts.length<24,'Yük artımı bütçesi');
+   const target=Math.min(1,acceptedScale+increment);
+   try{
+    const result=step(q,target);q=result.z.q;final=result.z;acceptedScale=target;history.push(result.record);
+    maxContactChanges=Math.max(maxContactChanges,result.record.changed);increment=Math.min(.25,increment*2);attempts.push({target,status:'ACCEPTED'});
+   }catch(err){
+    attempts.push({target,status:'RETRY_REJECTED',reason:err.message});increment/=2;
+    need(increment>=.03125&&budget.work<budget.limit&&evaluations<180,'Yük artımı yakınsamadı: '+err.message);
+   }
+  }
+  need(final&&acceptedScale===1&&history.at(-1).localResidual<=5e-7,'Tam yük artımı tamamlanmadı');
+  const maxM=final.u.reduce((v,x,i)=>d.translationAxes[i]===axis?Math.max(v,Math.abs(x)):v,0);
+  need(finite(maxM)&&maxM>0,'Son artım ötelemesi');
+  return {...identity,scope,status:'CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT',axis,sign,acceptedScale,history,attempts,evaluations,factorizations:budget.factors,maxM,maxContactChanges,finalContactChanges:final.states.filter(v=>v.active!==v.was).map(v=>v.dof),nearContactBoundaryCount:final.states.filter(v=>v.nearBoundary).length,finalContact:final.states,incrementFull:final.u,framePrestress:final.st.frames.map(f=>({id:f.id,N0:f.N0,N1:f.N1})),shellPrestress:final.st.shells.map(f=>({id:f.id,N:f.N})),incrementalEquilibriumVerified:true,largeDisplacementTangentVerified:false,contactComplementarityVerified:true};
+ }catch(err){return failure(err.message)}
+};
+
 // Active G+Q prestress, single signed elastic modal inertia increments.
 // No nonlinear iteration, design combination, stability certification or lock release.
-const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,contactPattern})=>{
+const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,contactPattern,iterate=false})=>{
  const need=(v,m)=>{if(!v)throw Error(m)},finite=Number.isFinite,
   norm=x=>Math.sqrt(x.reduce((s,v)=>s+v*v,0)),rel=(a,b)=>norm(a.map((v,i)=>v-b[i]))/Math.max(1e-12,norm(a),norm(b)),
   mv=(A,x)=>A.map(r=>r.reduce((s,v,i)=>s+v*x[i],0));
  const identity={...locks,...req,designAllowed:false,stabilityVerified:false,normativeSecondOrderVerified:false,geometricNonlinearSolvePerformed:false,actionMagnificationApplied:false};
  const scope='Sabit G+Q öngerilmesi ve temas teğeti; X/Y baskın tutulan tek modun işaretli azaltılmamış elastik atalet artımı. Çubuk/kabuk başlangıç gerilmesi rijitliği; malzeme kesit artımları ve geometrik düğüm kuvvetleri ayrı. Tam modal birleşim, yük birleşimi, değişen öngerilme/temas iterasyonu veya tasarım değildir.';
- const fail=reason=>({...identity,scope,status:'BLOCKED',reason,cases:[]});
+ let stability={...identity,status:'NOT_REQUESTED'};
+ const fail=reason=>({...identity,scope,status:'BLOCKED',reason,cases:[],stability});
  try{
   const N=d.fullDofs,n=d.reducedDofs;
   need(Object.values(locks).every(v=>v===false)&&base.realDesignAllowed===false&&base.modelHash===req.modelHash&&base.inputHash===req.inputHash&&base.weights?.G===1&&base.weights?.Q===1&&base.equilibriumError<1e-7,'Güncel dengeli G+Q tabanı gerekli');
@@ -14688,6 +14889,7 @@ const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,cont
   const geo=shell63rCombined(d,{frames,shells}),K=sparse63eRows(d.K,n),G=sparse63eRows(geo,n),S=Array.from(K,(r,i)=>1/Math.sqrt(r.get(i)));
   need(S.every(v=>finite(v)&&v>0),'Elastik rijitlik köşegeni');
   const A=K.map((r,i)=>{const z=new Map(r);for(const [j,v] of G[i])z.set(j,(z.get(j)||0)+v);return z});
+  if(iterate)stability=geometricStabilityDiagnostic({K,G,locks});
   const budget={work:0,limit:240000000,stored:0,factors:0,peak:0};
   const factor=B=>contact61rFactor(B.map((r,i)=>new Map([...r].map(([j,v])=>[j,v*S[i]*S[j]]))),0,budget);
   const f0=factor(K),f1=factor(A);need(f0&&f1,'Elastik veya öngerilmeli rijitlik pozitif LDL pivot denetiminden geçmedi');
@@ -14711,14 +14913,15 @@ const geometricSecondOrderDiagnostic=({r,d,p,base,e,sp,g,req,locks,operator,cont
    for(const sign of [-1,1]){
     const first=u0.map(v=>sign*v),second=u1.map(v=>sign*v),changes=contact.pattern.filter(([id,,state])=>[first,second].some(u=>{const down=-(base.displacements[id-1]+u[id-1]);return Math.abs(down)<=1e-8||(down>0)!==(state==='COMPRESSION')})).map(v=>v[0]);
     const firstMaxM=maxU(first,k),secondMaxM=maxU(second,k);
-    const record={axis,sign,mode:m.mode,periodS:m.periodS,SaG:sa.SaG,effectiveMassT:m.effectiveMassT[k],elasticError,residual0,residual1,localResidual,contactChanges:changes};
+    const iterative=iterate?iterativeGeometricIncrement({d,r,p,base,contact,parts,frames,shells,K,S,F,axis:k,sign,locks,req}):null;
+    const record={axis,sign,iterative,mode:m.mode,periodS:m.periodS,SaG:sa.SaG,effectiveMassT:m.effectiveMassT[k],elasticError,residual0,residual1,localResidual,contactChanges:changes};
     if(changes.length){cases.push({...record,status:'CONTACT_CHANGE_REJECTED'});continue}
     need(firstMaxM>0&&finite(secondMaxM),'Öteleme artımı');
     cases.push({...record,status:'FIXED_PRESTRESS_INCREMENT',firstMaxM,secondMaxM,displacementRatio:secondMaxM/firstMaxM,
      firstFull:first,secondFull:second,parts:parts.map(({f,op,H})=>{const a=f.dofs.map(i=>first[i-1]),b=f.dofs.map(i=>second[i-1]);return {id:f.id,element:f.element,kind:f.kind,order:op.order,units:op.units,firstMaterial:op.evaluate(a).values,secondMaterial:op.evaluate(b).values,geometricGlobal:mv(H,b)}})});
    }
   }
-  return {...identity,scope,status:cases.some(c=>c.status==='FIXED_PRESTRESS_INCREMENT')?'FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC':'CONTACT_CHANGE_REJECTED',contactHash:contact.hash,frameCount:frames.length,shellCount:shells.length,geometricEntries:geo.length,minScaledElasticPivot:f0.min,minScaledPrestressedPivot:f1.min,cases};
+  return {...identity,scope,status:cases.some(c=>c.status==='FIXED_PRESTRESS_INCREMENT')?'FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC':'CONTACT_CHANGE_REJECTED',contactHash:contact.hash,frameCount:frames.length,shellCount:shells.length,geometricEntries:geo.length,minScaledElasticPivot:f0.min,minScaledPrestressedPivot:f1.min,stability,cases};
  }catch(err){return fail(err.message)}
 };
 
@@ -14750,7 +14953,7 @@ const miniCadDynamicProduct=(()=>{
    need(fullEccentric&&reduction?.scale?.base,'Etkin öteleme sınırı için fiziksel taban ve tam dışmerkezlik tanısı gerekli');
    driftLimit=driftLimitOptions(raw.driftLimit);
   }
-  return {modeCount,SDS,SD1,source:raw.source.trim(),confirm:true,eccentric:raw.eccentric===true,adaptive,maxModeCount,reduction,effects,fullEccentric,driftLimit};
+  return {modeCount,SDS,SD1,source:raw.source.trim(),confirm:true,eccentric:raw.eccentric===true,adaptive,maxModeCount,reduction,effects,fullEccentric,driftLimit,iterativeSecondOrder:raw.iterativeSecondOrder===true};
  }
  // Effective R/D and period provenance are user declarations, not a system classifier.
  function reductionOptions(raw) {
@@ -16145,7 +16348,7 @@ const miniCadDynamicProduct=(()=>{
    catch(err){secondOrder={...locks,...req,status:'BLOCKED',reason:err.message}}
   }
   progress('G+Q öngerilmeli geometrik rijitlik ve işaretli modal artımlar');
-  const geometricSecondOrder=geometricSecondOrderDiagnostic({r,d,p,base,e,sp,g:a.r.mass.gravity,req,locks,operator:modalElementOperator,contactPattern:combinationContactPattern});
+  const geometricSecondOrder=geometricSecondOrderDiagnostic({r,d,p,base,e,sp,g:a.r.mass.gravity,req,locks,operator:modalElementOperator,contactPattern:combinationContactPattern,iterate:o.iterativeSecondOrder});
   need(matches(req,request(input,o)),'Proje veya girdi değişti');
   return {...locks,...req,scope:'ACTIVE_PROJECT_MODAL_ELASTIC_DIAGNOSTIC',options:o,
    snowMass:p.snowMass?{...locks,status:'DECLARED_SNOW_MASS_DIAGNOSTIC',factor:p.snowMass.factor,totalSnowKN:p.snowMass.totalSnowKN,addedMassT:p.snowMass.totalMassT,beforeMassT:p.snowMass.beforeMassT,afterMassT:p.snowMass.afterMassT}:{...locks,status:'NOT_REQUESTED'},
@@ -16162,6 +16365,7 @@ const miniCadDynamicProduct=(()=>{
   el('p','Güncel statik formdan doğal titreşim ve %5 sönümlü azaltılmamış X/Y elastik spektrum tanısı. AFAD değerlerini kaynağıyla kendiniz girin; sahaya özel spektrum otomatik alınmaz.',root);
   const field=(label,key,type='number')=>{const l=el('label',label+' ',root);l.style.display='block';const i=el('input','',l);i.type=type;i.step='any';i.dataset.dynamic=key;i.setAttribute('aria-label',label);return i};
   const count=field('İstenen mod sayısı (2–16)','modeCount'),sds=field('SDS','SDS'),sd1=field('SD1','SD1'),source=field('Spektrum veri kaynağı','source','text'),confirm=field('Yalnız deneysel kapsamı onaylıyorum','confirm','checkbox'),ecc=field('Ayrı deneysel rijit döşeme ve kısmi ±%5 dışmerkezlik tanısı','eccentric','checkbox');
+  const iterativeSecondOrder=field('Adımlı P–Δ: öngerilme, tek yönlü zemin ve stabilite tanısı','iterativeSecondOrder','checkbox');
   const adaptive=field('Yetersizse mod sayısını otomatik artır','adaptive','checkbox'),maxModes=field('Otomatik mod üst sınırı (en fazla 32)','maxModeCount');maxModes.value='16';
   const red=field('Beyanlı etkin R/D/I ile azaltılmış yatay spektrum','reduction','checkbox'),I=field('Bina önem katsayısı I','I'),rx=field('X etkin R','RX'),dx=field('X D','DX'),ry=field('Y etkin R','RY'),dy=field('Y D','DY'),rs=field('R/D/I beyan kaynağı','reductionSource','text');
   const scale=field('Koşullu geometrik taban ölçeği adayı','scale','checkbox'),tx=field('X hesap periyodu Tp (s)','TpX'),tax=field('X ampirik periyot TpA (s)','TpAX'),ty=field('Y hesap periyodu Tp (s)','TpY'),tay=field('Y ampirik periyot TpA (s)','TpAY'),ss=field('Periyot ve düzensizlik beyan kaynağı','scaleSource','text');
@@ -16214,7 +16418,7 @@ const miniCadDynamicProduct=(()=>{
   const run=el('button','Dinamik tanıyı çalıştır',root),cancel=el('button','Dinamik hesabı iptal et',root),download=el('button','Dinamik tanı JSON indir',root),status=el('p','',root),summary=el('section','',root);
   status.setAttribute('role','status');summary.dataset.dynamicSummary='true';cancel.disabled=download.disabled=true;
   let job=null,last=null,lastB3=null;
-  const read=()=>({modeCount:count.value,SDS:sds.value,SD1:sd1.value,source:source.value,confirm:confirm.checked,eccentric:ecc.checked,fullEccentric:fullEcc.checked?{confirm:true,source:fullEccSource.value}:null,driftLimit:drift.checked?{confirm:true,DD2Confirmed:dd2.checked,sameSiteSoil:sameSite.checked,DD3:{SDS:dd3sds.value,SD1:dd3sd1.value,source:dd3Source.value},material:'RC',materialSource:materialSource.value,connection:conn.value,connectionSource:connSource.value,flexibleTestConfirmed:conn.value==='FLEXIBLE_DOCUMENTED'&&flexProof.checked}:null,adaptive:adaptive.checked,maxModeCount:maxModes.value,effects:extras.checked?{confirm:true,separateFromGravity:separate.checked,dts:dts.value,localExclusion:local.checked,verticalSource:vs.value,snowSource:sSource.value,earthSource:hSource.value,snow:snowFields.map(v=>({element:v.element,pressureKNm2:v.pressure.value})),earth:earthFields.map(v=>({element:v.element,hx:v.hx.value,hy:v.hy.value}))}:null,reduction:red.checked?{confirm:true,I:I.value,X:{R:rx.value,D:dx.value},Y:{R:ry.value,D:dy.value},source:rs.value,scale:scale.checked?{confirm:true,X:{Tp:tx.value,TpA:tax.value},Y:{Tp:ty.value,TpA:tay.value},source:ss.value,irregularity:ir.value,base:physical.checked?{confirm:true,kind:'NO_BASEMENT_DECLARED',baseZM:baseZM.value,source:baseSource.value}:null}:null}:null});
+  const read=()=>({iterativeSecondOrder:iterativeSecondOrder.checked,modeCount:count.value,SDS:sds.value,SD1:sd1.value,source:source.value,confirm:confirm.checked,eccentric:ecc.checked,fullEccentric:fullEcc.checked?{confirm:true,source:fullEccSource.value}:null,driftLimit:drift.checked?{confirm:true,DD2Confirmed:dd2.checked,sameSiteSoil:sameSite.checked,DD3:{SDS:dd3sds.value,SD1:dd3sd1.value,source:dd3Source.value},material:'RC',materialSource:materialSource.value,connection:conn.value,connectionSource:connSource.value,flexibleTestConfirmed:conn.value==='FLEXIBLE_DOCUMENTED'&&flexProof.checked}:null,adaptive:adaptive.checked,maxModeCount:maxModes.value,effects:extras.checked?{confirm:true,separateFromGravity:separate.checked,dts:dts.value,localExclusion:local.checked,verticalSource:vs.value,snowSource:sSource.value,earthSource:hSource.value,snow:snowFields.map(v=>({element:v.element,pressureKNm2:v.pressure.value})),earth:earthFields.map(v=>({element:v.element,hx:v.hx.value,hy:v.hy.value}))}:null,reduction:red.checked?{confirm:true,I:I.value,X:{R:rx.value,D:dx.value},Y:{R:ry.value,D:dy.value},source:rs.value,scale:scale.checked?{confirm:true,X:{Tp:tx.value,TpA:tax.value},Y:{Tp:ty.value,TpA:tay.value},source:ss.value,irregularity:ir.value,base:physical.checked?{confirm:true,kind:'NO_BASEMENT_DECLARED',baseZM:baseZM.value,source:baseSource.value}:null}:null}:null});
   const current=()=>request(getInput(),read());
   function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}cancel.disabled=true;run.disabled=false}
   function invalidate(msg='Girdi değişti; yeniden çözün.'){stop();last=null;lastB3=null;b3Summary.replaceChildren();b3Summary.hidden=true;download.disabled=true;summary.replaceChildren();summary.hidden=true;status.textContent=msg}
@@ -16584,6 +16788,13 @@ const miniCadDynamicProduct=(()=>{
      for(const c of gs.cases)el('p',c.axis+(c.sign>0?'+':'−')+' · mod '+c.mode+' · '+(c.status==='FIXED_PRESTRESS_INCREMENT'?(c.firstMaxM*1000).toFixed(3)+' → '+(c.secondMaxM*1000).toFixed(3)+' mm · oran '+c.displacementRatio.toFixed(5):'Temas değişimi; sonuç engellendi ('+c.contactChanges.length+' DOF)'),section);
     }else el('p','Geometrik çözüm engellendi: '+gs.reason,section);
     el('p','Tek modal elastik artım; sabit öngerilme ve temas. Malzeme/geometrik kuvvetler JSON kaydında ayrı. Tam doğrusal olmayan çözüm ve tasarım kapalı.',section);
+    if(d.options.iterativeSecondOrder){
+     const it=el('section','',section);it.dataset.iterativeGeometric='true';el('h4','Adımlı P–Δ · değişen öngerilme ve tek yönlü zemin',it);
+     for(const c of gs.cases){const a=c.iterative;if(!a)continue;el('p',c.axis+(c.sign>0?'+':'−')+' · '+(a.status==='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT'?a.history.length+' yük adımı · '+(a.maxM*1000).toFixed(3)+' mm · '+a.finalContactChanges.length+' değişen yay · denge '+a.history.at(-1).localResidual.toExponential(2):'Engellendi: '+a.reason),it);}
+     if(!gs.cases.length)el('p','Başlangıç teğeti çözülmedi; artım engellendi.',it);
+     el('p','Sabit referans geometrisi, aktif küme ve güncellenen elastik öngerilme. Tam doğrusal olmayan teğet veya tasarım doğrulaması değildir.',it);
+     const st=gs.stability;if(st){const ss=el('section','',it);ss.dataset.geometricStability='true';el('h4','Donmuş öngerilme ölçeği · sayısal stabilite tanısı',ss);const label=st.status==='BRACKETED_FROZEN_PRESTRESS_LOSS'?'Pozitif tanımlılık kaybı aralıklandı':st.status==='NO_LOSS_THROUGH_LIMIT'?'Tarama sınırına kadar pozitif tanımlı':st.status==='NO_LOSS_FOR_ZERO_GEOMETRIC_MATRIX'?'Geometrik rijitlik sıfır':st.status==='PARTIAL_FROZEN_PRESTRESS_CHECK'?'Kısmi tarama':st.reason??'Sayısal tarama çözülemedi';el('p',label+' · pozitif ölçek: '+(st.bracket?.lowerScale??'—')+' · negatif üst uç: '+(st.bracket?.upperScale??'belirlenmedi'),ss);el('p','Sabit temas ve öngerilme dağılımı altında aralık; gerçek burkulma güvenliği veya yönetmelik onayı değildir.',ss);}
+    }
    }
    const so=d.secondOrder;
    if(so?.status==='CONDITIONAL_SECOND_ORDER_INDICATOR'){

@@ -29,6 +29,7 @@ def main():
             panel.locator('input[data-dynamic="confirm"]').check()
             panel.locator('input[data-dynamic="eccentric"]').check()
         fill_dynamic()
+        panel.locator('input[data-dynamic="iterativeSecondOrder"]').check()
         run.click()
         expect(download).to_be_enabled(timeout=240000)
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('Kesin tasarım kapalı')
@@ -37,6 +38,12 @@ def main():
             download.click()
         doc=json.loads(d.value.path().read_text())
         assert doc['scope']=='ACTIVE_PROJECT_MODAL_ELASTIC_DIAGNOSTIC'
+        geo=doc['geometricSecondOrder']
+        assert doc['options']['iterativeSecondOrder'] is True
+        assert not geo['stability']['designAllowed'] and not geo['stability']['stabilityVerified']
+        assert any(c['iterative']['status']=='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT' for c in geo['cases'])
+        expect(panel.locator('[data-iterative-geometric]')).to_contain_text('Adımlı P–Δ')
+        expect(panel.locator('[data-geometric-stability]')).to_contain_text('stabilite tanısı')
         story=doc['storyResponse']
         assert story['status']=='ELASTIC_STORY_RESPONSE_DIAGNOSTIC',story
         assert story['modeCount']==4 and story['designAllowed'] is False
@@ -89,6 +96,8 @@ def main():
         expect(panel.locator('[data-dynamic-summary]')).to_contain_text('EX+')
         assert [r['axis'] for r in doc['spectrum']['directions']]==['X','Y']
         assert all(m['residual']<1e-6 for m in doc['modes'])
+        panel.locator('input[data-dynamic="iterativeSecondOrder"]').uncheck()
+        expect(download).to_be_disabled()
         panel.locator('input[data-dynamic="SDS"]').fill('1.1')
         expect(download).to_be_disabled()
         expect(panel.locator('[data-dynamic-summary]')).to_be_hidden()

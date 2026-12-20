@@ -192,7 +192,7 @@ const main=String.raw`{
  }
  return {spanCm:config.span,asymmetricBeamDepthCm:config.depth,extraFirstBeamG:config.extraG,status:sv.status,reducedDofs:d.reducedDofs,physicalFrameParts:p.els.filter(f=>f.kind==='frame').length,count,maxError,totalZMassT:totalZ,recoveredCount,meaningfulGapMassRatio,meaningfulGapMyKNm,maximumPrefixMyDifferenceKNm,tailComponentChecks,systems:summary};
 }`;
-const modules=['../v69j-vertical-shell-gravity/live_gravity.js','../v69j-vertical-shell-gravity/active_gravity.js','eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','second_order.js','vertical_requirement.js','special_vertical_modes.js','special_vertical_prefix.js','geometric_second_order.js','dynamic_form.js','static_form.js'];
+const modules=['../v69j-vertical-shell-gravity/live_gravity.js','../v69j-vertical-shell-gravity/active_gravity.js','eccentric_candidates.js','story_irregularity.js','modal_sufficiency.js','story_cases.js','drift_limit.js','a1_amplification.js','b3_geometry.js','second_order.js','vertical_requirement.js','special_vertical_modes.js','special_vertical_prefix.js','stability_diagnostic.js','iterative_geometric.js','geometric_second_order.js','dynamic_form.js','static_form.js'];
 const run=new Function('self','postMessage','config',worker+'\n'+modules.map(read).join('\n')+'\n'+main);
 const configs=[{span:2000,depth:60,extraG:0,expectGap:false},{span:2000,depth:50,extraG:1,expectGap:true}];
 for(const config of configs){
