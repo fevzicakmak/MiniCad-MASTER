@@ -33571,12 +33571,12 @@
   "normVerified": false,
   "designAllowed": false,
   "sha256": {
-    "product-preview/dynamic_form.js": "dfe145a0a0fb68f3a52c89520fc4ef1e50fc5d1d14a3f83c766faeac111fbbc8",
+    "product-preview/dynamic_form.js": "14fb2a1d1f212ea3032d4d3874debdf561fa30f7680eededed9879b65f47dfd6",
     "product-preview/reduction_engine_test.mjs": "11e3490fc1fdcc744937b678fe9423373ecb1d6f46c844b8708b3ef832af35f0",
     "product-preview/dynamic_browser_test.py": "74260658cb68334c7ed39249bbdcd89df1d811ae9aa8a5b8c05218c5652af636",
-    ".github/workflows/product-preview.yml": "78160c6c560f4c9515da4bca16213e8bca100fcbdc856a66674766ca78a24830",
+    ".github/workflows/product-preview.yml": "a7cf46d6f764eb27046950b35765a18e101b12fc859a3d51d818d98a7ee4e5f7",
     "v69j-vertical-review/worker_test.py": "c50d415311a57a609e18b9f4aa177d6fd76709af594cd66a6bb3b09b433dd3cc",
-    "product-preview/index.html": "28249013a4f8e8a68bc761df9b164660d27487b07095a09665cc8a3f451454ba",
+    "product-preview/index.html": "8f866dad245bd82e4f4b80d8f0af4738c0515dafe909625180df96ebab8e55f2",
     "product-preview/build.py": "ef231abf97b84299055ff0c42ae3f0232551e7c27f1cc106a761d414b508bd43",
     "product-preview/static_form.js": "d5f5a85e14796c3cef88203e8fc19f06e5c0f6625b5e6c5fa522f8e787568bff",
     "product-preview/dynamic_engine_test.mjs": "0d7f72367ebff7b97f4646c88eb33e382a495bd499871aa6c55695a461bd4e3d",
@@ -33605,12 +33605,14 @@
     "product-preview/second_order_test.mjs": "759d3e9df2f7b94b6c3f8eabaf7fa4a53745030bd9bd1bf2552341e2627def73",
     "product-preview/vertical_requirement.js": "900095aa5cf1abfc7cc4fe2dcc3e14196fe0a51d8dd61fdca52cf9f85fb3fe66",
     "product-preview/vertical_requirement_test.mjs": "c0ef902239bc6cacc81ce1879c0a6191001af66315a58b22870b0c807e6e7482",
+    "product-preview/special_vertical_inertia_test.mjs": "bf7386b4df4f47d9a8088e388fc18ab3de20a4a5cb9a8d71d17094c6e3f91df4",
+    "product-preview/special_vertical_inertia_coverage_test.mjs": "1c6fedd08fa162e3c047333e64ceabfb2d06f7538365d696cc68e59d7973c32b",
     "product-preview/special_vertical_force_bound_test.mjs": "f258792e0183350762a6a9d9289ae78fbbecbab086ce0a08f08ab9320addf8e8",
     "product-preview/special_vertical_cluster_test.mjs": "96e9d0aff26a0c806f29b0cbe19eccdd9ee122cdb4767fe25daee781b5ad547a",
     "product-preview/special_vertical_modes_test.mjs": "9cceb985746b71c9e544beed2925c7cc8711da67d5f9c8a6bea89292a2e5f992",
-    "product-preview/special_vertical_modes.js": "6b5150575739f26abb99cce7a0215200dbdd536ffd45fbd366adaa8eb8a8a111",
-    "product-preview/special_vertical_browser_test.py": "fa0268fc3aad6b88a56c09922874604a14b0281fce17e77f39e5b368c0d2c8ce",
-    "product-preview/special_vertical_engine_test.mjs": "033a27066d7a4b7e8e5265e58a4ba3e6eb8bad62b6250db34b441edc864ddfc9"
+    "product-preview/special_vertical_modes.js": "734c84850a69fe24eb4a008536e4af6b6cd9ab3b1b277be71eac46eecec4c55e",
+    "product-preview/special_vertical_browser_test.py": "cf70edff7346e263f3ac4e890a5d436e9ea95d53c5e8652ece1b17af5236933b",
+    "product-preview/special_vertical_engine_test.mjs": "a0bcd13b4a2453b0ef26e1f369615b7c153412fdf310af86e552035e1289b41b"
   },
   "previousModelEvidenceSource": "20963272d3aaa6c104cb60c24d227516c02a3f52",
   "reductionModels": [
@@ -43388,6 +43390,2982 @@
       "Observed Ritz clusters are not certified true multiplicity; no inertia count, hidden repeated modes possible.",
       "Conditional force bound applies to 0<T<=3s, exact positive global tangent dominating physical element energy and compatible mass; global dominance and period coverage not independently verified. Not tight omitted-force error. No subtraction of approximate modes.",
       "Full and local excitation remain separate, no design transfer, full combinations, or RC."
+    ]
+  },
+  "specialVerticalInertia20261220": {
+    "sourceCommit": "e48eca73ceab5a440ebab1dff8a52f900c956193",
+    "priorCI": {
+      "success": 31,
+      "total": 31,
+      "browserRun": "50622056474"
+    },
+    "scope": "Outward interval 1x1 LDL inertia of represented binary64 symmetric pencil; not certification of exact physical structure, eigenvectors, full modal completeness or omitted force.",
+    "settings": {
+      "maxDofs": 2400,
+      "maxEntries": 600000,
+      "coverageWorkLimit": 60000000,
+      "clusterRelativePad": 0.0001,
+      "singletonRelativePad": 0.002,
+      "cutoffRelativePadding": 1e-12
+    },
+    "intervalUnit": {
+      "checks": 120,
+      "verified": 88,
+      "unresolved": 32,
+      "cases": [
+        {
+          "name": "diagonal positive, repeated and massless @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.9999999999999996,
+          "work": 35,
+          "reason": null
+        },
+        {
+          "name": "diagonal positive, repeated and massless @ 1",
+          "shift": 1,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.6666666666666663,
+          "work": 35,
+          "reason": null
+        },
+        {
+          "name": "diagonal positive, repeated and massless @ 4",
+          "shift": 4,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 3,
+          "minimumPivotMargin": 0.3333333333333331,
+          "work": 35,
+          "reason": null
+        },
+        {
+          "name": "diagonal positive, repeated and massless @ 11",
+          "shift": 11,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 3,
+          "minimumPivotMargin": 0.08333333333333316,
+          "work": 35,
+          "reason": null
+        },
+        {
+          "name": "diagonal positive, repeated and massless @ 13",
+          "shift": 13,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.08333333333333316,
+          "work": 35,
+          "reason": null
+        },
+        {
+          "name": "diagonal positive, repeated and massless @ 10000",
+          "shift": 10000,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.9999999999999996,
+          "work": 35,
+          "reason": null
+        },
+        {
+          "name": "coupled, hidden double finite eigenvalue and massless @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.16374269005847672,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "coupled, hidden double finite eigenvalue and massless @ 4",
+          "shift": 4,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 3,
+          "minimumPivotMargin": 0.13827160493826937,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "coupled, hidden double finite eigenvalue and massless @ 11",
+          "shift": 11,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 3,
+          "minimumPivotMargin": 0.032407407407405685,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "coupled, hidden double finite eigenvalue and massless @ 13",
+          "shift": 13,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.04320987654320787,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "coupled, hidden double finite eigenvalue and massless @ 64",
+          "shift": 64,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.2058823529411344,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "coupled first negative pivot @ 4",
+          "shift": 4,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 3,
+          "minimumPivotMargin": 0.13827160493826937,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "coupled first negative pivot @ 13",
+          "shift": 13,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.04320987654320787,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "dyadic mixed-unit scale (ratio 2^60) @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.16374269005847672,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "dyadic mixed-unit scale (ratio 2^60) @ 4",
+          "shift": 4,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 3,
+          "minimumPivotMargin": 0.13827160493826937,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "dyadic mixed-unit scale (ratio 2^60) @ 13",
+          "shift": 13,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.04320987654320787,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "dyadic mixed-unit scale (ratio 2^60) @ 64",
+          "shift": 64,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.2058823529411344,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "reversed DOF ordering @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.16374269005847666,
+          "work": 82,
+          "reason": null
+        },
+        {
+          "name": "reversed DOF ordering @ 4",
+          "shift": 4,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 3,
+          "minimumPivotMargin": 0.13827160493826937,
+          "work": 82,
+          "reason": null
+        },
+        {
+          "name": "reversed DOF ordering @ 13",
+          "shift": 13,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.04320987654320788,
+          "work": 82,
+          "reason": null
+        },
+        {
+          "name": "reversed DOF ordering @ 64",
+          "shift": 64,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.2058823529411362,
+          "work": 82,
+          "reason": null
+        },
+        {
+          "name": "entirely massless positive stiffness @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.2957746478873221,
+          "work": 64,
+          "reason": null
+        },
+        {
+          "name": "entirely massless positive stiffness @ 100000",
+          "shift": 100000,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.2957746478873221,
+          "work": 64,
+          "reason": null
+        },
+        {
+          "name": "nontrivial coupled rank-one mass @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.2102389078498274,
+          "work": 68,
+          "reason": null
+        },
+        {
+          "name": "nontrivial coupled rank-one mass @ 3",
+          "shift": 3,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.16648648648648495,
+          "work": 68,
+          "reason": null
+        },
+        {
+          "name": "nontrivial coupled rank-one mass @ 7",
+          "shift": 7,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 3,
+          "minimumPivotMargin": 0.13333333333333286,
+          "work": 68,
+          "reason": null
+        },
+        {
+          "name": "nontrivial coupled rank-one mass @ 32",
+          "shift": 32,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 3,
+          "minimumPivotMargin": 0.3107489328676615,
+          "work": 68,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=5 @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 5,
+          "minimumPivotMargin": 0.3333333333333315,
+          "work": 68,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=5 @ 0.15",
+          "shift": 0.15,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 5,
+          "minimumPivotMargin": 0.16132610939112277,
+          "work": 68,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=5 @ 0.93",
+          "shift": 0.93,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 4,
+          "minimumPivotMargin": 0.06771028037383069,
+          "work": 68,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=5 @ 2.123",
+          "shift": 2.123,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 2,
+          "minimumPivotMargin": 0.06149999999999986,
+          "work": 68,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=5 @ 3.71",
+          "shift": 3.71,
+          "expected": 4,
+          "status": "INTERVAL_COUNT",
+          "negative": 4,
+          "positive": 1,
+          "minimumPivotMargin": 0.03372719713112298,
+          "work": 68,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=5 @ 4.2",
+          "shift": 4.2,
+          "expected": 5,
+          "status": "INTERVAL_COUNT",
+          "negative": 5,
+          "positive": 0,
+          "minimumPivotMargin": 0.5270833333333307,
+          "work": 68,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=11 @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 11,
+          "minimumPivotMargin": 0.16666666666666288,
+          "work": 191,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=11 @ 0.15",
+          "shift": 0.15,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 10,
+          "minimumPivotMargin": 0.3668001629599499,
+          "work": 191,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=11 @ 0.93",
+          "shift": 0.93,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 8,
+          "minimumPivotMargin": 0.06771028037383069,
+          "work": 191,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=11 @ 2.123",
+          "shift": 2.123,
+          "expected": 6,
+          "status": "INTERVAL_COUNT",
+          "negative": 6,
+          "positive": 5,
+          "minimumPivotMargin": 0.06149999999999986,
+          "work": 191,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=11 @ 3.71",
+          "shift": 3.71,
+          "expected": 9,
+          "status": "INTERVAL_COUNT",
+          "negative": 9,
+          "positive": 2,
+          "minimumPivotMargin": 0.16048039670573552,
+          "work": 191,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=11 @ 4.2",
+          "shift": 4.2,
+          "expected": 11,
+          "status": "INTERVAL_COUNT",
+          "negative": 11,
+          "positive": 0,
+          "minimumPivotMargin": 0.46275115283267115,
+          "work": 191,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=31 @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 31,
+          "minimumPivotMargin": 0.06249999999999017,
+          "work": 861,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=31 @ 0.15",
+          "shift": 0.15,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 28,
+          "minimumPivotMargin": 0.029263443265482577,
+          "work": 861,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=31 @ 0.93",
+          "shift": 0.93,
+          "expected": 10,
+          "status": "INTERVAL_COUNT",
+          "negative": 10,
+          "positive": 21,
+          "minimumPivotMargin": 0.06771028037383069,
+          "work": 861,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=31 @ 2.123",
+          "shift": 2.123,
+          "expected": 16,
+          "status": "INTERVAL_COUNT",
+          "negative": 16,
+          "positive": 15,
+          "minimumPivotMargin": 0.06149999999999986,
+          "work": 861,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=31 @ 3.71",
+          "shift": 3.71,
+          "expected": 26,
+          "status": "INTERVAL_COUNT",
+          "negative": 26,
+          "positive": 5,
+          "minimumPivotMargin": 0.16048039670573552,
+          "work": 861,
+          "reason": null
+        },
+        {
+          "name": "analytic sparse chain n=31 @ 4.2",
+          "shift": 4.2,
+          "expected": 31,
+          "status": "INTERVAL_COUNT",
+          "negative": 31,
+          "positive": 0,
+          "minimumPivotMargin": 0.4582581970972542,
+          "work": 861,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 1 @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.30769230769230527,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 1 @ 1.25",
+          "shift": 1.25,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.29797979797979535,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 1 @ 3.125",
+          "shift": 3.125,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 4,
+          "minimumPivotMargin": 0.12599768689153729,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 1 @ 7.375",
+          "shift": 7.375,
+          "expected": 2,
+          "status": "INTERVAL_COUNT",
+          "negative": 2,
+          "positive": 2,
+          "minimumPivotMargin": 0.23154362416107185,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 1 @ 25.125",
+          "shift": 25.125,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.2857142857142736,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 2 @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 5,
+          "minimumPivotMargin": 0.15513897866838802,
+          "work": 93,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 2 @ 1.25",
+          "shift": 1.25,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 5,
+          "minimumPivotMargin": 0.13725265529896427,
+          "work": 93,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 2 @ 3.125",
+          "shift": 3.125,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 5,
+          "minimumPivotMargin": 0.09494169824711916,
+          "work": 93,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 2 @ 7.375",
+          "shift": 7.375,
+          "expected": 2,
+          "status": "INTERVAL_COUNT",
+          "negative": 2,
+          "positive": 3,
+          "minimumPivotMargin": 0.19042207792207475,
+          "work": 93,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 2 @ 25.125",
+          "shift": 25.125,
+          "expected": 4,
+          "status": "INTERVAL_COUNT",
+          "negative": 4,
+          "positive": 1,
+          "minimumPivotMargin": 0.16003846153844128,
+          "work": 93,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 3 @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 6,
+          "minimumPivotMargin": 0.09554321245094656,
+          "work": 113,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 3 @ 1.25",
+          "shift": 1.25,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 6,
+          "minimumPivotMargin": 0.08971454511463899,
+          "work": 113,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 3 @ 3.125",
+          "shift": 3.125,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 6,
+          "minimumPivotMargin": 0.08041597349778308,
+          "work": 113,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 3 @ 7.375",
+          "shift": 7.375,
+          "expected": 2,
+          "status": "INTERVAL_COUNT",
+          "negative": 2,
+          "positive": 4,
+          "minimumPivotMargin": 0.05634930569233009,
+          "work": 113,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 3 @ 25.125",
+          "shift": 25.125,
+          "expected": 5,
+          "status": "INTERVAL_COUNT",
+          "negative": 5,
+          "positive": 1,
+          "minimumPivotMargin": 0.10458346690002451,
+          "work": 113,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 4 @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 7,
+          "minimumPivotMargin": 0.0647482014388459,
+          "work": 163,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 4 @ 1.25",
+          "shift": 1.25,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 7,
+          "minimumPivotMargin": 0.060776874261117185,
+          "work": 154,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 4 @ 3.125",
+          "shift": 3.125,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 7,
+          "minimumPivotMargin": 0.0679403680267752,
+          "work": 154,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 4 @ 7.375",
+          "shift": 7.375,
+          "expected": 2,
+          "status": "INTERVAL_COUNT",
+          "negative": 2,
+          "positive": 5,
+          "minimumPivotMargin": 0.03895975712583948,
+          "work": 163,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 4 @ 25.125",
+          "shift": 25.125,
+          "expected": 6,
+          "status": "INTERVAL_COUNT",
+          "negative": 6,
+          "positive": 1,
+          "minimumPivotMargin": 0.1428914835164505,
+          "work": 151,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 5 @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 8,
+          "minimumPivotMargin": 0.10976406533574705,
+          "work": 178,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 5 @ 1.25",
+          "shift": 1.25,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 8,
+          "minimumPivotMargin": 0.04865191228034867,
+          "work": 178,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 5 @ 3.125",
+          "shift": 3.125,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 8,
+          "minimumPivotMargin": 0.0405414340343113,
+          "work": 178,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 5 @ 7.375",
+          "shift": 7.375,
+          "expected": 2,
+          "status": "INTERVAL_COUNT",
+          "negative": 2,
+          "positive": 6,
+          "minimumPivotMargin": 0.07277734998932782,
+          "work": 178,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 5 @ 25.125",
+          "shift": 25.125,
+          "expected": 6,
+          "status": "INTERVAL_COUNT",
+          "negative": 6,
+          "positive": 2,
+          "minimumPivotMargin": 0.16193181818179933,
+          "work": 175,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 6 @ 0",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 9,
+          "minimumPivotMargin": 0.029750602587433058,
+          "work": 199,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 6 @ 1.25",
+          "shift": 1.25,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 9,
+          "minimumPivotMargin": 0.028343577619590273,
+          "work": 199,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 6 @ 3.125",
+          "shift": 3.125,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 9,
+          "minimumPivotMargin": 0.026093039899787018,
+          "work": 199,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 6 @ 7.375",
+          "shift": 7.375,
+          "expected": 2,
+          "status": "INTERVAL_COUNT",
+          "negative": 2,
+          "positive": 7,
+          "minimumPivotMargin": 0.020114960431580103,
+          "work": 199,
+          "reason": null
+        },
+        {
+          "name": "deterministic integer congruence 6 @ 25.125",
+          "shift": 25.125,
+          "expected": 6,
+          "status": "INTERVAL_COUNT",
+          "negative": 6,
+          "positive": 3,
+          "minimumPivotMargin": 0.11793763816166215,
+          "work": 199,
+          "reason": null
+        },
+        {
+          "name": "exact hidden double-root shift",
+          "shift": 12,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 61,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact scalar singular shift",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 5,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "rounding-dominated near-root shift",
+          "shift": 0.1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 5,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "invertible zero-diagonal 2x2 cannot certify with 1x1 pivots",
+          "shift": 2,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 12,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small indefinite determinant 2^-20",
+          "shift": 0,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 1,
+          "minimumPivotMargin": 9.077183449335279e-13,
+          "work": 18,
+          "reason": null
+        },
+        {
+          "name": "exact represented 2x2: small positive/zero determinant 2^-20",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 2,
+          "minimumPivotMargin": 9.536734054682582e-07,
+          "work": 18,
+          "reason": null
+        },
+        {
+          "name": "exact represented 2x2: small indefinite determinant 2^-30",
+          "shift": 0,
+          "expected": 1,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small positive/zero determinant 2^-30",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 2,
+          "minimumPivotMargin": 9.313211313255464e-10,
+          "work": 18,
+          "reason": null
+        },
+        {
+          "name": "exact represented 2x2: small indefinite determinant 2^-40",
+          "shift": 0,
+          "expected": 1,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small positive/zero determinant 2^-40",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 2,
+          "minimumPivotMargin": 9.080514118409154e-13,
+          "work": 18,
+          "reason": null
+        },
+        {
+          "name": "exact represented 2x2: small indefinite determinant 2^-47",
+          "shift": 0,
+          "expected": 1,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small positive/zero determinant 2^-47",
+          "shift": 0,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 2,
+          "minimumPivotMargin": 5.6621374255882976e-15,
+          "work": 18,
+          "reason": null
+        },
+        {
+          "name": "exact represented 2x2: small indefinite determinant 2^-50",
+          "shift": 0,
+          "expected": 1,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small positive/zero determinant 2^-50",
+          "shift": 0,
+          "expected": 0,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small indefinite determinant 2^-52",
+          "shift": 0,
+          "expected": 1,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small positive/zero determinant 2^-52",
+          "shift": 0,
+          "expected": 0,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small indefinite determinant 2^-53",
+          "shift": 0,
+          "expected": 1,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small positive/zero determinant 2^-53",
+          "shift": 0,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small indefinite determinant 2^-54",
+          "shift": 0,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: small positive/zero determinant 2^-54",
+          "shift": 0,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 17,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: off-diagonal decimal cancellation",
+          "shift": 0.1,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 2,
+          "minimumPivotMargin": 0.33333333333333304,
+          "work": 22,
+          "reason": null
+        },
+        {
+          "name": "exact represented 2x2: all negative, diagonal product rounds to zero",
+          "shift": 0.1,
+          "expected": 2,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 14,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: one small negative, one positive",
+          "shift": 0.1,
+          "expected": 1,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 19,
+          "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)"
+        },
+        {
+          "name": "exact represented 2x2: non-dyadic stiffness and mass values",
+          "shift": 2.7,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 1,
+          "minimumPivotMargin": 0.06086956521739096,
+          "work": 22,
+          "reason": null
+        },
+        {
+          "name": "exact represented 2x2: mixed-scale decimal coefficients",
+          "shift": 2.7,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 1,
+          "minimumPivotMargin": 0.06086956521739113,
+          "work": 22,
+          "reason": null
+        },
+        {
+          "name": "exact represented 2x2: extreme but finite dyadic scales",
+          "shift": 0.75,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 1,
+          "minimumPivotMargin": 0.19444444444444356,
+          "work": 20,
+          "reason": null
+        },
+        {
+          "name": "exact represented 2x2: subnormal stiffness diagonal",
+          "shift": 0.5,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 2,
+          "minimumPivotMargin": 0.4999999999999997,
+          "work": 13,
+          "reason": null
+        },
+        {
+          "name": "explicit symmetric zeros are legal",
+          "shift": 0.5,
+          "expected": 0,
+          "status": "INTERVAL_COUNT",
+          "negative": 0,
+          "positive": 2,
+          "minimumPivotMargin": 0.7499999999999994,
+          "work": 16,
+          "reason": null
+        },
+        {
+          "name": "empty matrix",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia boyut sınırı"
+        },
+        {
+          "name": "mismatched dimensions",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia boyut sınırı"
+        },
+        {
+          "name": "unsymmetric K values",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia simetri/sonlu değer"
+        },
+        {
+          "name": "unsymmetric M values",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 4,
+          "reason": "Inertia simetri/sonlu değer"
+        },
+        {
+          "name": "absent reciprocal entry",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia simetri/sonlu değer"
+        },
+        {
+          "name": "non-finite K",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia simetri/sonlu değer"
+        },
+        {
+          "name": "non-finite M",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 4,
+          "reason": "Inertia simetri/sonlu değer"
+        },
+        {
+          "name": "non-integer map column",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia simetri/sonlu değer"
+        },
+        {
+          "name": "out-of-range map column",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia simetri/sonlu değer"
+        },
+        {
+          "name": "non-map row",
+          "shift": 1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia seyrek satır"
+        },
+        {
+          "name": "negative shift",
+          "shift": -1,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia kaydırma/bütçe girdisi"
+        },
+        {
+          "name": "non-finite shift",
+          "shift": null,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia kaydırma/bütçe girdisi"
+        },
+        {
+          "name": "infinite shift",
+          "shift": null,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 0,
+          "reason": "Inertia kaydırma/bütçe girdisi"
+        },
+        {
+          "name": "shared budget first call",
+          "shift": 4,
+          "expected": 1,
+          "status": "INTERVAL_COUNT",
+          "negative": 1,
+          "positive": 3,
+          "minimumPivotMargin": 0.13827160493826937,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "shared budget second call",
+          "shift": 13,
+          "expected": 3,
+          "status": "INTERVAL_COUNT",
+          "negative": 3,
+          "positive": 1,
+          "minimumPivotMargin": 0.04320987654320787,
+          "work": 78,
+          "reason": null
+        },
+        {
+          "name": "shared budget exhausted",
+          "shift": 0,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 156,
+          "reason": "Inertia işlem bütçesi"
+        },
+        {
+          "name": "fresh tiny budget",
+          "shift": 0,
+          "expected": null,
+          "status": "UNRESOLVED",
+          "negative": null,
+          "positive": null,
+          "minimumPivotMargin": null,
+          "work": 18,
+          "reason": "Inertia işlem bütçesi"
+        }
+      ]
+    },
+    "coverageUnit": {
+      "cases": [
+        {
+          "name": "exact repeated cluster + omitted interior mode, singular non-diagonal pencil",
+          "status": "OBSERVED_INTERVAL_COUNTS_MATCHED",
+          "represented": 6,
+          "omitted": 1,
+          "outside": 2
+        },
+        {
+          "name": "hidden repeated mode in a reported singleton",
+          "status": "PARTIAL_INTERVAL_COUNTS",
+          "multiplicity": 2
+        },
+        {
+          "name": "omitted lower and interior in-domain gaps",
+          "status": "OBSERVED_INTERVAL_COUNTS_MATCHED",
+          "omitted": 3
+        },
+        {
+          "name": "highest-endpoint priority under partial interval budget",
+          "status": "UNRESOLVED",
+          "minimumOmitted": 3
+        },
+        {
+          "name": "reported eigenvalue lacks represented interval root",
+          "status": "PARTIAL_INTERVAL_COUNTS",
+          "multiplicity": 0
+        },
+        {
+          "name": "observed bracket straddles 3s cutoff",
+          "status": "OBSERVED_INTERVAL_COUNTS_MATCHED",
+          "omitted": null
+        },
+        {
+          "name": "represented eigenvalue in cutoff uncertainty band",
+          "status": "PARTIAL_INTERVAL_COUNTS",
+          "outside": null
+        },
+        {
+          "name": "empty retained selection does not grant completeness",
+          "status": "UNRESOLVED"
+        }
+      ],
+      "negatives": [
+        {
+          "name": "non-positive K",
+          "status": "UNRESOLVED",
+          "reason": "Temsil edilen global K pozitifliği doğrulanamadı"
+        },
+        {
+          "name": "total work budget",
+          "status": "UNRESOLVED",
+          "reason": "Temsil edilen global K pozitifliği doğrulanamadı"
+        },
+        {
+          "name": "unsorted selected eigenvalues",
+          "status": "UNRESOLVED",
+          "reason": "Inertia özdeğer sırası/kimliği"
+        },
+        {
+          "name": "overlapping singleton brackets",
+          "status": "UNRESOLVED",
+          "reason": "Inertia aralık ayrımı"
+        },
+        {
+          "name": "cluster identity mismatch",
+          "status": "UNRESOLVED",
+          "reason": "Inertia küme kimliği"
+        },
+        {
+          "name": "cluster missing",
+          "status": "UNRESOLVED",
+          "reason": "Inertia küme kimliği"
+        },
+        {
+          "name": "duplicate mode within cluster",
+          "status": "UNRESOLVED",
+          "reason": "Inertia aralık ayrımı"
+        },
+        {
+          "name": "recurrent cluster ID",
+          "status": "UNRESOLVED",
+          "reason": "Inertia yinelenen küme"
+        },
+        {
+          "name": "duplicate mode across brackets",
+          "status": "UNRESOLVED",
+          "reason": "Inertia aralık ayrımı"
+        },
+        {
+          "name": "invalid eigenvalue",
+          "status": "UNRESOLVED",
+          "reason": "Inertia özdeğer sırası/kimliği"
+        },
+        {
+          "name": "non-positive eigenvalue",
+          "status": "UNRESOLVED",
+          "reason": "Inertia özdeğer sırası/kimliği"
+        },
+        {
+          "name": "malformed mass symmetry",
+          "status": "UNRESOLVED",
+          "reason": "Temsil edilen global K pozitifliği doğrulanamadı"
+        },
+        {
+          "name": "invalid spectrum cutoff",
+          "status": "UNRESOLVED",
+          "reason": "Inertia kapsam girdisi"
+        }
+      ],
+      "endpointComparisons": 33,
+      "integerCongruence": true,
+      "singularMass": true
+    },
+    "models": [
+      {
+        "model": "Long",
+        "dts": "1",
+        "status": "PARTIAL_SPECIAL_VERTICAL_SPECTRUM_DIAGNOSTIC",
+        "candidates": 2,
+        "approximation": "BLOCKED_SPECIAL_VERTICAL_MODAL_REQUIRED",
+        "checks": [
+          {
+            "seed": "0:5:R1-0-5",
+            "owners": 4,
+            "frameParts": 10,
+            "targeted": {
+              "inertia": {
+                "status": "PARTIAL_INTERVAL_COUNTS",
+                "scope": "REPRESENTED_GLOBAL_PENCIL_COUNTS_NOT_LOCAL_DESIGN",
+                "intervalVerified": true,
+                "designAllowed": false,
+                "clusterCompleteMultiplicityVerified": false,
+                "completeModeSetVerified": false,
+                "omittedStationForceBoundVerified": false,
+                "brackets": [
+                  {
+                    "modes": [
+                      1
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 44.576,
+                    "upperLambda": 44.755,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 20275430
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 23069265
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      2,
+                      3
+                    ],
+                    "clusterId": "ritz-cluster-2",
+                    "lowerLambda": 45.189,
+                    "upperLambda": 45.457,
+                    "lower": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 1,
+                      "positive": 1281,
+                      "minimumPivotMargin": 2.281876988941263e-09,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 2993671,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "upper": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 3,
+                      "positive": 1279,
+                      "minimumPivotMargin": 9.2424271327373e-09,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 3074768,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "expected": 2,
+                    "multiplicity": 2,
+                    "status": "MATCHED_INTERVAL_MULTIPLICITY",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      4
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 89.98100000000001,
+                    "upperLambda": 90.343,
+                    "lower": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 3,
+                      "positive": 1279,
+                      "minimumPivotMargin": 2.5606832843433746e-05,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 3075735,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "upper": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 4,
+                      "positive": 1278,
+                      "minimumPivotMargin": 2.640787098489951e-05,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 2970380,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "expected": 1,
+                    "multiplicity": 1,
+                    "status": "MATCHED_INTERVAL_MULTIPLICITY",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      5
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 403.31,
+                    "upperLambda": 404.94,
+                    "lower": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 4,
+                      "positive": 1278,
+                      "minimumPivotMargin": 0.0002454645447709703,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 2864688,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "upper": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 5,
+                      "positive": 1277,
+                      "minimumPivotMargin": 0.00023626201610924848,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 3010979,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "expected": 1,
+                    "multiplicity": 1,
+                    "status": "MATCHED_INTERVAL_MULTIPLICITY",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      6
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 467.84000000000003,
+                    "upperLambda": 469.72,
+                    "lower": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 5,
+                      "positive": 1277,
+                      "minimumPivotMargin": 1.0817384033439121e-05,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 2992176,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "upper": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 6,
+                      "positive": 1276,
+                      "minimumPivotMargin": 1.0258202519707155e-05,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 3033458,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "expected": 1,
+                    "multiplicity": 1,
+                    "status": "MATCHED_INTERVAL_MULTIPLICITY",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      7
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 912.71,
+                    "upperLambda": 916.38,
+                    "lower": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 6,
+                      "positive": 1276,
+                      "minimumPivotMargin": 8.690850025564039e-06,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.309021225594302,
+                      "work": 3025111,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 47109536
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      8
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 1107.4,
+                    "upperLambda": 1111.9,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 50047103
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 53195255
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      9
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 1695.6000000000001,
+                    "upperLambda": 1702.5,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 55931952
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 58791253
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      10
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 2226.4,
+                    "upperLambda": 2235.4,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      11
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 2624,
+                    "upperLambda": 2634.6000000000004,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      13
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 4656.8,
+                    "upperLambda": 4675.6,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      14
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 5231,
+                    "upperLambda": 5252.1,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      15
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 6036.200000000001,
+                    "upperLambda": 6060.5,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      19
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 7897.6,
+                    "upperLambda": 7929.3,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 11418149
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  }
+                ],
+                "stiffness": {
+                  "status": "INTERVAL_COUNT",
+                  "negative": 0,
+                  "positive": 1282,
+                  "minimumPivotMargin": 2.5410439129096078e-05,
+                  "peakEntries": 22286,
+                  "maxIntervalMagnitude": 1.000000000000001,
+                  "work": 2734251,
+                  "intervalVerified": true,
+                  "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                },
+                "cutoffLambda": 4.386490844928603,
+                "cutoff": {
+                  "lowerLambda": 4.386490844924216,
+                  "upperLambda": 4.38649084493299,
+                  "lower": {
+                    "status": "INTERVAL_COUNT",
+                    "negative": 0,
+                    "positive": 1282,
+                    "minimumPivotMargin": 2.293379622334871e-05,
+                    "peakEntries": 22286,
+                    "maxIntervalMagnitude": 1.0000000000000009,
+                    "work": 2929588,
+                    "intervalVerified": true,
+                    "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                  },
+                  "upper": {
+                    "status": "INTERVAL_COUNT",
+                    "negative": 0,
+                    "positive": 1282,
+                    "minimumPivotMargin": 2.2890219534304892e-05,
+                    "peakEntries": 22286,
+                    "maxIntervalMagnitude": 1.0000000000000009,
+                    "work": 2924662,
+                    "intervalVerified": true,
+                    "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                  },
+                  "count": 0
+                },
+                "outsideSpectrumLongPeriodCount": 0,
+                "representationCountThroughHighestBracket": null,
+                "inDomainCountThroughHighestBracket": null,
+                "observedModeCountInDomainBrackets": 5,
+                "unrepresentedInDomainThroughHighestBracket": null,
+                "minimumUnrepresentedByModeCount": null,
+                "matchedBracketCount": 4,
+                "checkedBracketCount": 4,
+                "work": 60000007,
+                "reason": "Bazı özdeğer aralıkları eşleşmedi veya sayım belirsiz."
+              },
+              "independentInertiaChecks": [
+                {
+                  "shift": 4.386490844924216,
+                  "count": 0
+                },
+                {
+                  "shift": 4.38649084493299,
+                  "count": 0
+                },
+                {
+                  "shift": 45.189,
+                  "count": 1
+                },
+                {
+                  "shift": 45.457,
+                  "count": 3
+                },
+                {
+                  "shift": 89.98100000000001,
+                  "count": 3
+                },
+                {
+                  "shift": 90.343,
+                  "count": 4
+                },
+                {
+                  "shift": 403.31,
+                  "count": 4
+                },
+                {
+                  "shift": 404.94,
+                  "count": 5
+                },
+                {
+                  "shift": 467.84000000000003,
+                  "count": 5
+                },
+                {
+                  "shift": 469.72,
+                  "count": 6
+                },
+                {
+                  "shift": 912.71,
+                  "count": 6
+                }
+              ],
+              "reducedDofs": 1282,
+              "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+              "modeCount": 15,
+              "periods": [
+                0.9401426659389708,
+                0.9346339133761328,
+                0.9319776735622347,
+                0.6617110810226897,
+                0.3125512423149315,
+                0.2901989785652738,
+                0.2077670527617442,
+                0.1886218658818282,
+                0.15243324574980419,
+                0.1330261801478799,
+                0.12253531482550642,
+                0.09198083242338514,
+                0.08678601832638365,
+                0.08079072685825395,
+                0.07063127983678126
+              ],
+              "ratio": 0.917746867025773,
+              "excludedCount": 25,
+              "clusters": [
+                {
+                  "clusterId": "ritz-cluster-2",
+                  "highModes": [
+                    2,
+                    3
+                  ],
+                  "lowModes": [
+                    2,
+                    3
+                  ],
+                  "status": "MATCHED",
+                  "minMassMACLowerBound": 0.999999999999998,
+                  "lambdaRelativeChange": 3.4342507678962746e-12,
+                  "localMassRelativeChange": 2.2969819991521692e-14,
+                  "fullMassRelativeChange": 0.018210626844203277,
+                  "projectionChecks": [
+                    {
+                      "key": "gammaLocal",
+                      "massLow": 1.5930391851085994e-05,
+                      "massHigh": 1.593039185108636e-05,
+                      "projectionError": 4.651405898008393e-17,
+                      "reverseError": 4.667508053623351e-17,
+                      "tolerance": 0.007162439101024688,
+                      "pass": true
+                    },
+                    {
+                      "key": "gammaFull",
+                      "massLow": 5.6231107627276255e-25,
+                      "massHigh": 5.72741049809195e-25,
+                      "projectionError": 3.697622973760946e-14,
+                      "reverseError": 3.697622973761004e-14,
+                      "tolerance": 0.014688508125759154,
+                      "pass": true
+                    }
+                  ],
+                  "scope": "MATCHED_OBSERVED_SUBSPACE_NOT_COMPLETE_MULTIPLICITY"
+                },
+                {
+                  "clusterId": "ritz-cluster-17",
+                  "highModes": [
+                    17,
+                    18
+                  ],
+                  "lowModes": [],
+                  "status": "EXCLUDED",
+                  "minMassMACLowerBound": null,
+                  "lambdaRelativeChange": null,
+                  "localMassRelativeChange": null,
+                  "fullMassRelativeChange": null,
+                  "reason": "RESIDUAL_NOT_CONVERGED"
+                },
+                {
+                  "clusterId": "ritz-cluster-21",
+                  "highModes": [
+                    21,
+                    22
+                  ],
+                  "lowModes": [],
+                  "status": "EXCLUDED",
+                  "minMassMACLowerBound": null,
+                  "lambdaRelativeChange": null,
+                  "localMassRelativeChange": null,
+                  "fullMassRelativeChange": null,
+                  "reason": "RESIDUAL_NOT_CONVERGED"
+                }
+              ],
+              "matchedClusterCount": 1,
+              "conditionalBoundComponents": 120,
+              "largestIndependentAbsoluteSumToBoundRatio": 0.23192497995896547,
+              "maxMyFullUpper": 615.9779689367876,
+              "independentChecks": 4486
+            }
+          },
+          {
+            "seed": "0:7:R1-0-7",
+            "owners": 4,
+            "frameParts": 10,
+            "targeted": {
+              "inertia": {
+                "status": "PARTIAL_INTERVAL_COUNTS",
+                "scope": "REPRESENTED_GLOBAL_PENCIL_COUNTS_NOT_LOCAL_DESIGN",
+                "intervalVerified": true,
+                "designAllowed": false,
+                "clusterCompleteMultiplicityVerified": false,
+                "completeModeSetVerified": false,
+                "omittedStationForceBoundVerified": false,
+                "brackets": [
+                  {
+                    "modes": [
+                      1
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 44.576,
+                    "upperLambda": 44.755,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 20275430
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 23069265
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      2,
+                      3
+                    ],
+                    "clusterId": "ritz-cluster-2",
+                    "lowerLambda": 45.189,
+                    "upperLambda": 45.457,
+                    "lower": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 1,
+                      "positive": 1281,
+                      "minimumPivotMargin": 2.281876988941263e-09,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 2993671,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "upper": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 3,
+                      "positive": 1279,
+                      "minimumPivotMargin": 9.2424271327373e-09,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 3074768,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "expected": 2,
+                    "multiplicity": 2,
+                    "status": "MATCHED_INTERVAL_MULTIPLICITY",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      4
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 89.98100000000001,
+                    "upperLambda": 90.343,
+                    "lower": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 3,
+                      "positive": 1279,
+                      "minimumPivotMargin": 2.5606832843433746e-05,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 3075735,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "upper": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 4,
+                      "positive": 1278,
+                      "minimumPivotMargin": 2.640787098489951e-05,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 2970380,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "expected": 1,
+                    "multiplicity": 1,
+                    "status": "MATCHED_INTERVAL_MULTIPLICITY",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      5
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 403.31,
+                    "upperLambda": 404.94,
+                    "lower": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 4,
+                      "positive": 1278,
+                      "minimumPivotMargin": 0.0002454645447709703,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 2864688,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "upper": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 5,
+                      "positive": 1277,
+                      "minimumPivotMargin": 0.00023626201610924848,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 3010979,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "expected": 1,
+                    "multiplicity": 1,
+                    "status": "MATCHED_INTERVAL_MULTIPLICITY",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      6
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 467.84000000000003,
+                    "upperLambda": 469.72,
+                    "lower": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 5,
+                      "positive": 1277,
+                      "minimumPivotMargin": 1.0817384033439121e-05,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 2992176,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "upper": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 6,
+                      "positive": 1276,
+                      "minimumPivotMargin": 1.0258202519707155e-05,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.0000000000000009,
+                      "work": 3033458,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "expected": 1,
+                    "multiplicity": 1,
+                    "status": "MATCHED_INTERVAL_MULTIPLICITY",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      7
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 912.71,
+                    "upperLambda": 916.38,
+                    "lower": {
+                      "status": "INTERVAL_COUNT",
+                      "negative": 6,
+                      "positive": 1276,
+                      "minimumPivotMargin": 8.690850025564039e-06,
+                      "peakEntries": 22286,
+                      "maxIntervalMagnitude": 1.309021225594302,
+                      "work": 3025111,
+                      "intervalVerified": true,
+                      "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 47109536
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      8
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 1107.4,
+                    "upperLambda": 1111.9,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 50047103
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 53195255
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      9
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 1695.6000000000001,
+                    "upperLambda": 1702.5,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 55931952
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 58791253
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      10
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 2226.4,
+                    "upperLambda": 2235.4,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      13
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 4656.8,
+                    "upperLambda": 4675.6,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      14
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 5231,
+                    "upperLambda": 5252.1,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      15
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 6036.200000000001,
+                    "upperLambda": 6060.5,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      18
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 6749.900000000001,
+                    "upperLambda": 6777,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  },
+                  {
+                    "modes": [
+                      19
+                    ],
+                    "clusterId": null,
+                    "lowerLambda": 7897.6,
+                    "upperLambda": 7929.3,
+                    "lower": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işlem bütçesi",
+                      "work": 60000007
+                    },
+                    "upper": {
+                      "status": "UNRESOLVED",
+                      "negative": null,
+                      "positive": null,
+                      "intervalVerified": false,
+                      "reason": "Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)",
+                      "work": 11418149
+                    },
+                    "expected": 1,
+                    "multiplicity": null,
+                    "status": "UNRESOLVED",
+                    "eigenvectorLocalizationVerified": false
+                  }
+                ],
+                "stiffness": {
+                  "status": "INTERVAL_COUNT",
+                  "negative": 0,
+                  "positive": 1282,
+                  "minimumPivotMargin": 2.5410439129096078e-05,
+                  "peakEntries": 22286,
+                  "maxIntervalMagnitude": 1.000000000000001,
+                  "work": 2734251,
+                  "intervalVerified": true,
+                  "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                },
+                "cutoffLambda": 4.386490844928603,
+                "cutoff": {
+                  "lowerLambda": 4.386490844924216,
+                  "upperLambda": 4.38649084493299,
+                  "lower": {
+                    "status": "INTERVAL_COUNT",
+                    "negative": 0,
+                    "positive": 1282,
+                    "minimumPivotMargin": 2.293379622334871e-05,
+                    "peakEntries": 22286,
+                    "maxIntervalMagnitude": 1.0000000000000009,
+                    "work": 2929588,
+                    "intervalVerified": true,
+                    "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                  },
+                  "upper": {
+                    "status": "INTERVAL_COUNT",
+                    "negative": 0,
+                    "positive": 1282,
+                    "minimumPivotMargin": 2.2890219534304892e-05,
+                    "peakEntries": 22286,
+                    "maxIntervalMagnitude": 1.0000000000000009,
+                    "work": 2924662,
+                    "intervalVerified": true,
+                    "scope": "REPRESENTED_FLOATING_PENCIL_ONLY"
+                  },
+                  "count": 0
+                },
+                "outsideSpectrumLongPeriodCount": 0,
+                "representationCountThroughHighestBracket": null,
+                "inDomainCountThroughHighestBracket": null,
+                "observedModeCountInDomainBrackets": 5,
+                "unrepresentedInDomainThroughHighestBracket": null,
+                "minimumUnrepresentedByModeCount": null,
+                "matchedBracketCount": 4,
+                "checkedBracketCount": 4,
+                "work": 60000007,
+                "reason": "Bazı özdeğer aralıkları eşleşmedi veya sayım belirsiz."
+              },
+              "independentInertiaChecks": [
+                {
+                  "shift": 4.386490844924216,
+                  "count": 0
+                },
+                {
+                  "shift": 4.38649084493299,
+                  "count": 0
+                },
+                {
+                  "shift": 45.189,
+                  "count": 1
+                },
+                {
+                  "shift": 45.457,
+                  "count": 3
+                },
+                {
+                  "shift": 89.98100000000001,
+                  "count": 3
+                },
+                {
+                  "shift": 90.343,
+                  "count": 4
+                },
+                {
+                  "shift": 403.31,
+                  "count": 4
+                },
+                {
+                  "shift": 404.94,
+                  "count": 5
+                },
+                {
+                  "shift": 467.84000000000003,
+                  "count": 5
+                },
+                {
+                  "shift": 469.72,
+                  "count": 6
+                },
+                {
+                  "shift": 912.71,
+                  "count": 6
+                }
+              ],
+              "reducedDofs": 1282,
+              "status": "MATCHED_RITZ_PARTIAL_SPECTRUM",
+              "modeCount": 15,
+              "periods": [
+                0.9401426659360489,
+                0.9346339133692898,
+                0.9319776735806814,
+                0.661711081022681,
+                0.31255124231493103,
+                0.29019897856528576,
+                0.20776705276172727,
+                0.18862186588182353,
+                0.15243324574980363,
+                0.13302618014787973,
+                0.09198083242338505,
+                0.08678601832638363,
+                0.08079072685825453,
+                0.07640045635050678,
+                0.0706312798367811
+              ],
+              "ratio": 0.9184270513167275,
+              "excludedCount": 25,
+              "clusters": [
+                {
+                  "clusterId": "ritz-cluster-2",
+                  "highModes": [
+                    2,
+                    3
+                  ],
+                  "lowModes": [
+                    2,
+                    3
+                  ],
+                  "status": "MATCHED",
+                  "minMassMACLowerBound": 0.9999999999999971,
+                  "lambdaRelativeChange": 3.4524239355328866e-11,
+                  "localMassRelativeChange": 2.126835184589025e-14,
+                  "fullMassRelativeChange": 0.00395782277351053,
+                  "projectionChecks": [
+                    {
+                      "key": "gammaLocal",
+                      "massLow": 1.59303918496717e-05,
+                      "massHigh": 1.593039184967136e-05,
+                      "projectionError": 4.588816475547604e-16,
+                      "reverseError": 4.531428838255587e-16,
+                      "tolerance": 0.007162439104202272,
+                      "pass": true
+                    },
+                    {
+                      "key": "gammaFull",
+                      "massLow": 3.5405842095134716e-24,
+                      "massHigh": 3.5265712046975274e-24,
+                      "projectionError": 1.0761572925346037e-14,
+                      "reverseError": 1.0761572925344035e-14,
+                      "tolerance": 0.014688508132275645,
+                      "pass": true
+                    }
+                  ],
+                  "scope": "MATCHED_OBSERVED_SUBSPACE_NOT_COMPLETE_MULTIPLICITY"
+                },
+                {
+                  "clusterId": "ritz-cluster-21",
+                  "highModes": [
+                    21,
+                    22
+                  ],
+                  "lowModes": [],
+                  "status": "EXCLUDED",
+                  "minMassMACLowerBound": null,
+                  "lambdaRelativeChange": null,
+                  "localMassRelativeChange": null,
+                  "fullMassRelativeChange": null,
+                  "reason": "RESIDUAL_NOT_CONVERGED"
+                }
+              ],
+              "matchedClusterCount": 1,
+              "conditionalBoundComponents": 120,
+              "largestIndependentAbsoluteSumToBoundRatio": 0.23192497998538042,
+              "maxMyFullUpper": 615.9779689367876,
+              "independentChecks": 4486
+            }
+          }
+        ],
+        "negatives": [
+          {
+            "name": "stale option identity",
+            "status": "BLOCKED",
+            "reason": "Özel düşey kapsam kimliği veya ön kontrol eksik"
+          },
+          {
+            "name": "stale modal contact",
+            "status": "BLOCKED",
+            "reason": "Aynı G+Q temas ve istasyon doğrulaması gerekli"
+          },
+          {
+            "name": "wrong static input",
+            "status": "BLOCKED",
+            "reason": "Aynı G+Q temas ve istasyon doğrulaması gerekli"
+          },
+          {
+            "name": "modified owner mass",
+            "status": "BLOCKED",
+            "reason": "Kar dahil kütle defteri kapanışı"
+          }
+        ],
+        "count": 14235,
+        "maxError": 2.143475535903923e-10,
+        "snowMassT": 1.3378880657513021,
+        "sameProject": true,
+        "staleOptionsRejected": true
+      },
+      {
+        "model": "R1",
+        "dts": "1",
+        "status": "NO_IDENTIFIED_CANDIDATE",
+        "candidates": 0,
+        "approximation": "BLOCKED_SPECIAL_VERTICAL_SCOPE_UNRESOLVED",
+        "checks": [],
+        "negatives": [],
+        "count": 0,
+        "maxError": 0,
+        "snowMassT": 0.251278469202021,
+        "sameProject": true,
+        "staleOptionsRejected": true
+      },
+      {
+        "model": "R1",
+        "dts": "3",
+        "status": "NOT_REQUESTED",
+        "candidates": 0,
+        "approximation": "DECLARED_ADDITIONAL_STATIC_EFFECTS",
+        "checks": [],
+        "negatives": [],
+        "count": 0,
+        "maxError": 0,
+        "snowMassT": 0.251278469202021,
+        "sameProject": true,
+        "staleOptionsRejected": true
+      }
+    ],
+    "localRegression": [
+      {
+        "command": "node product-preview/form_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 1.54
+      },
+      {
+        "command": "node product-preview/form_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 3.37
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.47
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 12.9
+      },
+      {
+        "command": "node product-preview/dynamic_engine_test.mjs R1 0.6",
+        "exit": 0,
+        "seconds": 2.42
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 16",
+        "exit": 0,
+        "seconds": 2.43
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 32",
+        "exit": 0,
+        "seconds": 4.51
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs W2-offset 16",
+        "exit": 0,
+        "seconds": 12.34
+      },
+      {
+        "command": "node product-preview/story_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.16
+      },
+      {
+        "command": "node product-preview/story_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 17.12
+      },
+      {
+        "command": "node product-preview/modal_actions_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.15
+      },
+      {
+        "command": "node product-preview/modal_actions_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 18.12
+      },
+      {
+        "command": "node product-preview/combination_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.69
+      },
+      {
+        "command": "node product-preview/combination_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 11.82
+      },
+      {
+        "command": "node product-preview/reduction_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.41
+      },
+      {
+        "command": "node product-preview/reduction_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 19.94
+      },
+      {
+        "command": "node product-preview/physical_base_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.86
+      },
+      {
+        "command": "node product-preview/physical_base_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 17.68
+      },
+      {
+        "command": "node product-preview/additional_effects_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 2.81
+      },
+      {
+        "command": "node product-preview/additional_effects_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 19.44
+      },
+      {
+        "command": "node product-preview/eccentric_candidates_test.mjs",
+        "exit": 0,
+        "seconds": 0.15
+      },
+      {
+        "command": "node product-preview/story_irregularity_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/modal_sufficiency_test.mjs",
+        "exit": 0,
+        "seconds": 0.1
+      },
+      {
+        "command": "node product-preview/drift_limit_test.mjs",
+        "exit": 0,
+        "seconds": 0.15
+      },
+      {
+        "command": "node product-preview/a1_amplification_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/b3_geometry_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/second_order_test.mjs",
+        "exit": 0,
+        "seconds": 0.09
+      },
+      {
+        "command": "node product-preview/vertical_requirement_test.mjs",
+        "exit": 0,
+        "seconds": 0.08
+      },
+      {
+        "command": "node product-preview/special_vertical_cluster_test.mjs",
+        "exit": 0,
+        "seconds": 0.18
+      },
+      {
+        "command": "node product-preview/special_vertical_inertia_test.mjs",
+        "exit": 0,
+        "seconds": 0.1
+      },
+      {
+        "command": "node product-preview/special_vertical_inertia_coverage_test.mjs",
+        "exit": 0,
+        "seconds": 0.1
+      },
+      {
+        "command": "node product-preview/special_vertical_force_bound_test.mjs",
+        "exit": 0,
+        "seconds": 0.15
+      },
+      {
+        "command": "node product-preview/special_vertical_modes_test.mjs",
+        "exit": 0,
+        "seconds": 0.16
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs Long",
+        "exit": 0,
+        "seconds": 24.38
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 1.94
+      },
+      {
+        "command": "node product-preview/special_vertical_engine_test.mjs R1 3",
+        "exit": 0,
+        "seconds": 1.94
+      },
+      {
+        "command": "node product-preview/full_eccentric_engine_test.mjs R1",
+        "exit": 0,
+        "seconds": 3.43
+      },
+      {
+        "command": "node product-preview/full_eccentric_engine_test.mjs W2-offset",
+        "exit": 0,
+        "seconds": 19.82
+      },
+      {
+        "command": "node product-preview/adaptive_engine_test.mjs R1 24",
+        "exit": 0,
+        "seconds": 2.65
+      }
+    ],
+    "localRegressionSuccess": 39,
+    "localRegressionTotal": 39,
+    "browser": {
+      "local": "not run: Chromium wrapper executable backend unavailable (127)",
+      "remote": "pending new commit CI"
+    },
+    "buildAndSyntax": "passed",
+    "normVerified": false,
+    "designAllowed": false,
+    "limitations": [
+      "In the 1282-DOF Long model, 4/14 observed intervals per candidate matched, 10 unresolved; no highest endpoint count, no complete omitted count.",
+      "Pivot intervals containing zero or budgets fail closed; no 2x2 pivot, interval arithmetic dependency may widen.",
+      "Counts at bracket endpoints establish cardinality only, not eigenvector localization; exact physical model and all modes not certified. No change to conditional force bound or design transfer."
     ]
   }
 }

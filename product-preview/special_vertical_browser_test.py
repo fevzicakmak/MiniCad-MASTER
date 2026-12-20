@@ -38,6 +38,8 @@ def main():
         expect(section).to_contain_text('tam birleşim değil')
         expect(section).to_contain_text('iki aramada eşleşen mod')
         expect(section).to_contain_text('Gözlenen yakın/tekrarlı özuzay')
+        expect(section).to_contain_text('Aralıklı özdeğer sayımı')
+        expect(section).to_contain_text('Temsil edilen K pozitif')
         expect(section).to_contain_text('My koşullu toplam / kalan mod üst sınırı')
         with page.expect_download() as d: download.click()
         doc=json.loads(d.value.path().read_text())
@@ -57,6 +59,9 @@ def main():
             assert not tm['clusterCompleteMultiplicityVerified']
             assert not tm['completeModeSetVerified'] and not tm['omittedStationForceBoundVerified'] and not tm['combinationTransferAllowed']
             assert tm['matchedClusterCount']>=1
+            ir=tm['inertia']
+            assert ir['stiffness']['intervalVerified'] and ir['stiffness']['negative']==0 and ir['outsideSpectrumLongPeriodCount']==0
+            assert ir['matchedBracketCount']>=2 and not ir['completeModeSetVerified'] and not ir['clusterCompleteMultiplicityVerified']
             assert all(c['conditionalForceBound']['scope']=='CONDITIONAL_IN_DOMAIN_TOTAL_AND_TAIL' and not c['conditionalForceBound']['omittedStationForceBoundVerified'] for p in tm['records'] for st in p['stations'] for c in st['components'])
             assert len(tm['records'])==len(s['parts']) and tm['highReturned']==len(tm['modes'])+len(tm['excluded'])
         for s in v['systems']:

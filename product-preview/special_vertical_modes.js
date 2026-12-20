@@ -99,6 +99,120 @@ function specialVerticalFrameDiagonal(f,op){
  }
  return A.map((row,i)=>row[i]);
 }
+// Interval inertia of the represented real symmetric pencil K-shift*M.
+// Each arithmetic result encloses the exact operation on binary64 inputs
+// using adjacent representable numbers. Scaling is a congruence by the
+// represented positive sqrt(Kii). No regularization, dropping or 2x2 guess.
+// A sign-known interval pivot certifies that elimination step; unresolved
+// pivots, overflow, fill and work limits never become numerical counts.
+function specialVerticalInertiaCount({K,M,shift,budget={work:0,limit:30000000}}={}){
+ const fail=reason=>({status:'UNRESOLVED',negative:null,positive:null,intervalVerified:false,reason,work:Number.isFinite(budget?.work)?budget.work:null});
+ const finite=Number.isFinite,need=(v,m)=>{if(!v)throw Error(m)};
+ try{
+  const n=K?.length;need(Number.isInteger(n)&&n>0&&n<=2400&&Array.isArray(K)&&Array.isArray(M)&&M.length===n,'Inertia boyut sınırı');
+  need(finite(shift)&&shift>=0&&budget&&Number.isSafeInteger(budget.work)&&budget.work>=0&&Number.isSafeInteger(budget.limit)&&budget.limit>0&&budget.limit<=100000000,'Inertia kaydırma/bütçe girdisi');
+  need(budget.work<budget.limit,'Inertia işlem bütçesi');
+  const start=budget.work,spend=w=>{budget.work+=w;need(budget.work<=budget.limit,'Inertia işlem bütçesi')};
+  const bits=new DataView(new ArrayBuffer(8));
+  function next(x,up){
+   need(finite(x),'Aralık taşması');if(x===0)return up?Number.MIN_VALUE:-Number.MIN_VALUE;
+   bits.setFloat64(0,x,false);let hi=bits.getUint32(0,false),lo=bits.getUint32(4,false);
+   if((x>0)===up){lo=(lo+1)>>>0;if(!lo)hi=(hi+1)>>>0}
+   else{if(!lo)hi=(hi-1)>>>0;lo=(lo-1)>>>0}
+   bits.setUint32(0,hi,false);bits.setUint32(4,lo,false);const y=bits.getFloat64(0,false);need(finite(y),'Aralık sınırı taşması');return y;
+  }
+  const zero=[0,0],exact=x=>[x,x],iszero=a=>a[0]===0&&a[1]===0;
+  const enclosure=(lo,hi)=>{need(finite(lo)&&finite(hi)&&lo<=hi,'Aralık sonlu değil');return [next(lo,false),next(hi,true)]};
+  const mul=(a,b)=>{if(iszero(a)||iszero(b))return zero;const p=a[0]*b[0],q=a[0]*b[1],r=a[1]*b[0],s=a[1]*b[1];return enclosure(Math.min(p,q,r,s),Math.max(p,q,r,s))};
+  const sub=(a,b)=>iszero(b)?a:iszero(a)?[-b[1],-b[0]]:enclosure(a[0]-b[1],a[1]-b[0]);
+  const div=(a,b)=>{need(b[0]>0||b[1]<0,'Sıfırı içeren pivot');if(iszero(a))return zero;const p=a[0]/b[0],q=a[0]/b[1],r=a[1]/b[0],s=a[1]/b[1];return enclosure(Math.min(p,q,r,s),Math.max(p,q,r,s))};
+  const margin=a=>a[0]>0?a[0]:a[1]<0?-a[1]:0,abs=a=>Math.max(Math.abs(a[0]),Math.abs(a[1]));
+  const check=A=>{let nnz=0;for(let i=0;i<n;i++){need(A[i] instanceof Map,'Inertia seyrek satır');for(const [j,v] of A[i]){need(Number.isInteger(j)&&j>=0&&j<n&&finite(v)&&A[j] instanceof Map&&v===(A[j].get(i)??0),'Inertia simetri/sonlu değer');nnz++;need(nnz<=600000,'Inertia girdi dolgu sınırı');}}need(nnz<=600000,'Inertia girdi dolgu sınırı');spend(nnz+n)};
+  check(K);check(M);
+  const scale=K.map((r,i)=>{const d=r.get(i);need(finite(d)&&d>0,'Pozitif K ölçek köşegeni gerekli');return Math.sqrt(d)});
+  const R=Array.from({length:n},()=>new Map()),active=new Set(Array.from({length:n},(_,i)=>i));let nnz=0,peak=0,min=Infinity,negative=0,positive=0,growth=0;
+  for(let i=0;i<n;i++)for(const j of new Set([...K[i].keys(),...M[i].keys(),i])){
+   if(j<i)continue;const a=div(div(sub(exact(K[i].get(j)??0),mul(exact(shift),exact(M[i].get(j)??0))),exact(scale[i])),exact(scale[j]));
+   if(i===j||!iszero(a)){R[i].set(j,a);R[j].set(i,a);nnz+=i===j?1:2;growth=Math.max(growth,abs(a))}
+  }
+  peak=nnz;need(nnz<=600000&&growth<=1e12,'Inertia başlangıç büyüme/dolgu sınırı');
+  while(active.size){
+   let p=-1,degree=Infinity,best=0;
+   // Min-fill-ish order with a bounded pivot ratio. Intervals, not the
+   // threshold, are the actual sign guarantee for represented matrices.
+   spend(active.size);
+   for(const i of active){
+    const a=R[i].get(i)??zero,m=margin(a),deg=R[i].size;if(!(m>0)||deg>degree)continue;
+    spend(deg);let safe=true;for(const [j,b] of R[i])if(i!==j&&abs(b)/m>1e4){safe=false;break}
+    if(safe&&(deg<degree||m>best)){p=i;degree=deg;best=m}
+   }
+   need(p>=0,'Inertia işareti belirsiz 1×1 pivot (2×2 gerekebilir)');
+   const a=R[p].get(p);min=Math.min(min,margin(a));if(a[1]<0)negative++;else positive++;
+   const ns=[...R[p]].filter(([j])=>j!==p);spend(ns.length*(ns.length+1)/2+ns.length);
+   const factors=ns.map(([,v])=>div(v,a));
+   for(let x=0;x<ns.length;x++)for(let y=x;y<ns.length;y++){
+    const [i]=ns[x],[j,w]=ns[y],old=R[i].get(j),z=sub(old??zero,mul(factors[x],w));growth=Math.max(growth,abs(z));
+    need(growth<=1e12,'Inertia aralık büyüme sınırı');
+    if(i!==j&&iszero(z)){if(old){R[i].delete(j);R[j].delete(i);nnz-=2}}
+    else{if(!old)nnz+=i===j?1:2;R[i].set(j,z);R[j].set(i,z)}
+    need(nnz<=600000,'Inertia dolgu sınırı');peak=Math.max(peak,nnz);
+   }
+   for(const [i] of ns){R[i].delete(p);nnz--}nnz-=R[p].size;R[p].clear();active.delete(p);
+  }
+  need(negative+positive===n&&finite(min)&&min>0,'Inertia pivot sayısı');
+  return {status:'INTERVAL_COUNT',negative,positive,minimumPivotMargin:min,peakEntries:peak,maxIntervalMagnitude:growth,work:budget.work-start,intervalVerified:true,scope:'REPRESENTED_FLOATING_PENCIL_ONLY'};
+ }catch(err){return fail(err.message)}
+}
+// Count at nonoverlapping brackets around the observed Ritz groups. Equal
+// inertia difference certifies represented pencil multiplicity INSIDE that
+// bracket, not the exact eigenvector's identity or local mechanical adequacy.
+// A count at omega(TLD)^2 accounts separately for periods outside spectrum.
+function specialVerticalInertiaCoverage({K,M,selected,clusters,profile,budget={work:0,limit:60000000}}={}){
+ const result={status:'UNRESOLVED',scope:'REPRESENTED_GLOBAL_PENCIL_COUNTS_NOT_LOCAL_DESIGN',intervalVerified:false,designAllowed:false,clusterCompleteMultiplicityVerified:false,completeModeSetVerified:false,omittedStationForceBoundVerified:false,brackets:[]};
+ try{
+  if(!(profile?.TLD===3&&Array.isArray(selected)&&selected.length<=40&&Array.isArray(clusters)))throw Error('Inertia kapsam girdisi');
+  const cache=new Map(),count=shift=>{if(cache.has(shift))return cache.get(shift);const r=specialVerticalInertiaCount({K,M,shift,budget});cache.set(shift,r);return r};
+  const valid=r=>r.status==='INTERVAL_COUNT'&&r.intervalVerified===true;
+  const stiffness=count(0);if(!valid(stiffness)||stiffness.positive!==K.length)return {...result,stiffness,reason:'Temsil edilen global K pozitifliği doğrulanamadı'};
+  const cutoffLambda=(2*Math.PI/profile.TLD)**2,cutoffLow=cutoffLambda*(1-1e-12),cutoffHigh=cutoffLambda*(1+1e-12);
+  // The two represented shifts deliberately enclose the mathematical 2π/TLD
+  // squared (binary64 π error is much smaller than this padding).
+  const cutoffA=count(cutoffLow),cutoffB=count(cutoffHigh);
+  const outside=valid(cutoffA)&&valid(cutoffB)&&cutoffA.negative===cutoffB.negative?cutoffA.negative:null;
+  const cutoff={lowerLambda:cutoffLow,upperLambda:cutoffHigh,lower:cutoffA,upper:cutoffB,count:outside};
+
+  const groups=[];
+  for(const h of selected){if(!(Number.isFinite(h.lambda)&&h.lambda>0&&Number.isInteger(h.mode)&&h.mode>0&&(!groups.length||h.lambda>=groups.at(-1).at(-1).lambda)))throw Error('Inertia özdeğer sırası/kimliği');const prev=groups.at(-1);if(h.clusterId&&prev?.[0].clusterId===h.clusterId)prev.push(h);else groups.push([h])}
+  const seen=new Set(),seenClusters=new Set(),defs=[];let previousUpper=0;
+  for(const group of groups){
+   const lo=group[0].lambda,hi=group.at(-1).lambda,step=10**(Math.floor(Math.log10(lo))-4),pad=group[0].clusterId?1e-4:.002,lower=Math.floor(lo*(1-pad)/step)*step,upper=Math.ceil(hi*(1+pad)/step)*step;
+   if(!(Number.isFinite(lower)&&Number.isFinite(upper)&&lower>0&&upper>lower&&lower<lo&&upper>hi&&lower>previousUpper&&new Set(group.map(h=>h.mode)).size===group.length&&group.every(h=>!seen.has(h.mode)&&h.lambda>lower&&h.lambda<upper)))throw Error('Inertia aralık ayrımı');
+   previousUpper=upper;for(const h of group)seen.add(h.mode);
+   if(group[0].clusterId){if(seenClusters.has(group[0].clusterId))throw Error('Inertia yinelenen küme');seenClusters.add(group[0].clusterId);const c=clusters.find(c=>c.clusterId===group[0].clusterId&&c.status==='MATCHED');if(!c||c.highModes.join()!==group.map(h=>h.mode).join())throw Error('Inertia küme kimliği')}
+   defs.push({group,lower,upper});
+  }
+  // Before the per-bracket count, try the highest endpoint (global coverage)
+  // and both endpoints of observed repeated/near groups. Budget exhaustion
+  // must leave the remaining brackets explicitly unresolved.
+  if(defs.length)count(defs.at(-1).upper);
+  for(const {group,lower,upper} of defs.filter(q=>q.group[0].clusterId)){count(lower);count(upper)}
+  for(const {group,lower,upper} of defs){
+   const a=count(lower),b=count(upper),ok=valid(a)&&valid(b)&&b.negative>=a.negative,multiplicity=ok?b.negative-a.negative:null;
+   result.brackets.push({modes:group.map(v=>v.mode),clusterId:group[0].clusterId??null,lowerLambda:lower,upperLambda:upper,lower:a,upper:b,expected:group.length,multiplicity,status:!ok?'UNRESOLVED':multiplicity===group.length?'MATCHED_INTERVAL_MULTIPLICITY':'MULTIPLICITY_MISMATCH',eigenvectorLocalizationVerified:false});
+  }
+  const checked=result.brackets.filter(b=>b.status!=='UNRESOLVED'),matched=checked.filter(b=>b.status==='MATCHED_INTERVAL_MULTIPLICITY'),last=result.brackets.at(-1);
+  // Count only completely in-domain observed brackets toward in-domain total.
+  // If a bracket straddles the cutoff, do not infer a per-mode in-domain count.
+  const straddles=result.brackets.some(b=>b.lowerLambda<=cutoffHigh&&b.upperLambda>=cutoffLow);
+  const representedBelowLast=last&&valid(last.upper)?last.upper.negative:null;
+  const countedObserved=result.brackets.reduce((n,b)=>n+(b.status==='MATCHED_INTERVAL_MULTIPLICITY'&&b.lowerLambda>cutoffHigh?b.multiplicity:0),0);
+  const inDomainThroughLast=!straddles&&outside!==null&&representedBelowLast!==null&&last.upperLambda>=cutoffHigh?representedBelowLast-outside:null;
+  const omitted=inDomainThroughLast!==null&&matched.length===result.brackets.length?inDomainThroughLast-countedObserved:null;
+  const minimumUnrepresentedByModeCount=inDomainThroughLast===null?null:Math.max(0,inDomainThroughLast-selected.length);
+  if(omitted!==null&&omitted<0)throw Error('Inertia toplam sayım uyuşmazlığı');
+  return {...result,status:result.brackets.length&&matched.length===result.brackets.length&&outside!==null?'OBSERVED_INTERVAL_COUNTS_MATCHED':checked.length?'PARTIAL_INTERVAL_COUNTS':'UNRESOLVED',stiffness,cutoffLambda,cutoff,outsideSpectrumLongPeriodCount:outside,representationCountThroughHighestBracket:representedBelowLast,inDomainCountThroughHighestBracket:inDomainThroughLast,observedModeCountInDomainBrackets:countedObserved,unrepresentedInDomainThroughHighestBracket:omitted,minimumUnrepresentedByModeCount,matchedBracketCount:matched.length,checkedBracketCount:checked.length,intervalVerified:checked.length>0,work:budget.work,reason:matched.length===result.brackets.length?null:'Bazı özdeğer aralıkları eşleşmedi veya sayım belirsiz.'};
+ }catch(err){return {...result,reason:err.message}}
+}
 function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRitz,massBound,maxCount=32}={}){
  const locks={designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,dynamicDesignAllowed:false,combinationTransferAllowed:false,normVerified:false,verticalSpecialModalVerified:false,localAdequacyConfirmed:false,combinedContactVerified:false,simultaneousVector:false};
  const result={...locks,status:'BLOCKED',modes:[],records:[],excluded:[],scope:'Yerel komşuluk düşey kütle uyarısına özel iki Ritz aramasında eşleşmiş ve yeniden denetlenmiş global özmodlar ve gözlenen özuzaylar. Sınır rijitliği mevcut G+Q teğetinden gelir; tam yerel mod kapsamı, özdeğer çokluğunun eksiksizliği, kalan mod kuvvetleri ve normatif yeterlilik doğrulanmadı.'};
@@ -169,9 +283,10 @@ function specialVerticalModeDiagnostic({d,local,profile,g,parts,operator,solveRi
   const limits={residual:1e-6,relativeEigenvalueChange:1e-5,minMassMAC:.999,nearEigenvalueRelativeGap:.01};
   const matched=specialVerticalClusterMatches({low,high,limits,TLD:profile.TLD,dot,localMassUpper:physicalUpper,fullMassUpper:fullPhysicalUpper});
   const selected=matched.matches.map(h=>({...h,SaG:vertical69j.ordinate(profile,h.periodS)})),{excluded,clusters}=matched;
+  const inertia=specialVerticalInertiaCoverage({K,M,selected,clusters,profile});
   const capturedMassT=selected.reduce((s,v)=>s+v.gammaLocal*v.gammaLocal,0);
   need(capturedMassT<=estimate*(1+1e-5)+1e-10,'Eşleşmiş katılım kütlesi aşımı');
-  const common={...result,lowCount,highCount:maxCount,lowReturned:low.length,highReturned:high.length,limits,excluded,clusters,matchedClusterCount:clusters.filter(c=>c.status==='MATCHED').length,clusterCompleteMultiplicityVerified:false,capturedMassT,constrainedMassEstimateT:estimate,retainedLocalMassRatio:capturedMassT/estimate,omittedMassEstimateT:Math.max(0,estimate-capturedMassT),massSolveResidual:exactResidual,massSolveIterations:iterations,completeModeSetVerified:false,omittedStationForceBoundVerified:false,physicalLocalMassUpperT:physicalUpper,physicalFullMassUpperT:fullPhysicalUpper,conditionalForceBoundScope:'Yalnız spektrum alanındaki toplam veya kalan herhangi bir mod altkümesi için koşullu, geniş üst sınır; fiziksel PSD eleman ve toplam rijitlik üstünlüğü gerekir. Yaklaşık Ritz payı çıkarılmaz.'};
+  const common={...result,lowCount,highCount:maxCount,lowReturned:low.length,highReturned:high.length,limits,excluded,clusters,inertia,matchedClusterCount:clusters.filter(c=>c.status==='MATCHED').length,clusterCompleteMultiplicityVerified:false,capturedMassT,constrainedMassEstimateT:estimate,retainedLocalMassRatio:capturedMassT/estimate,omittedMassEstimateT:Math.max(0,estimate-capturedMassT),massSolveResidual:exactResidual,massSolveIterations:iterations,completeModeSetVerified:false,omittedStationForceBoundVerified:false,physicalLocalMassUpperT:physicalUpper,physicalFullMassUpperT:fullPhysicalUpper,conditionalForceBoundScope:'Yalnız spektrum alanındaki toplam veya kalan herhangi bir mod altkümesi için koşullu, geniş üst sınır; fiziksel PSD eleman ve toplam rijitlik üstünlüğü gerekir. Yaklaşık Ritz payı çıkarılmaz.'};
   if(!selected.length)return {...common,status:'NO_STABLE_RITZ_MODES',reason:'İki aramada yakınsamış tekil mod veya bütün gözlenen özuzay eşleşmesi bulunamadı.'};
   const correlation=selected.map(a=>selected.map(b=>spectrum63gRho(a.periodS,b.periodS))),Mids=new Set();
   for(const h of selected)h.full=T.map(row=>row.reduce((s,[j,c])=>s+c*h.v[j],0));

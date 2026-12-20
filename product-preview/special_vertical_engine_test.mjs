@@ -139,6 +139,19 @@ const main=`{
    eq(target.verticalSpecialModalVerified===false&&target.completeModeSetVerified===false&&target.omittedStationForceBoundVerified===false&&target.combinationTransferAllowed===false,'Targeted safety gates');
    const beforeTargetCount=count;
    eq(target.clusterCompleteMultiplicityVerified===false&&target.matchedClusterCount>=1,'Observed cluster and multiplicity lock');
+   const inertia=target.inertia;
+   eq(inertia?.scope==='REPRESENTED_GLOBAL_PENCIL_COUNTS_NOT_LOCAL_DESIGN'&&inertia.stiffness.intervalVerified&&inertia.stiffness.positive===d.reducedDofs&&inertia.stiffness.negative===0,'Represented K positivity');
+   eq(inertia.clusterCompleteMultiplicityVerified===false&&inertia.completeModeSetVerified===false&&inertia.omittedStationForceBoundVerified===false&&inertia.designAllowed===false,'Inertia lock');
+   const checkedCounts=[];function checkCount(shift,row){
+    if(!row.intervalVerified){eq(row.negative===null&&row.positive===null,'Unresolved count leaked integer');return}
+    eq(row.status==='INTERVAL_COUNT'&&row.negative+row.positive===d.reducedDofs&&row.minimumPivotMargin>0,'Interval inertia dimensions');
+    eq(shift<fullRef.modes.at(-1).lambda&&fullRef.modes.every(v=>Math.abs(v.lambda-shift)>1e-7*Math.max(v.lambda,shift)),'Independent 40 mode boundary coverage');
+    const independent=fullRef.modes.filter(v=>v.lambda<shift).length;close(row.negative,independent,0);checkedCounts.push({shift,count:row.negative});
+   }
+   checkCount(inertia.cutoff.lowerLambda,inertia.cutoff.lower);checkCount(inertia.cutoff.upperLambda,inertia.cutoff.upper);
+   eq(inertia.outsideSpectrumLongPeriodCount===0,'3 s cutoff');
+   for(const b of inertia.brackets){checkCount(b.lowerLambda,b.lower);checkCount(b.upperLambda,b.upper);eq(b.eigenvectorLocalizationVerified===false,'False eigenvector localization');if(b.status==='MATCHED_INTERVAL_MULTIPLICITY')eq(b.multiplicity===b.expected,'Cluster count mismatch')}
+   eq(inertia.matchedBracketCount>=2&&checkedCounts.length>=6,'Independent meaningful interval checks');
    const fullPhys=mass.reduce((s,v,i)=>s+(d.translationAxes[i]===2?v:0),0);
    close(target.physicalLocalMassUpperT,unconstrained);close(target.physicalFullMassUpperT,fullPhys);
    let boundCount=0,maxBoundRatio=0,maxMyFullUpper=0;
@@ -181,7 +194,7 @@ const main=`{
      }
     }
    }
-   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,clusters:target.clusters,matchedClusterCount:target.matchedClusterCount,conditionalBoundComponents:boundCount,largestIndependentAbsoluteSumToBoundRatio:maxBoundRatio,maxMyFullUpper,independentChecks:count-beforeTargetCount}});
+   checks.push({seed:sys.seed,owners:localOwners.size,frameParts:actualParts.size,targeted:{inertia:target.inertia,independentInertiaChecks:checkedCounts,reducedDofs:d.reducedDofs,status:target.status,modeCount:target.modes.length,periods:target.modes.map(v=>v.periodS),ratio:target.retainedLocalMassRatio,excludedCount:target.excluded.length,clusters:target.clusters,matchedClusterCount:target.matchedClusterCount,conditionalBoundComponents:boundCount,largestIndependentAbsoluteSumToBoundRatio:maxBoundRatio,maxMyFullUpper,independentChecks:count-beforeTargetCount}});
   }
   // Reconstruct the production bridge's prerequisite objects to attack
   // identity and ledger guards. These deliberately damaged variants must

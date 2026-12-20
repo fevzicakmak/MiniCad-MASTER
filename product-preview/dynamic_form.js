@@ -1522,6 +1522,12 @@ const miniCadDynamicProduct=(()=>{
       if(tm?.status==='MATCHED_RITZ_PARTIAL_SPECTRUM'){
        el('p','Yerel uyarı: '+tm.modes.length+' iki aramada eşleşen mod · kısıtlı yerel kütle payı %'+(100*tm.retainedLocalMassRatio).toFixed(2)+' · '+tm.excluded.length+' dışlanan mod. Tam yerel talep değildir.',section);
        el('p','Gözlenen yakın/tekrarlı özuzay: '+tm.matchedClusterCount+' eşleşti / '+tm.clusters.length+' grup. Özdeğer çokluğu ve eksiksiz yerel talep doğrulanmadı.',section);
+       const ir=tm.inertia;if(ir){
+        const stiffness=ir.stiffness?.intervalVerified&&ir.stiffness.negative===0?'Temsil edilen K pozitif: '+ir.stiffness.positive+' pivot.':'Temsil edilen K pozitifliği belirsiz.';
+        const domain=ir.outsideSpectrumLongPeriodCount!=null?'T > 3 s: '+ir.outsideSpectrumLongPeriodCount+' özdeğer.':'3 s sınır sayımı belirsiz.';
+        const coverage=ir.unrepresentedInDomainThroughHighestBracket!=null?'Son sayım sınırına kadar gözlenen aralıklar dışındaki özdeğer: '+ir.unrepresentedInDomainThroughHighestBracket+'.':ir.minimumUnrepresentedByModeCount!=null?'Son sayım sınırına kadar sayısal kapasite farkı en az '+ir.minimumUnrepresentedByModeCount+' özdeğer.':'Eksik mod sayısı kesinleştirilemedi.';
+        el('p','Aralıklı özdeğer sayımı: '+(ir.matchedBracketCount??0)+'/'+ir.brackets.length+' aralık sayısı eşleşti. '+stiffness+' '+domain+' '+coverage+' Özvektör ve tam yerel yeterlilik doğrulanmadı.',section);
+       }
        const my=tm.records.flatMap(p=>p.stations.map(st=>({id:p.id,at:st.at,c:st.components.find(v=>v.key==='My')})));
        const lc=my.reduce((a,b)=>b.c.localCqc>a.c.localCqc?b:a),fc=my.reduce((a,b)=>b.c.fullCqc>a.c.fullCqc?b:a);
        el('p','Eşleşmiş modlar · My yerel kütle uyarısı CQC '+lc.c.localCqc.toFixed(3)+' kNm ('+lc.id+' / '+lc.at+') · tüm kütle uyarısı CQC '+fc.c.fullCqc.toFixed(3)+' kNm ('+fc.id+' / '+fc.at+'). Genlikler toplanmaz.',section);
