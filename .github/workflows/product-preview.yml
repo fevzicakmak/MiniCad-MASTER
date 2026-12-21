@@ -23,6 +23,8 @@ jobs:
           python-version: '3.12'
       - run: node product-preview/form_engine_test.mjs R1
       - run: node product-preview/form_engine_test.mjs W2-offset
+      - run: node product-preview/static_column_lab_test.mjs R1
+      - run: node product-preview/static_column_lab_test.mjs W2-offset
       - run: node product-preview/dynamic_engine_test.mjs R1
       - run: node product-preview/dynamic_engine_test.mjs W2-offset
       - run: node product-preview/dynamic_engine_test.mjs R1 0.6

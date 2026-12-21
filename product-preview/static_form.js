@@ -29,6 +29,52 @@ const miniCadStaticProduct=(()=>{
  }
  // Keep the preset inside the existing activeGravity69j positive-G domain.
  function presetCases(){return [{id:'G',G:1,Q:0},{id:'GQ',G:1,Q:1}]}
+ function caseEditor(panel,batch,el){
+  const section=el('fieldset','',panel);section.dataset.productCaseEditor='';section.style.cssText='min-width:0;margin:0';panel.insertBefore(section,batch);
+  el('legend','Yük durumlarını düzenle',section);
+  el('p','1–8 durum; benzersiz kimlik (1–40 karakter, A–Z, a–z, 0–9, _ veya -), 0 < G ≤ 10 ve -10 ≤ Q ≤ 10. Boş katsayılar sıfır sayılmaz.',section);
+  const rows=el('div','',section),actions=el('div','',section);actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+  const add=el('button','Yük durumu ekle',actions),presets=el('button','G / G+Q deney durumlarını hazırla',actions),reset=el('button','Boş yük durumu ile yeniden başla',actions);
+  const status=el('p','',section);status.setAttribute('role','status');
+  const details=el('details','',section);el('summary','Teknik yük durumu JSON düzenleyicisi',details);details.append(batch);
+  let controls=[],syncing=false;
+  const empty=()=>({id:'',G:null,Q:null}),read=()=>controls.map(({id,G,Q})=>({id:id.value,G:Number.isFinite(G.valueAsNumber)?G.valueAsNumber:null,Q:Number.isFinite(Q.valueAsNumber)?Q.valueAsNumber:null}));
+  function sync(){
+   batch.value=JSON.stringify(read(),null,2);
+   syncing=true;try{batch.dispatchEvent(new Event('input'))}finally{syncing=false}
+  }
+  function render(cases){
+   rows.replaceChildren();controls=[];add.disabled=!cases||cases.length>=8;reset.hidden=!!cases;
+   status.textContent=cases?'':'JSON satırlara dönüştürülemedi. Teknik JSON alanını düzeltin veya yeni durumlar oluşturun.';
+   status.hidden=!!cases;
+   if(!cases)return;
+   for(const [index,c] of cases.entries()){
+    const row=el('div','',rows);row.dataset.caseRow='';row.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid #9aa4ae';
+    const fields={};
+    for(const [k,name] of [['id','Durum kimliği'],['G','G katsayısı'],['Q','Q katsayısı']]){
+     const label=el('label',name,row);label.style.cssText='display:flex;flex-direction:column;gap:4px;flex:1 1 '+(k==='id'?'130px':'75px')+';min-width:0';
+     const i=el('input','',label);i.dataset.caseField=k;i.type=k==='id'?'text':'number';i.setAttribute('aria-label',name+' '+(index+1));i.value=c[k]??'';
+     i.style.cssText='width:100%;box-sizing:border-box;font-size:16px;margin:0';
+     if(k==='id')i.maxLength=40;else i.step='any';
+     i.oninput=sync;fields[k]=i;
+    }
+    const remove=el('button','Sil',row);remove.setAttribute('aria-label','Yük durumunu sil '+(index+1));remove.disabled=cases.length===1;
+    remove.onclick=()=>{const v=read();v.splice(index,1);render(v);sync();controls[Math.min(index,v.length-1)].id.focus()};controls.push(fields);
+   }
+  }
+  const replace=cases=>{render(cases);sync()};
+  add.onclick=()=>{if(controls.length<1||controls.length>=8)return;replace([...read(),empty()]);controls.at(-1).id.focus()};
+  reset.onclick=()=>replace([empty()]);presets.onclick=()=>replace(presetCases());
+  batch.addEventListener('input',()=>{
+   if(syncing)return;
+   // Never silently repair malformed expert JSON. It remains the engine input until the user fixes/replaces it.
+   let cases=null;try{const v=JSON.parse(batch.value),num=x=>x===null||typeof x==='number'&&Number.isFinite(x);
+    if(Array.isArray(v)&&v.length>=1&&v.length<=8&&v.every(c=>c&&typeof c.id==='string'&&num(c.G)&&num(c.Q)))cases=v;
+   }catch{}
+   render(cases);
+  });
+  replace([empty()]);
+ }
  function resultSummary(raw,mode){
   let d;try{d=JSON.parse(raw)}catch{return null}
   if(!d||d.designAllowed!==false||!['single','batch'].includes(mode))return null;
@@ -117,9 +163,7 @@ const miniCadStaticProduct=(()=>{
       observers.push(observer);
       update();
      });
-     const presets=el('button','G / G+Q deney durumlarını hazırla',panel);
-     panel.insertBefore(presets,batch);
-     presets.onclick=()=>{batch.value=JSON.stringify(presetCases(),null,2);batch.dispatchEvent(new Event('input'));};
+     caseEditor(panel,batch,el);
      el('p','G ve G+Q ayrı elastik deneylerdir; yönetmelik tasarım birleşimi değildir. Mevcut temas çözümü G > 0 gerektirir; yalnız Q (G=0) desteklenmez. G+Q ile G farkı, doğrusal olmayan temas nedeniyle bağımsız Q çözümü sayılmaz.',form);
      need(ta,'Analiz paneli girdi alanı bulunamadı');panel.hidden=true;resultArea.hidden=true;
      function invalidate(){preparedInput=null;dynamic.invalidate();ta.value='';ta.dispatchEvent(new Event('input'));panel.hidden=true;resultArea.hidden=true;status.textContent='Girdi değişti. Yeniden hazırlayın.'}

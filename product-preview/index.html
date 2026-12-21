@@ -11770,7 +11770,72 @@ const activeGravity69j=(()=>{
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
    elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,columnCandidates,columnCandidatesBlockedReason,columnTransfers,mpc,mpcBlockedReason,globalAudit:r.globalAudit,nodalBalances,loadContext,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
- function mountInspector(parent,getReceipt,getRequest){
+ // Re-play one actual weighted contact solution from the current project. This
+ // is a same-engine reproducibility check, not an independent solver or a
+ // second-order/normative combination. Never transfer envelope extrema.
+ function columnDemand(doc,req,input,caseId,elementId,partId,s){
+  need(Number.isFinite(s)&&s>=0&&s<=1,'Kesit konumu 0–1 olmalı');
+  need(typeof elementId==='string'&&typeof partId==='string','Fiziksel eleman ve analitik parça gerekli');
+  const current=request(input,req.cases,req.mode);
+  const docCases=doc.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'?doc.cases:[{id:'single',...doc.weights}];
+  need(receiptMatches(req,current)&&receiptMatches(req,{modelHash:doc.modelHash,inputHash:doc.inputHash,caseHash:inputHash(docCases),mode:doc.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'?'batch':'single'}),'Kolon kaynak kimliği');
+  const inspection=inspectResult(doc,caseId,elementId);
+  need(inspection.cls==='column'&&inspection.kind==='frame','Yalnız fiziksel kolon');
+  const part=doc.meshInventory.parts.find(p=>p.id===partId&&p.element===elementId);
+  need(part&&part.columnSection&&part.cls==='column','Kolon analitik parça aidiyeti');
+  const c=inspection.cases.find(c=>c.id===caseId);need(c,'Yük durumu açıkça seçilmeli');
+  const saved=req.mode==='batch'?doc.results.find(r=>r.caseId===caseId):doc;
+  const repeat=solveCases(input,[c]),r=repeat.results[0],p=repeat.meshInventory.parts.find(x=>x.id===partId);
+  need(p&&inputHash(p)===inputHash(part),'Tekrar çözüm parça/geometri kimliği');
+  need(inputHash(repeat.meshInventory)===inputHash(doc.meshInventory),'Tekrar çözüm ağ ve yük kimliği');
+  let replayResidual=0;
+  const compare=(a,b,label)=>{
+   need(Array.isArray(a)&&vector(b,a.length)&&a.every(Number.isFinite),label+' boyutu');
+   for(let i=0;i<a.length;i++)replayResidual=Math.max(replayResidual,Math.abs(a[i]-b[i])/Math.max(1,Math.abs(a[i]),Math.abs(b[i])));
+   need(replayResidual<1e-8,label+' tekrar çözüm farkı');
+  };
+  need(inputHash(saved.contactActiveDofs)===inputHash(r.contactActiveDofs),'Tekrar çözüm temel temas durumu');
+  compare(saved.displacements,r.displacements,'Deplasman');
+  compare(saved.appliedLoadVector,r.appliedLoadVector,'Katsayılı yük');
+  compare(saved.constraintReactions,r.constraintReactions,'Kısıt tepkisi');
+  const f=r.frames.find(f=>f.id===partId),old=saved.frames.find(f=>f.id===partId);
+  need(f&&old,'Kolon kuvvet kaydı');
+  compare(old.I,f.I,'I uç kuvveti');compare(old.J,f.J,'J uç kuvveti');
+  compare([old.sectionLoad.lengthM,...old.sectionLoad.qLocalKNm],[f.sectionLoad.lengthM,...f.sectionLoad.qLocalKNm],'Yayılı yük');
+  const L=f.sectionLoad.lengthM,x=s*L,[qx,qy,qz]=f.sectionLoad.qLocalKNm,I=f.I;
+  const signed=[I[0]-qx*x,I[1]-qy*x,I[2]-qz*x,I[3],I[4]+I[2]*x-qz*x*x/2,I[5]-I[1]*x+qy*x*x/2];
+  const diagram=liveGravity69j.sectionDiagram(f.I,f.J,L,f.sectionLoad.qLocalKNm);
+  compare(signed,diagram.polynomials.map(a=>a.reduceRight((v,k)=>v*s+k,0)),'Kesit denge denklemi');
+  if(s===0)compare(signed,f.I,'I kesiti');if(s===1)compare(signed,f.J,'J kesiti');
+  const geometry=rc64s.geometry({realDesignAllowed:false,signature:current.modelHash,frames:[{id:partId,element:elementId,type:'Kolon',axes:p.axes,lengthM:L}]},M).frames[0];
+  compare([geometry.b,geometry.h],[p.columnSection.widthM*1000,p.columnSection.depthM*1000],'Fiziksel kesit');
+  const xyzM=p.stations[0].xyzM.map((v,i)=>v+s*(p.stations[1].xyzM[i]-v));
+  const result={scope:'REPLAYED_SIGNED_STATIC_COLUMN_SECTION_ONLY',modelHash:current.modelHash,inputHash:current.inputHash,caseHash:current.caseHash,mode:current.mode,
+   caseId:c.id,weights:{G:c.G,Q:c.Q},elementId,partId,nodeIds:p.nodeIds,geometry,station:{s,xM:x,xyzM},order:frameOrder,units:frameUnits,signed,
+   mapped:rc64s.mapped(signed),replayResidual,activeContactDofs:r.contactActiveDofs.length,
+   sameEngineReplay:true,independentSolverVerified:false,secondOrderVerified:false,normativeCombinationVerified:false,designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,combinationTransferAllowed:false};
+  return {...result,demandHash:inputHash(result)};
+ }
+ // The only permitted live entry into the old section laboratory. Material
+ // properties remain explicitly declared and no design ratio/approval is made.
+ function columnInteraction(demand,material){
+  const {demandHash,...payload}=demand;
+  need(demand.scope==='REPLAYED_SIGNED_STATIC_COLUMN_SECTION_ONLY'&&demand.designAllowed===false&&demand.realDesignAllowed===false&&demand.rcDesignAllowed===false&&demandHash===inputHash(payload)&&demand.modelHash===hash(),'Kolon talep kaynağı');
+  need(material&&material.confirm===true&&typeof material.source==='string'&&material.source.trim().length>=3&&material.source.length<=200,'Açık malzeme/donatı kaynağı ve beyan gerekli');
+  const {fc,fy,E,k,eps,cover,phi,n}=material;
+  need([fc,fy,E,k,eps,cover,phi,n].every(Number.isFinite)&&Number.isInteger(n)&&n>=2&&n<=8,'Tüm laboratuvar girdileri ve 2–8 sıra gerekli');
+  const p={b:demand.geometry.b,h:demand.geometry.h,fc,fy,E,k,eps,cover,phi,nx:n,ny:n};
+  rc57Bars(p);const limits=rc57bLimits(p),N=demand.mapped.N;
+  const inside=N>=limits.min&&N<=limits.max;
+  const ring=inside?rc57bRing(p,N,48):[],coarse=inside?rc57bRing(p,N,24):[];
+  need(ring.every(x=>[x.N,x.Mx,x.My].every(Number.isFinite)&&Math.abs(x.N-N)<=1e-6),'Laboratuvar eksenel denge');
+  const sampleResidual=inside?Math.max(...coarse.flatMap((x,i)=>[Math.abs(x.Mx-ring[2*i].Mx),Math.abs(x.My-ring[2*i].My)])):null;
+  need(!inside||sampleResidual<1e-7,'Açı örnekleme tutarlılığı');
+  return {scope:'COLUMN_N_MM_LAB_ONLY',demand,material:{source:material.source.trim(),confirm:true,...p},limits,ring,sampleResidual,
+   status:inside?'SAMPLED_SECTION_ONLY':'AXIAL_OUTSIDE_LAB_RANGE',secondOrderVerified:false,transverseDesignVerified:false,normativeCombinationVerified:false,
+   designAllowed:false,realDesignAllowed:false,rcDesignAllowed:false,combinationTransferAllowed:false};
+ }
+ function mountInspector(parent,getReceipt,getRequest,getInput){
   const el=(tag,text,par=parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;par.append(e);return e};
   const p=el('section');p.id='active-static-inspector-69j';p.hidden=true;
   el('h4','Statik sonuç inceleme · tasarım kilitli',p);
@@ -11860,11 +11925,76 @@ const activeGravity69j=(()=>{
     el('p','Yalnız iç dikdörtgen çevre. Sürekli kabuk integrali ile ayrık düğüm etkilerinin tanısal karşılaştırması; fiziksel serbest cisim dengesi veya yönetmelik zımbalama ve RC tasarım onayı değil.',perimeterOutput);
    }catch(e){el('p','RED: '+e.message,perimeterOutput)}
   };
+  const labPanel=el('section','',p);labPanel.hidden=true;labPanel.setAttribute('aria-label','Kolon kesit laboratuvarı');
+  labPanel.style.cssText='padding:12px;border:1px solid #94a3b8;border-radius:8px;margin:12px 0';
+  el('h4','Kolon · eşzamanlı N–Mx–My kesit laboratuvarı',labPanel);
+  el('p','Tek gerçek G/Q durumu ve aynı fiziksel kesit yeniden çözülür. Yalnız birinci mertebe, kare düşey dönmemiş kolon. Mevcut teorik kesit modeli; yönetmelik birleşimi, stabilite, kesme, burulma, donatı tasarımı veya uygunluk denetimi değildir.',labPanel);
+  const labFields=el('div','',labPanel);labFields.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px';
+  const labField=(label,tag,type)=>{const wrap=el('label',label+' ',labFields),e=el(tag,'',wrap);wrap.style.cssText='display:flex;flex-direction:column;gap:4px;min-width:0';e.style.cssText='width:100%;min-width:0;box-sizing:border-box';e.setAttribute('aria-label',label);if(type){e.type=type;if(type==='number')e.step='any'}return e};
+  const labPart=labField('Kolon analitik parçası','select'),labStation=labField('Kolon kesit konumu (0–1)','input','number');labStation.min='0';labStation.max='1';labStation.value='0';
+  const labInputs={};
+  for(const [k,label] of [['fc','Beton dayanımı (MPa)'],['fy','Çelik dayanımı (MPa)'],['E','Çelik elastisite modülü (MPa)'],['k','Basınç bloğu k'],['eps','Beton sınır gerinimi'],['cover','Beton yüzü–çubuk dışı (mm)'],['phi','Çubuk çapı (mm)'],['n','Her kenardaki çubuk adedi']])labInputs[k]=labField(label,'input','number');
+  labInputs.n.min='2';labInputs.n.max='8';labInputs.n.step='1';
+  const labSource=labField('Malzeme ve donatı kaynağı','input','text');labSource.maxLength=200;
+  const labCheckLabel=el('label','',labPanel),labCheck=el('input','',labCheckLabel);labCheck.type='checkbox';labCheck.setAttribute('aria-label','Laboratuvar girdilerini beyan ediyorum');labCheckLabel.append(' Laboratuvar girdilerini beyan ediyorum (otomatik dayanım veya donatı seçimi yok).');
+  const labRun=el('button','Kolon kesitini incele (laboratuvar)',labPanel),labDownload=el('button','Kolon laboratuvarı JSON indir',labPanel);labDownload.disabled=true;
+  const labOutput=el('div','',labPanel);labOutput.setAttribute('aria-label','Kolon laboratuvarı sonucu');labOutput.setAttribute('role','status');labOutput.style.cssText='overflow-wrap:anywhere';
+  const labCanvas=el('canvas','',labPanel);labCanvas.width=480;labCanvas.height=480;labCanvas.hidden=true;labCanvas.setAttribute('aria-label','Kolon N sabit moment eğrisi');labCanvas.style.cssText='width:100%;max-width:480px;border:1px solid #94a3b8;background:#fff';
+  let labJob=null,labReceipt=null;
+  function stopLab(){if(labJob){clearTimeout(labJob.timer);labJob.worker.terminate();URL.revokeObjectURL(labJob.url);labJob=null}labRun.disabled=false}
+  function clearLab(){stopLab();labReceipt=null;labOutput.replaceChildren();labCanvas.hidden=true;labDownload.disabled=true}
+  function resetLab(){clearLab();labPanel.hidden=true;labPart.replaceChildren();labStation.value='0';for(const e of Object.values(labInputs))e.value='';labSource.value='';labCheck.checked=false}
+  function showLab(){
+   labPanel.hidden=data.cls!=='column'||data.kind!=='frame';
+   if(!labPanel.hidden){for(const part of data.parts)labPart.add(new Option(part.id,part.id))}
+  }
+  for(const e of [labPart,labStation,...Object.values(labInputs),labSource,labCheck]){e.addEventListener('input',clearLab);e.addEventListener('change',clearLab)}
+  function drawLab(a){
+   if(!a.ring.length)return;
+   const ctx=labCanvas.getContext('2d');if(!ctx)return;labCanvas.hidden=false;
+   const W=labCanvas.width,H=labCanvas.height,d=a.demand.mapped,points=a.ring.map(v=>[v.Mx,v.My]),max=Math.max(1,Math.abs(d.Mx),Math.abs(d.My),...points.flat().map(Math.abs))*1.15,k=(W-62)/2/max;
+   const xy=v=>[W/2+v[0]*k,H/2-v[1]*k];
+   ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+   ctx.strokeStyle='#94a3b8';ctx.beginPath();ctx.moveTo(20,H/2);ctx.lineTo(W-20,H/2);ctx.moveTo(W/2,20);ctx.lineTo(W/2,H-20);ctx.stroke();
+   ctx.fillStyle='#334155';ctx.font='14px sans-serif';ctx.fillText('Mx (kNm)',W-88,H/2-7);ctx.fillText('My (kNm)',W/2+7,20);
+   ctx.fillText(fmt(max/1.15),W-100,H-12);
+   ctx.beginPath();points.forEach((v,i)=>{const q=xy(v);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.strokeStyle='#2563eb';ctx.lineWidth=2;ctx.stroke();
+   const pt=xy([d.Mx,d.My]);ctx.fillStyle='#ea580c';ctx.beginPath();ctx.arc(...pt,5,0,Math.PI*2);ctx.fill();
+  }
+  labRun.onclick=()=>{
+   clearLab();let url=null;
+   try{
+    need(data&&valid()&&data.cls==='column','Önce güncel kolon sonucu seçin');
+    need(labStation.value.trim()&&Object.values(labInputs).every(e=>e.value.trim()),'Konum ve bütün laboratuvar girdileri gerekli');
+    const material={...Object.fromEntries(Object.entries(labInputs).map(([k,e])=>[k,Number(e.value)])),source:labSource.value,confirm:labCheck.checked};
+    need(material.confirm&&material.source.trim().length>=3,'Açık kaynak ve beyan gerekli');
+    const req=getRequest(mode),receipt=getReceipt(mode),partId=labPart.value,station=Number(labStation.value),snapshot=data;
+    url=URL.createObjectURL(activeGravityWorkerSource69j);const worker=new Worker(url);
+    const fail=msg=>{if(labJob?.worker!==worker)return;clearLab();labOutput.textContent='RED: '+msg};
+    labJob={worker,url,timer:setTimeout(()=>fail('Kolon inceleme süre sınırı'),limits69j.timeMs)};
+    labRun.disabled=true;labOutput.textContent='Seçili yük durumu ve kesit yeniden çözülüyor…';
+    worker.onerror=e=>fail(e.message||'Kolon iş parçacığı');worker.onmessageerror=()=>fail('Kolon sonucu okunamadı');
+    worker.onmessage=({data:msg})=>{
+     if(labJob?.worker!==worker)return;if(!valid()||data!==snapshot)return clearLab();if(msg.error)return fail(msg.error);
+     const a=msg.columnLab,d=a?.demand;
+     if(!receiptMatches(msg,req)||a?.scope!=='COLUMN_N_MM_LAB_ONLY'||a.designAllowed!==false||a.rcDesignAllowed!==false||d?.caseId!==snapshot.caseId||d.elementId!==snapshot.element||d.partId!==partId||d.station.s!==station)return fail('Kolon sonuç kimliği');
+     stopLab();labReceipt=a;labDownload.disabled=false;labOutput.replaceChildren();
+     el('p',d.caseId+' · G='+d.weights.G+' Q='+d.weights.Q+' · '+d.partId+' · x='+fmt(d.station.xM)+' m · '+d.geometry.b+' × '+d.geometry.h+' mm',labOutput);
+     el('p',d.order.map((k,i)=>k+' '+fmt(d.signed[i])+' '+d.units[i]).join(' · '),labOutput);
+     el('p','Laboratuvar işaretleri: N='+fmt(d.mapped.N)+' kN (basınç pozitif) · Mx='+fmt(d.mapped.Mx)+' kNm · My='+fmt(d.mapped.My)+' kNm',labOutput);
+     el('p','Aynı motor tekrar çözüm farkı: '+fmt(d.replayResidual)+' · tasarım kilitli',labOutput);
+     el('p',a.ring.length?'48 açılı örnek · mavi: teorik eğri, turuncu: eşzamanlı kesit talebi. Uygunluk veya kapasite oranı değildir.':'N laboratuvar sınırları dışında; eğri oluşturulmadı.',labOutput);
+     drawLab(a);
+    };
+    worker.postMessage({columnLab:true,blob:receipt.blob,req,input:getInput(mode),model:M,floor:fi,caseId:snapshot.caseId,elementId:snapshot.element,partId,station,material});
+   }catch(e){if(labJob)stopLab();else if(url)URL.revokeObjectURL(url);labOutput.textContent='RED: '+e.message}
+  };
+  labDownload.onclick=()=>{if(!labReceipt||!valid())return clearLab();const url=URL.createObjectURL(new Blob([JSON.stringify(labReceipt,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='minicad-column-lab-diagnostic.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
   const pager=el('div','',p),prev=el('button','Önceki istasyonlar',pager),next=el('button','Sonraki istasyonlar',pager),pageLabel=el('span','',pager);
   let job=null,mode=null,data=null,pageIndex=0;
   prev.onclick=()=>{pageIndex--;renderTable()};next.onclick=()=>{pageIndex++;renderTable()};
   function stop(){if(job){clearTimeout(job.timer);job.worker.terminate();URL.revokeObjectURL(job.url);job=null}}
-  function clear(){stop();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();mpcPanel.replaceChildren();mpcButton.disabled=true;clearFoundation();clearCommonShell();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
+  function clear(){stop();resetLab();data=null;mode=null;p.hidden=true;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();mpcPanel.replaceChildren();mpcButton.disabled=true;clearFoundation();clearCommonShell();jointSelect.replaceChildren();partSelect.replaceChildren();status.textContent='';caseSelect.replaceChildren();element.replaceChildren();component.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height)}
   function valid(){try{return mode&&receiptMatches(getReceipt(mode),getRequest(mode))}catch{return false}}
   function draw(){
    if(!data||!valid())return clear();
@@ -12037,7 +12167,7 @@ const activeGravity69j=(()=>{
   }
   mpcButton.onclick=()=>{if(data&&valid())load(mode,data.caseId,data.element,true)};
   function show(result){
-   data=result;pageIndex=0;foundationPoint.replaceChildren();if(data.foundation)for(const p of data.foundation.points)foundationPoint.add(new Option(p.id,p.id));jointSelect.replaceChildren();for(const n of data.nodalBalances)jointSelect.add(new Option(n.nodeId,n.nodeId));partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
+   data=result;pageIndex=0;showLab();foundationPoint.replaceChildren();if(data.foundation)for(const p of data.foundation.points)foundationPoint.add(new Option(p.id,p.id));jointSelect.replaceChildren();for(const n of data.nodalBalances)jointSelect.add(new Option(n.nodeId,n.nodeId));partSelect.replaceChildren();partSelect.disabled=data.kind!=='frame';
    if(data.member)partSelect.add(new Option('Bütün fiziksel eleman','__member__'));
    for(const part of data.parts)if(part.sectionDiagram)partSelect.add(new Option(part.id,part.id));
    const previous=component.value;
@@ -12050,7 +12180,7 @@ const activeGravity69j=(()=>{
    mpcButton.disabled=false;draw();renderTable();drawDiagram();renderJoint();renderGlobal();drawFoundation();renderCommonShell();renderMpc();
   }
   function load(which,caseId=null,elementId=null,includeMpc=false){
-   stop();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();mpcPanel.replaceChildren();mpcButton.disabled=true;clearCommonShell();clearFoundation();jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
+   stop();resetLab();data=null;mode=which;p.hidden=false;table.replaceChildren();plot.replaceChildren();jointTable.replaceChildren();globalTable.replaceChildren();mpcPanel.replaceChildren();mpcButton.disabled=true;clearCommonShell();clearFoundation();jointSelect.replaceChildren();partSelect.replaceChildren();canvas.getContext('2d')?.clearRect(0,0,canvas.width,canvas.height);status.textContent='Sonuç inceleniyor…';
    let url=null;
    try{
     need(valid(),'Proje veya girdi değişti');
@@ -12187,7 +12317,7 @@ const activeGravity69j=(()=>{
   const panels={single:{run:b,download:dl,out,receipt:null},batch:{run:batchButton,download:batchDl,out:batchOut,receipt:null}};
   const singleInspect=el('button','Tekil statik sonucu incele',p),batchInspect=el('button','Çoklu statik sonuçları incele',p);
   panels.single.inspect=singleInspect;panels.batch.inspect=batchInspect;
-  const inspector=mountInspector(p,mode=>panels[mode].receipt,mode=>currentRequest(mode));
+  const inspector=mountInspector(p,mode=>panels[mode].receipt,mode=>currentRequest(mode),mode=>args(mode)[0]);
   singleInspect.onclick=()=>inspector.load('single');batchInspect.onclick=()=>inspector.load('batch');
   let job=null;
   function stop(){
@@ -12275,7 +12405,7 @@ const activeGravity69j=(()=>{
   return p;
  }
 
- return {solve,current,solveCases,currentCases,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,balancedWallLine,conservativeShellEdgeNetwork,splitShellBoundaryLoads,affineShellCellFit,polynomialShellCellFit,reducePolynomialTraceJumps,shellTensorCompatibility,wallEdgeNetworkAudit,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
+ return {solve,current,solveCases,currentCases,columnDemand,columnInteraction,inventory,resultCoverage,contactAudit,budgetPlan,accountBudget,request,receiptMatches,inspectResult,constraintInspection,memberDiagram,nodeBalance,foundationView,rotateShell,shellCommonAxes,shellCut,shellPerimeter,perimeterBalance,localShellBalance,localColumnLoadBalance,surfaceLoadAudit,columnPerimeterCandidates,columnPerimeterBounds,columnTransfer,columnFootprintAudit,conditionalPunchingDesign,eccentricPunchingDesign,seismicMomentPartition,seismicPunchingStress,punchingReinforcement,distributedPunchingLayout,stripPunchingLayout,outerPunchingContour,outerPunchingStress,punchingVisualReport,punchingPlotData,punchingDemandBalance,livePunchingDemand,recoverShellPatch,shellEdgeEquilibrium,shellExternalBalance,shellAffineLoadLedger,equilibratedShearFlux,recoveredRaftPressure,raftContactFront,continuousContactTriangle,continuousRaftContactOperator,consistentContactSolve,solveContinuousRaft,wallFoundationTransfer,wallBaseSectionAudit,balancedWallLine,conservativeShellEdgeNetwork,splitShellBoundaryLoads,affineShellCellFit,polynomialShellCellFit,reducePolynomialTraceJumps,shellTensorCompatibility,wallEdgeNetworkAudit,continuousMeshSample,compareContinuousRefinements,continuousMeshSensitivity,comparePunchingMeshes,punchingMeshSample,punchingConvergence,mount};
 })();
 
 /* Reuse the tested DOM-free vertical engine blob, never rewrite its offsets.
@@ -12293,12 +12423,18 @@ if(typeof document==='undefined'&&typeof self!=='undefined'){
     if(JSON.stringify(r).length>limits69j.outputBytes)throw Error('Zımbalama rapor boyutu');
     postMessage({punchingReport:r,plot});return;
    }
-   if(data.inspect===true){
+   if(data.inspect===true||data.columnLab===true){
     if(!(data.blob instanceof Blob)||data.blob.size>limits69j.outputBytes)throw Error('İnceleme paket sınırı');
     const doc=JSON.parse(await data.blob.text()),req=data.req;
     const cases=doc.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'?doc.cases:[{id:'single',G:doc.weights.G,Q:doc.weights.Q}];
     const expected={modelHash:doc.modelHash,inputHash:doc.inputHash,caseHash:hash65a(center65a.canonical(cases)),mode:doc.scope==='ACTIVE_PROJECT_STATIC_CASE_SET_DIAGNOSTIC'?'batch':'single'};
     if(!activeGravity69j.receiptMatches(expected,req))throw Error('İnceleme paket kökeni');
+    if(data.columnLab===true){
+     M=data.model;fi=data.floor;
+     const demand=activeGravity69j.columnDemand(doc,req,data.input,data.caseId,data.elementId,data.partId,data.station);
+     const columnLab=activeGravity69j.columnInteraction(demand,data.material);
+     postMessage({...expected,columnLab});return;
+    }
     const inspection=activeGravity69j.inspectResult(doc,data.caseId,data.elementId,data.includeMpc===true);
     postMessage({...expected,inspection});return;
    }
@@ -17172,6 +17308,52 @@ const miniCadStaticProduct=(()=>{
  }
  // Keep the preset inside the existing activeGravity69j positive-G domain.
  function presetCases(){return [{id:'G',G:1,Q:0},{id:'GQ',G:1,Q:1}]}
+ function caseEditor(panel,batch,el){
+  const section=el('fieldset','',panel);section.dataset.productCaseEditor='';section.style.cssText='min-width:0;margin:0';panel.insertBefore(section,batch);
+  el('legend','Yük durumlarını düzenle',section);
+  el('p','1–8 durum; benzersiz kimlik (1–40 karakter, A–Z, a–z, 0–9, _ veya -), 0 < G ≤ 10 ve -10 ≤ Q ≤ 10. Boş katsayılar sıfır sayılmaz.',section);
+  const rows=el('div','',section),actions=el('div','',section);actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+  const add=el('button','Yük durumu ekle',actions),presets=el('button','G / G+Q deney durumlarını hazırla',actions),reset=el('button','Boş yük durumu ile yeniden başla',actions);
+  const status=el('p','',section);status.setAttribute('role','status');
+  const details=el('details','',section);el('summary','Teknik yük durumu JSON düzenleyicisi',details);details.append(batch);
+  let controls=[],syncing=false;
+  const empty=()=>({id:'',G:null,Q:null}),read=()=>controls.map(({id,G,Q})=>({id:id.value,G:Number.isFinite(G.valueAsNumber)?G.valueAsNumber:null,Q:Number.isFinite(Q.valueAsNumber)?Q.valueAsNumber:null}));
+  function sync(){
+   batch.value=JSON.stringify(read(),null,2);
+   syncing=true;try{batch.dispatchEvent(new Event('input'))}finally{syncing=false}
+  }
+  function render(cases){
+   rows.replaceChildren();controls=[];add.disabled=!cases||cases.length>=8;reset.hidden=!!cases;
+   status.textContent=cases?'':'JSON satırlara dönüştürülemedi. Teknik JSON alanını düzeltin veya yeni durumlar oluşturun.';
+   status.hidden=!!cases;
+   if(!cases)return;
+   for(const [index,c] of cases.entries()){
+    const row=el('div','',rows);row.dataset.caseRow='';row.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid #9aa4ae';
+    const fields={};
+    for(const [k,name] of [['id','Durum kimliği'],['G','G katsayısı'],['Q','Q katsayısı']]){
+     const label=el('label',name,row);label.style.cssText='display:flex;flex-direction:column;gap:4px;flex:1 1 '+(k==='id'?'130px':'75px')+';min-width:0';
+     const i=el('input','',label);i.dataset.caseField=k;i.type=k==='id'?'text':'number';i.setAttribute('aria-label',name+' '+(index+1));i.value=c[k]??'';
+     i.style.cssText='width:100%;box-sizing:border-box;font-size:16px;margin:0';
+     if(k==='id')i.maxLength=40;else i.step='any';
+     i.oninput=sync;fields[k]=i;
+    }
+    const remove=el('button','Sil',row);remove.setAttribute('aria-label','Yük durumunu sil '+(index+1));remove.disabled=cases.length===1;
+    remove.onclick=()=>{const v=read();v.splice(index,1);render(v);sync();controls[Math.min(index,v.length-1)].id.focus()};controls.push(fields);
+   }
+  }
+  const replace=cases=>{render(cases);sync()};
+  add.onclick=()=>{if(controls.length<1||controls.length>=8)return;replace([...read(),empty()]);controls.at(-1).id.focus()};
+  reset.onclick=()=>replace([empty()]);presets.onclick=()=>replace(presetCases());
+  batch.addEventListener('input',()=>{
+   if(syncing)return;
+   // Never silently repair malformed expert JSON. It remains the engine input until the user fixes/replaces it.
+   let cases=null;try{const v=JSON.parse(batch.value),num=x=>x===null||typeof x==='number'&&Number.isFinite(x);
+    if(Array.isArray(v)&&v.length>=1&&v.length<=8&&v.every(c=>c&&typeof c.id==='string'&&num(c.G)&&num(c.Q)))cases=v;
+   }catch{}
+   render(cases);
+  });
+  replace([empty()]);
+ }
  function resultSummary(raw,mode){
   let d;try{d=JSON.parse(raw)}catch{return null}
   if(!d||d.designAllowed!==false||!['single','batch'].includes(mode))return null;
@@ -17260,9 +17442,7 @@ const miniCadStaticProduct=(()=>{
       observers.push(observer);
       update();
      });
-     const presets=el('button','G / G+Q deney durumlarını hazırla',panel);
-     panel.insertBefore(presets,batch);
-     presets.onclick=()=>{batch.value=JSON.stringify(presetCases(),null,2);batch.dispatchEvent(new Event('input'));};
+     caseEditor(panel,batch,el);
      el('p','G ve G+Q ayrı elastik deneylerdir; yönetmelik tasarım birleşimi değildir. Mevcut temas çözümü G > 0 gerektirir; yalnız Q (G=0) desteklenmez. G+Q ile G farkı, doğrusal olmayan temas nedeniyle bağımsız Q çözümü sayılmaz.',form);
      need(ta,'Analiz paneli girdi alanı bulunamadı');panel.hidden=true;resultArea.hidden=true;
      function invalidate(){preparedInput=null;dynamic.invalidate();ta.value='';ta.dispatchEvent(new Event('input'));panel.hidden=true;resultArea.hidden=true;status.textContent='Girdi değişti. Yeniden hazırlayın.'}

@@ -20,6 +20,55 @@ def prepare_form(form):
         form.locator(f'input[data-field="{key}"]').fill(val)
     form.get_by_role('button',name='Analiz girdilerini hazırla').click()
 
+def check_column_lab(page,inspector,element,ready,batch_doc):
+    # The experiment must use an actual selected model column, load case, analytical part and station.
+    column=element.locator('option').evaluate_all("opts=>opts.find(o=>o.textContent.startsWith('column ·')).value")
+    element.select_option(column)
+    expect(ready).to_be_enabled(timeout=30000)
+    lab=inspector.locator('[aria-label="Kolon kesit laboratuvarı"]')
+    expect(lab).to_be_visible()
+    part=lab.get_by_role('combobox',name='Kolon analitik parçası',exact=True)
+    part_id=part.locator('option').evaluate_all('opts=>opts.find(o=>o.value&&!o.disabled).value')
+    part.select_option(part_id)
+    station=lab.locator('[aria-label="Kolon kesit konumu (0–1)"]')
+    station.fill('.37')
+    run=lab.get_by_role('button',name='Kolon kesitini incele (laboratuvar)',exact=True)
+    result=lab.locator('[aria-label="Kolon laboratuvarı sonucu"]')
+    lab_download=lab.get_by_role('button',name='Kolon laboratuvarı JSON indir',exact=True,include_hidden=True)
+    expect(lab_download).to_be_disabled()
+    run.click()
+    expect(result).to_contain_text('RED')
+    expect(lab_download).to_be_disabled()
+    for name,val in {'Beton dayanımı (MPa)':'20','Çelik dayanımı (MPa)':'365','Çelik elastisite modülü (MPa)':'200000','Basınç bloğu k':'.82','Beton sınır gerinimi':'.003','Beton yüzü–çubuk dışı (mm)':'35','Çubuk çapı (mm)':'16','Her kenardaki çubuk adedi':'3','Malzeme ve donatı kaynağı':'Sentetik laboratuvar kabul testi'}.items():
+        lab.locator(f'[aria-label="{name}"]').fill(val)
+    lab.get_by_role('checkbox',name='Laboratuvar girdilerini beyan ediyorum',exact=True).check()
+    run.click()
+    expect(lab_download).to_be_enabled(timeout=120000)
+    expect(result).to_contain_text('48 açılı örnek')
+    expect(result).to_contain_text('tasarım kilitli')
+    with page.expect_download() as d:
+        lab_download.click()
+    lab_doc=json.loads(d.value.path().read_text())
+    demand=lab_doc['demand']
+    assert lab_doc['scope']=='COLUMN_N_MM_LAB_ONLY' and lab_doc['designAllowed'] is False and lab_doc['rcDesignAllowed'] is False
+    assert demand['elementId']==column and demand['partId']==part_id and demand['caseId']=='GQ' and demand['weights']=={'G':1,'Q':1}
+    assert demand['station']['s']==.37 and demand['replayResidual']<1e-8 and demand['designAllowed'] is False
+    assert demand['sameEngineReplay'] is True and demand['independentSolverVerified'] is False
+    # Independent equation check from the downloaded batch frame's actual load/force data.
+    frame=next(f for r in batch_doc['results'] if r['caseId']=='GQ' for f in r['frames'] if f['id']==part_id)
+    x=.37*frame['sectionLoad']['lengthM']
+    qx,qy,qz=frame['sectionLoad']['qLocalKNm']
+    N,Vy,Vz,T,My,Mz=frame['I']
+    signed=[N-qx*x,Vy-qy*x,Vz-qz*x,T,My+Vz*x-qz*x*x/2,Mz-Vy*x+qy*x*x/2]
+    assert len(demand['signed'])==6 and all(abs(a-b)<1e-7 for a,b in zip(signed,demand['signed']))
+    assert len(lab_doc['ring'])==48 and all(abs(r['N']-demand['mapped']['N'])<1e-6 for r in lab_doc['ring'])
+    station.fill('.5')
+    expect(lab_download).to_be_disabled()
+    expect(result).not_to_contain_text('48 açılı örnek')
+    run.click()
+    expect(lab_download).to_be_enabled(timeout=120000)
+    return lab_download
+
 def main():
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
@@ -39,9 +88,44 @@ def main():
         assert page.locator('#miniProductStatic #punching-report-69j').count()==0
         expect(p.get_by_role('textbox',name='Aktif proje analiz girdileri',exact=True)).to_be_hidden()
         expect(p.get_by_role('button',name='Aktif proje girdi şablonu',exact=True,include_hidden=True)).to_be_hidden()
+        # Normal row entry is the default, with no silently chosen weights.
+        editor=p.locator('[data-product-case-editor]')
+        rows=editor.locator('[data-case-row]')
+        batch_input=p.locator('textarea[aria-label="Aktif statik yük durumları JSON"]')
+        add=editor.get_by_role('button',name='Yük durumu ekle',exact=True)
+        expect(rows).to_have_count(1)
+        expect(batch_input).to_be_hidden()
+        assert json.loads(batch_input.input_value())==[{'id':'','G':None,'Q':None}]
+        expect(rows.first.get_by_role('button',name='Yük durumunu sil 1',exact=True)).to_be_disabled()
+        rows.first.locator('[data-case-field="id"]').fill('Manual')
+        rows.first.locator('[data-case-field="G"]').fill('1.25')
+        rows.first.locator('[data-case-field="Q"]').fill('-0.25')
+        assert json.loads(batch_input.input_value())==[{'id':'Manual','G':1.25,'Q':-.25}]
+        rows.first.locator('[data-case-field="Q"]').fill('')
+        p.get_by_role('button',name='Yük durumlarını ayrı ayrı çöz',exact=True).click()
+        expect(p.locator('pre[role=status]').nth(1)).to_contain_text('G/Q katsayı sınırı')
         p.get_by_role('button',name='G / G+Q deney durumlarını hazırla',exact=True).click()
-        cases=json.loads(p.get_by_role('textbox',name='Aktif statik yük durumları JSON').input_value())
+        cases=json.loads(batch_input.input_value())
         assert cases==[{'id':'G','G':1,'Q':0},{'id':'GQ','G':1,'Q':1}]
+        expect(rows).to_have_count(2)
+        expect(rows.nth(0).locator('[data-case-field="id"]')).to_have_value('G')
+        expect(rows.nth(0).locator('[data-case-field="Q"]')).to_have_value('0')
+        expect(rows.nth(1).locator('[data-case-field="id"]')).to_have_value('GQ')
+        expect(rows.nth(1).locator('[data-case-field="Q"]')).to_have_value('1')
+        rows.nth(1).locator('[data-case-field="id"]').fill('G')
+        p.get_by_role('button',name='Yük durumlarını ayrı ayrı çöz',exact=True).click()
+        expect(p.locator('pre[role=status]').nth(1)).to_contain_text('Benzersiz yük durumu kimliği gerekli')
+        rows.nth(1).locator('[data-case-field="id"]').fill('GQ')
+        for i in range(6):
+            add.click()
+        expect(rows).to_have_count(8)
+        expect(add).to_be_disabled()
+        assert json.loads(batch_input.input_value())[-1]=={'id':'','G':None,'Q':None}
+        for i in range(8,2,-1):
+            rows.last.get_by_role('button',name=f'Yük durumunu sil {i}',exact=True).click()
+        expect(rows).to_have_count(2)
+        expect(add).to_be_enabled()
+        assert json.loads(batch_input.input_value())==cases
         p.get_by_role('button',name='Aktif projeyi statik çöz',exact=True).click()
         download=p.get_by_role('button',name='Aktif statik tanı JSON indir',exact=True)
         expect(download).to_be_enabled(timeout=120000)
@@ -86,16 +170,35 @@ def main():
         expect(ready).to_be_enabled(timeout=30000)
         expect(element).to_have_value(alternate)
         expect(case).to_have_value('GQ')
+        lab_download=check_column_lab(page,inspector,element,ready,batch_doc)
+        expect(batch_download).to_be_enabled()
+        expect(download).to_be_enabled()
         # Editing only the batch invalidates its receipt/inspection, not the single.
-        batch_input=p.get_by_role('textbox',name='Aktif statik yük durumları JSON')
-        batch_input.fill(json.dumps([{'id':'Q','G':0,'Q':1}]))
+        rows.nth(1).locator('[data-case-field="G"]').fill('0')
         expect(batch_download).to_be_disabled()
         expect(batch_summary).to_be_hidden()
         expect(inspector).to_be_hidden()
+        expect(lab_download).to_be_disabled()
         expect(download).to_be_enabled()
         p.get_by_role('button',name='Yük durumlarını ayrı ayrı çöz',exact=True).click()
         expect(p.locator('pre[role=status]').nth(1)).to_contain_text('G/Q katsayı sınırı')
         expect(batch_download).to_be_disabled()
+        # The expert input remains synchronized, and malformed JSON cannot silently reuse old rows.
+        editor.get_by_text('Teknik yük durumu JSON düzenleyicisi',exact=True).click()
+        expect(batch_input).to_be_visible()
+        batch_input.fill('not JSON')
+        expect(rows).to_have_count(0)
+        expect(add).to_be_disabled()
+        expect(batch_input).to_have_value('not JSON')
+        expect(editor.get_by_role('button',name='Boş yük durumu ile yeniden başla',exact=True)).to_be_visible()
+        batch_input.fill(json.dumps([{'id':'Q','G':0,'Q':1}]))
+        expect(rows).to_have_count(1)
+        expect(rows.first.locator('[data-case-field="id"]')).to_have_value('Q')
+        expect(rows.first.locator('[data-case-field="G"]')).to_have_value('0')
+        expect(rows.first.locator('[data-case-field="Q"]')).to_have_value('1')
+        expect(download).to_be_enabled()
+        p.get_by_role('button',name='Yük durumlarını ayrı ayrı çöz',exact=True).click()
+        expect(p.locator('pre[role=status]').nth(1)).to_contain_text('G/Q katsayı sınırı')
         form.locator('input[data-field="psi"]').fill('.4')
         expect(p).to_be_hidden()
         # Role queries exclude hidden ancestors by default; verify actual DOM state.
@@ -135,5 +238,5 @@ def main():
         page.get_by_role('button',name='Modele dön',exact=True).click()
         expect(page.locator('#miniProductStatic')).to_be_hidden()
         browser.close()
-        print('R1 mobile viewport: single/batch worker, locked downloads, case/element inspection, Q-only rejection, scoped invalidation, synchronous Worker cleanup and fresh reopen')
+        print('R1 mobile viewport: editable 1–8 load cases, JSON fallback, single/batch worker, locked downloads, case/element inspection, column lab demand/receipt/invalidation, Q-only rejection, scoped invalidation, synchronous Worker cleanup and fresh reopen')
 if __name__=='__main__': main()

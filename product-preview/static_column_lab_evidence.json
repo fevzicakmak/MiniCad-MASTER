@@ -1,0 +1,180 @@
+{
+  "startCommit": "591e81d66159fe82d952e9ce4833667d0bce0f2c",
+  "phases": [
+    "Editable G/Q rows (1–8)",
+    "Replayed signed one-case physical column station",
+    "Explicit input 24/48 angle N-Mx-My section lab"
+  ],
+  "workflowNodeCommandsPassed": 60,
+  "workflowNodeCommandsTotal": 60,
+  "finalColumnTestsRerun": [
+    {
+      "name": "R1",
+      "workerProtocolPassed": true,
+      "records": [
+        {
+          "case": "GQ",
+          "s": 0.37,
+          "weights": {
+            "G": 1,
+            "Q": 1
+          },
+          "part": "M1#9",
+          "signed": [
+            -46.03187499999756,
+            -7.013846230893233,
+            -7.0138462308935505,
+            0,
+            -3.1665697905117227,
+            3.1665697905121233
+          ],
+          "replayResidual": 2.804859764535915e-16,
+          "ring": 48,
+          "sampleResidual": 0,
+          "demandHash": "b31b56f715728622d118e3533612ddbcf50f4dcb73da3ff6108644631d56dc17"
+        },
+        {
+          "case": "signed",
+          "s": 1,
+          "weights": {
+            "G": 1,
+            "Q": -0.25
+          },
+          "part": "M1#9",
+          "signed": [
+            -30.545624999997926,
+            -4.938443296661031,
+            -4.938443296661295,
+            0,
+            -10.987676087480041,
+            10.98767608747991
+          ],
+          "replayResidual": 1.6166811118725355e-16,
+          "ring": 48,
+          "sampleResidual": 0,
+          "demandHash": "459fabee806689934eec4059f46e4eb75f90fa47c28266f684dce9b0ddb5bf13"
+        }
+      ],
+      "single": {
+        "weights": {
+          "G": 1,
+          "Q": 0
+        },
+        "signed": [
+          -37.756874999998445,
+          -5.353523883507474,
+          -5.3535238835077426,
+          0,
+          -4.492657207267836,
+          4.492657207268092
+        ],
+        "replayResidual": 0
+      },
+      "outsideAxialRangeHeld": true,
+      "failures": [
+        "stale: Kolon kaynak kimliği",
+        "case: Yük durumu kimliği",
+        "station: Kesit konumu 0–1 olmalı",
+        "edited forces: I uç kuvveti tekrar çözüm farkı",
+        "tampered demand: Kolon talep kaynağı",
+        "unconfirmed: Açık malzeme/donatı kaynağı ve beyan gerekli",
+        "blank strength: Tüm laboratuvar girdileri ve 2–8 sıra gerekli",
+        "oversize rows: Tüm laboratuvar girdileri ve 2–8 sıra gerekli"
+      ],
+      "designAllowed": false
+    },
+    {
+      "name": "W2-offset",
+      "workerProtocolPassed": true,
+      "records": [
+        {
+          "case": "GQ",
+          "s": 0.37,
+          "weights": {
+            "G": 1,
+            "Q": 1
+          },
+          "part": "M1#29",
+          "signed": [
+            -56.02219780430131,
+            -0.21616367332492914,
+            3.094397249224719,
+            0,
+            -6.1084683604169445,
+            0.6162477232982783
+          ],
+          "replayResidual": 1.1102230246251565e-16,
+          "ring": 48,
+          "sampleResidual": 0,
+          "demandHash": "b1daf08e689b34be0555fc50c778ee49be739bb4fb3213807c2b2db89d3e75fb"
+        },
+        {
+          "case": "signed",
+          "s": 1,
+          "weights": {
+            "G": 1,
+            "Q": -0.25
+          },
+          "part": "M1#29",
+          "signed": [
+            -42.58102543552113,
+            -0.04985512865010805,
+            2.381374727040673,
+            0,
+            -0.23029060771521426,
+            0.6007524222417389
+          ],
+          "replayResidual": 5.329070518200751e-15,
+          "ring": 48,
+          "sampleResidual": 0,
+          "demandHash": "4a54929aee0302015097da8714b7ec208fe21c91724806bf9acfafbcba6b508f"
+        }
+      ],
+      "single": {
+        "weights": {
+          "G": 1,
+          "Q": 0
+        },
+        "signed": [
+          -49.682459909276076,
+          -0.08311683758509125,
+          2.5239792314775027,
+          -1.3877787807814457e-17,
+          -3.9786080671480266,
+          0.5616021843899521
+        ],
+        "replayResidual": 0
+      },
+      "outsideAxialRangeHeld": true,
+      "failures": [
+        "stale: Kolon kaynak kimliği",
+        "case: Yük durumu kimliği",
+        "station: Kesit konumu 0–1 olmalı",
+        "edited forces: I uç kuvveti tekrar çözüm farkı",
+        "tampered demand: Kolon talep kaynağı",
+        "unconfirmed: Açık malzeme/donatı kaynağı ve beyan gerekli",
+        "blank strength: Tüm laboratuvar girdileri ve 2–8 sıra gerekli",
+        "oversize rows: Tüm laboratuvar girdileri ve 2–8 sıra gerekli"
+      ],
+      "designAllowed": false
+    }
+  ],
+  "maximumSameEngineReplayNormalizedDifference": 5.329070518200751e-15,
+  "browserAcceptance": {
+    "local": "NOT_RUN_CHROMIUM_BINARY_MISSING",
+    "wrapperExitCode": 127,
+    "newChecks": "normal row edit, blank/duplicate/limit/JSON fallback, actual Worker column station and downloaded frame equilibrium, ring and scoped invalidation",
+    "remote": "pending after commit"
+  },
+  "build": {
+    "sha256": "b43cf734edd848b43ec418475ed6d3d7d27ef4b03f05cf879d809ee791d7ee63",
+    "deterministic": true,
+    "inlineScriptsSyntax": true
+  },
+  "physicalIOS": "not tested",
+  "independentSolverVerified": false,
+  "secondOrderVerified": false,
+  "normativeCombinationVerified": false,
+  "rcDesignAllowed": false,
+  "designAllowed": false
+}
