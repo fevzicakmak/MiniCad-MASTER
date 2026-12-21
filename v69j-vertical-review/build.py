@@ -47,6 +47,11 @@ html=html[:i]+budget+html[i:]
 i=html.rindex('</script>')
 from ui_layout import apply_ui_layout
 html=apply_ui_layout(html)
+from boundary_editor import apply_boundary_editor
+from active_floor_view import apply_active_floor_view, apply_floor_membership
+html=apply_boundary_editor(html)
+html=apply_active_floor_view(html)
+engine=apply_floor_membership(engine)
 i=html.rindex('</script>')
 # Reuse immutable script slices. Only worker-specific lines are stored twice.
 from difflib import SequenceMatcher

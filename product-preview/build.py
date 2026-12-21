@@ -6,6 +6,8 @@ HERE=Path(__file__).resolve().parent
 def build():
     engine=(ROOT/'v69j-vertical-review/index.html').read_text(encoding='utf-8')
     assert engine==(ROOT/'01_Guncel_Uygulama/index.html').read_text(encoding='utf-8'), 'Current engine changed; re-audit integration'
+    editor='/* MINICAD_BOUNDARY_EDITOR_BEGIN */\n'+(HERE/'boundary_geometry.js').read_text(encoding='utf-8')+'\n'+(HERE/'boundary_editor_ui.js').read_text(encoding='utf-8')+'\n/* MINICAD_BOUNDARY_EDITOR_END */\n'
+    assert editor in engine, 'Boundary editor source changed; run v69j-vertical-review/build.py and sync current application'
     i=engine.rfind('</html>')
     assert i>=0
     modules=[(ROOT/'v69j-vertical-shell-gravity'/p).read_text(encoding='utf-8') for p in ('live_gravity.js','active_gravity.js')]
