@@ -5,6 +5,67 @@ const miniCadDynamicProduct=(()=>{
  const need=(x,m)=>{if(!x)throw Error(m)},finite=Number.isFinite;
  const locks=Object.freeze({...vertical69j.locks,designAllowed:false,normVerified:false});
  const hash=x=>hash65a(center65a.canonical(x));
+ // Diagnostic selection/extraction only. The geometric gradient gives signed
+ // generalized nodal actions, not a section force diagram. Assemble over the
+ // ORIGINAL physical member by six-DOF identity rather than station proximity.
+ function geometricMemberReceipt(doc,caseId,partId,stationIndex){
+  const vec=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(finite);
+  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const close=(a,b)=>finite(a)&&finite(b)&&Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(a),Math.abs(b));
+  const requireLocks=x=>x&&['designAllowed','realDesignAllowed','rcDesignAllowed','dynamicDesignAllowed','combinationTransferAllowed'].every(k=>x[k]===false);
+  need(doc?.scope==='ACTIVE_PROJECT_MODAL_ELASTIC_DIAGNOSTIC'&&requireLocks(doc)&&['modelHash','inputHash','optionHash'].every(k=>typeof doc[k]==='string'&&doc[k]),'Kilitli dinamik kaynak gerekli');
+  const g=doc.geometricSecondOrder,rev=g?.signedDemandReview,c=g?.cases?.find(c=>c.iterative?.signedSectionReceipt?.caseId===caseId),a=c?.iterative,q=a?.signedSectionReceipt,accepted=rev?.cases?.find(x=>x.caseId===caseId);
+  need(requireLocks(q)&&matches(q,doc)&&matches(a,doc)&&a.status==='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT'&&a.acceptedScale===1&&a.incrementalEquilibriumVerified===true&&q.status==='SIGNED_MATERIAL_SECTION_RECEIPT'&&q.materialOnly===true&&q.combinedNormativeLoadCase===false&&q.fullNonlinearSectionVerified===false&&accepted?.status==='TRACEABLE_MATERIAL_DEMAND_ONLY','Yalnız tamamlanmış izlenebilir işaretli durum');
+  need(q.geometricAuditSummary?.partCount===q.partCount&&q.geometricAuditSummary?.physicalSecondOrderSectionVerified===false&&q.geometricAuditSummary?.designAllowed===false&&q.geometricAuditSummary.maxRelativeResidual<1e-7&&equal(accepted.geometricAuditSummary,q.geometricAuditSummary),'Geometrik eylem denetim kapsamı');
+  need(q.records.length===q.partCount&&q.records.length<=1200&&new Set(q.records.map(x=>x.id)).size===q.partCount&&vec(a.incrementFull,a.incrementFull.length),'Fiziksel parça/hareket kapsamı');
+  const p=q.records.find(x=>x.id===partId),st=p?.stations?.[stationIndex];
+  need(p&&Number.isInteger(stationIndex)&&stationIndex>=0&&st&&['frame','shell'].includes(p.kind)&&p.order.length===p.units.length&&vec(st.material,p.order.length)&&vec(st.baseline,p.order.length)&&vec(st.increment,p.order.length)&&st.material.every((v,i)=>close(v,st.baseline[i]+st.increment[i])),'Kesit seçimi');
+  const isFrame=p.kind==='frame',parts=isFrame?q.records.filter(x=>x.element===p.element):[p],member=accepted.members.find(x=>x.element===p.element);
+  need(!isFrame||(member?.partCount===parts.length&&parts.every(x=>x.kind==='frame')),'Bütün fiziksel çubuk kapsamı');
+  const nodes=new Map(),graph=new Map(),usedDofs=new Map(),summed=Array(3).fill(0),absolute=Array(3).fill(0);
+  let partWork=0,absWork=0,maxPartAudit=0;
+  for(const v of parts){
+   const n=isFrame?2:3,b=v.geometricAudit,acts=b?.globalNodalActions;
+   need(b?.status==='VERIFIED_WEAK_FORM_GEOMETRIC_NODAL_ACTIONS'&&b.designAllowed===false&&b.physicalSecondOrderSectionVerified===false&&finite(b.maxRelativeResidual)&&b.maxRelativeResidual<1e-7&&vec(acts,6*n)&&vec(v.geometricGlobal,6*n)&&acts.every((x,i)=>close(x,v.geometricGlobal[i]))&&v.dofs.length===6*n&&new Set(v.dofs).size===6*n&&v.dofs.every(id=>Number.isInteger(id)&&id>=1&&id<=a.incrementFull.length),'Bağımsız geometrik parça kaydı');
+   need(v.geometricGlobalConvention==='GLOBAL_NODAL_DOF_FORCE_NOT_SECTION_RESULTANT','Geometrik eylem türü');
+   maxPartAudit=Math.max(maxPartAudit,b.maxRelativeResidual);
+   const work=acts.reduce((z,x,i)=>z+x*a.incrementFull[v.dofs[i]-1],0);
+   need(close(work,b.signedQuadraticWorkKNm),'Parça karesel iş denetimi');partWork+=work;absWork+=Math.abs(work);
+   const keys=[];
+   for(let j=0;j<n;j++){
+    const dofs=v.dofs.slice(6*j,6*j+6),key=dofs.join(','),xyzM=isFrame?(j?v.stations.at(-1).xyzM:v.stations[0].xyzM):null;
+    if(isFrame)need(vec(xyzM,3),'Uç düğümü konumu');
+    for(const id of dofs){need(!usedDofs.has(id)||usedDofs.get(id)===key,'Kısmi düğüm DOF çakışması');usedDofs.set(id,key)}
+    if(!nodes.has(key))nodes.set(key,{nodeKey:key,dofs,xyzM,incidentParts:[],globalActions:Array(6).fill(0)});
+    const node=nodes.get(key);
+    need(!isFrame||node.xyzM.every((x,k)=>Math.abs(x-xyzM[k])<1e-8),'Ortak uç konum kimliği');
+    node.incidentParts.push(v.id);
+    const action=acts.slice(j*6,j*6+6);action.forEach((x,i)=>{node.globalActions[i]+=x;if(i<3)absolute[i]+=Math.abs(x)});
+    if(!graph.has(key))graph.set(key,[]);keys.push(key);
+   }
+   if(isFrame){graph.get(keys[0]).push(keys[1]);graph.get(keys[1]).push(keys[0])}
+  }
+  // Reject branched/disconnected or ambiguous member topology; shell stays a
+  // single triangle with raw nodal DOFs, not a continuum shell cut.
+  if(isFrame){
+   const ends=[...graph].filter(([,n])=>n.length===1).map(([k])=>k);
+   need(ends.length===2&&nodes.size===parts.length+1&&[...graph.values()].every(v=>v.length===1||v.length===2),'Fiziksel çubuk zinciri');
+   const seen=new Set(),todo=[ends[0]];while(todo.length){const k=todo.pop();if(seen.has(k))continue;seen.add(k);todo.push(...graph.get(k))}
+   need(seen.size===nodes.size,'Bağlantısız fiziksel çubuk zinciri');
+  }
+  const rows=[...nodes.values()].map(v=>({...v,kind:isFrame?(v.incidentParts.length===1?'MEMBER_END':'INTERNAL_MESH_NODE'):'SHELL_TRIANGLE_NODE',increment:v.dofs.map(id=>a.incrementFull[id-1])}));
+  const assembledWork=rows.reduce((z,n)=>z+n.globalActions.reduce((x,y,i)=>x+y*n.increment[i],0),0);
+  rows.forEach(n=>n.globalActions.slice(0,3).forEach((v,i)=>summed[i]+=v));
+  const workResidual=Math.abs(assembledWork-partWork)/Math.max(1,Math.abs(assembledWork),absWork),
+   translationResidual=Math.max(...summed.map((v,i)=>Math.abs(v)/Math.max(1,absolute[i])));
+  need(finite(workResidual)&&finite(translationResidual)&&workResidual<1e-7&&translationResidual<1e-7,'Fiziksel eleman geometrik iş / öteleme artığı');
+  const result={...locks,modelHash:doc.modelHash,inputHash:doc.inputHash,optionHash:doc.optionHash,scope:'SELECTED_GEOMETRIC_MEMBER_NODAL_RECEIPT_ONLY',caseId,source:q.source,baseContactHash:q.baseContactHash,
+   signedLoadHash:hash(q.signedReducedLoad),finalContactHash:hash(q.finalContact),element:p.element,partId:p.id,kind:p.kind,cls:p.cls,partIds:parts.map(v=>v.id),
+   selection:{stationIndex,xyzM:st.xyzM,at:st.at,s:st.s??null,order:p.order,units:p.units,axes:p.axes,baseline:st.baseline,increment:st.increment,material:st.material},
+   nodalActionOrder:['Fx','Fy','Fz','Mx','My','Mz'],nodalActionUnits:['kN','kN','kN','kNm','kNm','kNm'],nodes:rows,netTranslationActionKN:summed,partQuadraticWorkKNm:partWork,assembledQuadraticWorkKNm:assembledWork,workResidual,translationResidual,maxPartAudit,
+   physicalSecondOrderSectionVerified:false,stabilityVerified:false,normativeCombinationVerified:false,materialOnlySection:true,geometricNodalActionsAreSectionForces:false};
+  return {...result,receiptHash:hash(result)};
+ }
  function options(raw){
   const num=(v,label)=>{need((typeof v==='number'||typeof v==='string'&&v.trim())&&finite(Number(v)),label+' gerekli');return Number(v)};
   const modeCount=num(raw?.modeCount,'Mod sayısı'),SDS=num(raw?.SDS,'SDS'),SD1=num(raw?.SD1,'SD1');
@@ -1880,12 +1941,32 @@ const miniCadDynamicProduct=(()=>{
       const field=(label,key)=>{const l=el('label',label+' ',signed);l.style.display='block';const x=el('select','',l);x.dataset.modalInspect=key;x.setAttribute('aria-label',label);return x};
       const cs=field('İşaretli yük durumu','signedCase'),ps=field('Malzeme kesit parçası','signedPart'),ss=field('Malzeme kesit istasyonu','signedStation'),info=el('p','',signed),values=el('div','',signed);values.dataset.signedSectionValues='true';
       const critical=el('section','',signed);critical.dataset.signedDemandCritical='true';
+      const geometric=el('section','',signed);geometric.dataset.signedGeometricMember='true';
+      el('h5','Geometrik düğüm eylemleri · fiziksel eleman',geometric);
+      const geoText=el('div','',geometric),geoDownload=el('button','Seçili kesit ve geometrik düğüm kaydı JSON indir',geometric);geoDownload.type='button';geoDownload.disabled=true;
+      let geoReceipt=null;
+      function showGeometric(q,v,i){
+       geoText.replaceChildren();geoReceipt=null;geoDownload.disabled=true;
+       try{
+        const a=geometricMemberReceipt(d,q.caseId,v.id,i);
+        geoReceipt=a;geoDownload.disabled=false;
+        el('p',(a.kind==='frame'?'Bütün fiziksel çubuk':'Tek kabuk üçgeni')+' · '+a.partIds.length+' analitik parça · '+a.nodes.length+' düğüm · iş artığı '+a.workResidual.toExponential(2)+' · öteleme artığı '+a.translationResidual.toExponential(2),geoText);
+        el('p','Geometrik (δuᵀKɡδu) '+a.assembledQuadraticWorkKNm.toExponential(5)+' kNm · bağımsız parça denetimi '+a.maxPartAudit.toExponential(2),geoText);
+        const wrap=el('div','',geoText);wrap.style.cssText='overflow-x:auto;max-width:100%';
+        const table=el('table','',wrap);table.style.cssText='border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums';
+        function row(tag,cells){const tr=el('tr','',table);for(const c of cells){const td=el(tag,c,tr);td.style.cssText='white-space:nowrap;padding:4px 6px;border-bottom:1px solid #526475;text-align:right'}}
+        row('th',['Düğüm / DOF',...a.nodalActionOrder.map((x,j)=>x+' ('+a.nodalActionUnits[j]+')')]);
+        a.nodes.forEach(n=>row('td',[n.kind==='MEMBER_END'?'Uç · '+n.dofs[0]:n.kind==='INTERNAL_MESH_NODE'?'Ara · '+n.dofs[0]:'DOF '+n.dofs[0],...n.globalActions.map(x=>x.toExponential(3))]));
+        el('p','Global işaretli düğüm eylemleri; üstteki malzeme kesitiyle toplanamaz. Geometrik fiziksel kesit kuvvetleri, stabilite ve tasarım doğrulanmadı.',geoText);
+       }catch(e){el('p','Geometrik kayıt engellendi: '+e.message,geoText)}
+      }
+      geoDownload.onclick=()=>{if(!geoReceipt)return;try{need(last===d&&matches(last,current())&&matches(geoReceipt,last),'Eski geometrik kayıt');const url=URL.createObjectURL(package69j(geoReceipt)),a=document.createElement('a');a.href=url;a.download='minicad-selected-geometric-member-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}catch(e){invalidate('RED: '+e.message)}};
       const owners=new Map(amBuild().elements.map(e=>[e.key,e]));
       for(const q of available)cs.add(new Option(q.caseId,q.caseId));
       const currentCase=()=>available.find(q=>q.caseId===cs.value);
       const currentPart=()=>currentCase()?.records.find(v=>v.id===ps.value);
       function showValues(){
-       values.replaceChildren();critical.replaceChildren();const q=currentCase(),v=currentPart(),st=v?.stations[Number(ss.value)];if(!q||!v||!st)return;
+       values.replaceChildren();critical.replaceChildren();geoText.replaceChildren();geoReceipt=null;geoDownload.disabled=true;const q=currentCase(),v=currentPart(),st=v?.stations[Number(ss.value)];if(!q||!v||!st)return;showGeometric(q,v,Number(ss.value));
        info.textContent=q.caseId+' · '+q.partCount+' parça / '+q.stationCount+' istasyon · konum '+st.xyzM.map(x=>x.toFixed(3)).join(', ')+' m';
        const t=el('table','',values);t.style.cssText='width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums';
        const row=(tag,cells)=>{const tr=el('tr','',t);for(const c of cells){const td=el(tag,c,tr);td.style.cssText='text-align:right;padding:4px 2px;border-bottom:1px solid #526475'}};
@@ -1976,7 +2057,7 @@ const miniCadDynamicProduct=(()=>{
   function dispose(){invalidate('');clearInterval(timer)}
   return {invalidate,dispose};
  }
- return {options,reductionOptions,effectOptions,snowMassModel,scaleCandidate,reducedResponse,physicalBaseScope,scaledCombinationCandidates,additionalEffectCases,extendedEffectCandidates,specialVerticalDiagnostic,request,matches,spectrum,massPartition,physicalLevelMass,storyResponse,modalElementOperator,modalElementActions,combinationContactPattern,componentCandidates,combinationCandidates,adequacy,modalCoverage,cutoff,modalPrefix,omittedInertiaBound,missingModeDiagnostic,adaptiveScan,diaphragmTopology,rigidDiaphragmBasis,eccentricDiagnostic,fullEccentricDiagnostic,b3Preflight,solve,mount};
+ return {options,geometricMemberReceipt,reductionOptions,effectOptions,snowMassModel,scaleCandidate,reducedResponse,physicalBaseScope,scaledCombinationCandidates,additionalEffectCases,extendedEffectCandidates,specialVerticalDiagnostic,request,matches,spectrum,massPartition,physicalLevelMass,storyResponse,modalElementOperator,modalElementActions,combinationContactPattern,componentCandidates,combinationCandidates,adequacy,modalCoverage,cutoff,modalPrefix,omittedInertiaBound,missingModeDiagnostic,adaptiveScan,diaphragmTopology,rigidDiaphragmBasis,eccentricDiagnostic,fullEccentricDiagnostic,b3Preflight,solve,mount};
 })();
 const dynamicProductWorkerSource=typeof document==='undefined'?null:
  new Blob([activeGravityWorkerSource69j,'\n',document.currentScript.textContent],{type:'text/javascript'});

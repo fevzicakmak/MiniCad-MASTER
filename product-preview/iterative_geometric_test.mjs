@@ -16,6 +16,41 @@ const assembly=staticGravityAssembly69j.assemble(input),mesh=verticalIntegration
 const partMap=new Map(mesh.els.map(t=>[t.id,t])),baseFrame=new Map(baseCase.frames.map(t=>[t.id,t])),baseShell=new Map(baseCase.shells.map(t=>[t.id,t])),baseContacts=new Map(baseCase.contacts.map(t=>[t.dof,t]));
 const dot=(x,y)=>x.reduce((s,v,k)=>s+v*y[k],0);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7*Math.max(1,Math.abs(a),Math.abs(b)),a+' vs '+b);
+// Closed-form benchmark: affine transverse slope, varying axial prestress,
+// rotated frame; independent endpoint work and signed quadratic integral.
+const I=[[1,0,0],[0,1,0],[0,0,1]],R=[[0,1,0],[-1,0,0],[0,0,1]],L=2,dy=.08,dz=.06,N0=-120,N1=-60,delta=N1-N0,mean=(N0+N1)/2;
+const localD=[0,0,0,0,-dz/L,dy/L,0,dy,dz,0,-dz/L,dy/L];
+const expectedLocal=[0,-mean*dy/L,-mean*dz/L,0,dz*delta/12,-dy*delta/12,0,mean*dy/L,mean*dz/L,0,-dz*delta/12,dy*delta/12];
+const toGlobal=(v,R)=>Array.from({length:12},(_,i)=>R.reduce((s,a,j)=>s+a[i%3]*v[3*Math.floor(i/3)+j],0));
+let geometricAnalyticChecks=0,geometricChecks=0,geometricMaxResidual=0,geometricAuditParts=0;
+for(const axes of [I,R])for(const [phiY,phiZ] of [[0,0],[.2,.7],[4,2]]){
+ const f={kind:'frame',lengthM:L,axes,phiY,phiZ},displacement=toGlobal(localD,axes),referenceAction=toGlobal(expectedLocal,axes);
+ const z=iterativeGeometricNodalAudit({f,prestress:{N0,N1},displacement,referenceAction});
+ assert.equal(z.designAllowed,false);assert.equal(z.physicalSecondOrderSectionVerified,false);assert.equal(z.method,'FRAME_ANALYTIC_POLYNOMIAL_INTEGRAL');
+ z.globalNodalActions.forEach((v,i)=>{close(v,referenceAction[i]);geometricAnalyticChecks++});
+ [...z.localFrameEndActions.I,...z.localFrameEndActions.J].forEach((v,i)=>{close(v,expectedLocal[i]);geometricAnalyticChecks++});
+ close(z.signedQuadraticWorkKNm,mean*(dy*dy+dz*dz)/L);geometricAnalyticChecks++;
+ const rigid=iterativeGeometricNodalAudit({f,prestress:{N0,N1},displacement:[1,2,3,0,0,0,1,2,3,0,0,0],referenceAction:Array(12).fill(0)});
+ rigid.globalNodalActions.forEach(v=>{close(v,0);geometricAnalyticChecks++});close(rigid.signedQuadraticWorkKNm,0);geometricAnalyticChecks++;
+ assert.throws(()=>iterativeGeometricNodalAudit({f,prestress:{N0,N1},displacement,referenceAction:referenceAction.map((v,i)=>i===0?v+.1:v)}),/uyuşmuyor/);
+}
+// Cubic displacement with both end rotations zero, constant tensile N:
+// slope = 6*dy*s*(1-s)/L, squared integral = 6/5*dy²/L².
+const tensile=80,cubicD=Array(12).fill(0),cubicA=Array(12).fill(0);
+cubicD[7]=dy;cubicA[1]=-6*tensile*dy/(5*L);cubicA[7]=-cubicA[1];cubicA[5]=cubicA[11]=-tensile*dy/10;
+const cubic=iterativeGeometricNodalAudit({f:{kind:'frame',axes:I,lengthM:L,phiY:0,phiZ:0},prestress:{N0:tensile,N1:tensile},displacement:cubicD,referenceAction:cubicA});
+cubic.globalNodalActions.forEach((v,i)=>{close(v,cubicA[i]);geometricAnalyticChecks++});
+close(cubic.signedQuadraticWorkKNm,6*tensile*dy*dy/(5*L));geometricAnalyticChecks++;
+const sx=[[0,0,0],[200,0,0],[0,100,0]],SN=[-20,10,5],sgx=.3,sgy=-.2,tx=SN[0]*sgx+SN[2]*sgy,ty=SN[2]*sgx+SN[1]*sgy;
+for(const slanted of [false,true]){
+ // The shell's local triangle has edges 2 m, 1 m; rigid rotation in 3D
+ // leaves its intrinsic metric, and selected global displacement field, unchanged.
+ const xyz=slanted?sx.map(([x,y,z])=>[x,0,y]):sx,f={kind:'shell',xyz},displacement=[0,0,0,0,0,0,0,0,sgx*2,0,0,0,0,0,sgy,0,0,0],referenceAction=[0,0,-tx/2-ty,0,0,0,0,0,tx/2,0,0,0,0,0,ty,0,0,0];
+ const z=iterativeGeometricNodalAudit({f,prestress:{N:SN},displacement,referenceAction});
+ assert.equal(z.method,'SHELL_TRIANGLE_METRIC_GRADIENT');assert.equal(z.localFrameEndActions,null);
+ z.globalNodalActions.forEach((v,i)=>{close(v,referenceAction[i]);geometricAnalyticChecks++});close(z.signedQuadraticWorkKNm,sgx*tx+sgy*ty);geometricAnalyticChecks++;
+ assert.throws(()=>iterativeGeometricNodalAudit({f:{...f,xyz:[xyz[0],xyz[1],xyz[1]]},prestress:{N:SN},displacement,referenceAction}),/dejenere/);
+}
 let independentChecks=0,sectionChecks=0,sectionStations=0,sectionNegatives=[];
 for(const a of checked){
  assert.ok(a);
@@ -65,10 +100,25 @@ for(const a of checked){
    const prestress=frame?a.framePrestress.find(v=>v.id===rec.id):a.shellPrestress.find(v=>v.id===rec.id);
    const H=frame?pdelta63qGeo(f,prestress.N0,prestress.N1):shell63rGeo(f.xyz.map(v=>v.map(x=>x/100)),prestress.N);
    rec.geometricGlobal.forEach((v,j)=>{close(v,dot(H[j],disp));sectionChecks++});
+   const ga=rec.geometricAudit;
+   assert.equal(ga.status,'VERIFIED_WEAK_FORM_GEOMETRIC_NODAL_ACTIONS');assert.equal(ga.designAllowed,false);assert.equal(ga.physicalSecondOrderSectionVerified,false);
+   assert.ok(ga.maxRelativeResidual<=1e-7&&[ga.actionResidual,ga.energyResidual,ga.translationResidual].every(x=>x<=ga.maxRelativeResidual));
+   ga.globalNodalActions.forEach((v,j)=>{close(v,dot(H[j],disp));geometricChecks++});
+   close(ga.signedQuadraticWorkKNm,dot(disp,rec.geometricGlobal));geometricChecks++;
+   for(let j=0;j<3;j++){close(rec.geometricGlobal.filter((_,i)=>i%6===j).reduce((s,v)=>s+v,0),0);geometricChecks++}
+   if(frame){
+    assert.equal(ga.method,'FRAME_ANALYTIC_POLYNOMIAL_INTEGRAL');
+    const local=Array.from({length:4},(_,i)=>f.axes.map(row=>dot(row,rec.geometricGlobal.slice(3*i,3*i+3)))).flat();
+    [...ga.localFrameEndActions.I,...ga.localFrameEndActions.J].forEach((v,i)=>{close(v,local[i]);geometricChecks++});
+   }else {assert.equal(ga.method,'SHELL_TRIANGLE_METRIC_GRADIENT');assert.equal(ga.localFrameEndActions,null)}
+   geometricAuditParts++;geometricMaxResidual=Math.max(geometricMaxResidual,ga.maxRelativeResidual);
 
    ctr+=rec.stations.length;sectionChecks+=rec.geometricGlobal.length;
   }
   assert.equal(receipt.stationCount,ctr);sectionStations+=ctr;
+  assert.equal(receipt.geometricAuditSummary.partCount,receipt.partCount);
+  assert.equal(receipt.geometricAuditSummary.physicalSecondOrderSectionVerified,false);
+  assert.equal(receipt.geometricAuditSummary.maxRelativeResidual,Math.max(...receipt.records.map(r=>r.geometricAudit.maxRelativeResidual)));
   for(const c of receipt.finalContact){const v=a.finalContact.find(z=>z.dof===c.dof);assert.equal(c.active,v.active);close(c.freeGapM,v.freeGapM);close(c.compressionKN,v.compressionKN);sectionChecks+=3;}
   // Reconstitute the exact accepted state to exercise negative admission.
   if(!sectionNegatives.length){
@@ -103,6 +153,7 @@ let demandChecks=0;
 for(const c of accepted){
  const q=c.iterative.signedSectionReceipt,row=review.cases.find(v=>v.caseId===q.caseId);assert.equal(row.status,'TRACEABLE_MATERIAL_DEMAND_ONLY');
  assert.deepEqual(row.gravityWeights,{G:1,Q:1});assert.equal(row.stationCount,q.stationCount);assert.equal(row.componentCount,q.componentCount);
+ assert.deepEqual(row.geometricAuditSummary,q.geometricAuditSummary);
  assert.equal(row.members.length,new Set(q.records.filter(v=>v.kind==='frame').map(v=>v.element)).size);
  assert.equal(row.shellPartCount,q.records.filter(v=>v.kind==='shell').length);assert.equal(row.shellStationCount,q.records.filter(v=>v.kind==='shell').reduce((n,v)=>n+v.stations.length,0));
  for(const m of row.members){
@@ -138,11 +189,17 @@ if(accepted.length){
  reject('nonclosing material',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,stations:v.stations.map((s,j)=>j===0?{...s,material:s.material.map((x,k)=>k===0?x+100:x)}:s)}:v)})));
  reject('consistent but forged demand',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,stations:v.stations.map((s,j)=>j===0?{...s,baseline:s.baseline.map((x,k)=>k===0?x+100:x),material:s.material.map((x,k)=>k===0?x+100:x)}:s)}:v)})));
  reject('moved station',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,stations:v.stations.map((s,j)=>j===0?{...s,xyzM:s.xyzM.map(x=>x+1)}:s)}:v)})));
+ reject('forged geometric action',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,geometricGlobal:v.geometricGlobal.map((x,j)=>j===0?x+.1:x)}:v)})));
+ reject('missing geometric audit',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,geometricAudit:null}:v)})));
+ reject('forged geometric work',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,geometricAudit:{...v.geometricAudit,signedQuadraticWorkKNm:v.geometricAudit.signedQuadraticWorkKNm+1}}:v)})));
+ reject('forged geometric approval',mutate(q=>({...q,records:q.records.map((v,i)=>i===0?{...v,geometricAudit:{...v.geometricAudit,physicalSecondOrderSectionVerified:true}}:v)})));
+ reject('forged geometric summary',mutate(q=>({...q,geometricAuditSummary:{...q.geometricAuditSummary,partCount:0}})));
+ reject('missing final prestress',{...rgArgs,cases:rgArgs.cases.map(c=>c===victim?{...c,iterative:{...c.iterative,framePrestress:c.iterative.framePrestress.slice(1)}}:c)});
 }
 assert.equal(diag.stability.designAllowed,false);
 assert.equal(diag.stability.stabilityVerified,false);
 assert.equal(miniCadDynamicProduct.matches(doc,miniCadDynamicProduct.request(input,{...opts,iterativeSecondOrder:false})),false);
-const result={model:caseName,scale:spectrumScale,independentChecks,sectionChecks,sectionStations,sectionNegatives,demandChecks,demandNegatives,demandStatus:review.status,demandAccepted:review.acceptedCaseCount,status:diag.status,stability:diag.stability.status,bracket:diag.stability.bracket,cases:checked.map((a,i)=>({axis:a.axis,sign:a.sign,status:a.status,reason:a.reason,acceptedScale:a.acceptedScale,signedSectionStatus:a.signedSectionReceipt?.status,signedSectionStations:a.signedSectionReceipt?.stationCount,signedSectionClosure:a.signedSectionReceipt?.maxMaterialClosure,history:a.history,attempts:a.attempts,finalChanges:a.finalContactChanges?.length,maxContactChanges:a.maxContactChanges,maxM:a.maxM,frozenRatio:diag.cases[i].secondMaxM&&a.maxM?a.maxM/diag.cases[i].secondMaxM:null,evaluations:a.evaluations,factorizations:a.factorizations}))};
+const result={model:caseName,scale:spectrumScale,independentChecks,sectionChecks,sectionStations,sectionNegatives,geometricAnalyticChecks,geometricChecks,geometricAuditParts,geometricMaxResidual,demandChecks,demandNegatives,demandStatus:review.status,demandAccepted:review.acceptedCaseCount,status:diag.status,stability:diag.stability.status,bracket:diag.stability.bracket,cases:checked.map((a,i)=>({axis:a.axis,sign:a.sign,status:a.status,reason:a.reason,acceptedScale:a.acceptedScale,signedSectionStatus:a.signedSectionReceipt?.status,signedSectionStations:a.signedSectionReceipt?.stationCount,signedSectionClosure:a.signedSectionReceipt?.maxMaterialClosure,history:a.history,attempts:a.attempts,finalChanges:a.finalContactChanges?.length,maxContactChanges:a.maxContactChanges,maxM:a.maxM,frozenRatio:diag.cases[i].secondMaxM&&a.maxM?a.maxM/diag.cases[i].secondMaxM:null,evaluations:a.evaluations,factorizations:a.factorizations}))};
 if(spectrumScale<=.01)assert.ok(checked.every(a=>a.status==='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT'),JSON.stringify(result));
 if((spectrumScale===3&&caseName==='W2-offset')||(spectrumScale===2.4&&caseName==='R1'))assert.ok(checked.some(a=>a.status==='CONVERGED_REFERENCE_GEOMETRY_SECANT_INCREMENT'&&a.finalContactChanges.length>0),JSON.stringify(result));
 if(spectrumScale===3&&caseName==='R1')assert.ok(checked.some(a=>a.status==='BLOCKED'&&a.acceptedScale<1),JSON.stringify(result));

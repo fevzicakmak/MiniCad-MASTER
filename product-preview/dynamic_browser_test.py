@@ -56,6 +56,27 @@ def main():
         expect(signed.locator('[data-signed-section-values]')).to_contain_text('Malzeme toplamı')
         expect(signed.locator('[data-signed-section-values]')).to_contain_text(f"{part['stations'][1]['material'][0]:.3f}")
         expect(signed.locator('[data-signed-section-values]')).to_contain_text('Kesin tasarım kapalı')
+        geom=signed.locator('[data-signed-geometric-member]')
+        expect(geom).to_be_visible()
+        expect(geom).to_contain_text('Bütün fiziksel çubuk')
+        expect(geom).to_contain_text('üstteki malzeme kesitiyle toplanamaz')
+        geodl=geom.get_by_role('button',name='Seçili kesit ve geometrik düğüm kaydı JSON indir',exact=True)
+        expect(geodl).to_be_enabled()
+        with page.expect_download() as selected_download:
+            geodl.click()
+        selected=json.loads(selected_download.value.path().read_text())
+        assert selected['scope']=='SELECTED_GEOMETRIC_MEMBER_NODAL_RECEIPT_ONLY'
+        assert selected['caseId']==receipt['caseId'] and selected['partId']==part['id']
+        assert selected['selection']['stationIndex']==1 and selected['selection']['material']==part['stations'][1]['material']
+        assert not selected['designAllowed'] and not selected['geometricNodalActionsAreSectionForces'] and not selected['physicalSecondOrderSectionVerified']
+        expected={}
+        for item in receipt['records']:
+            if item['element']!=part['element']:continue
+            for dof,v in zip(item['dofs'],item['geometricGlobal']):
+                expected[dof]=expected.get(dof,0)+v
+        actual={dof:v for n in selected['nodes'] for dof,v in zip(n['dofs'],n['globalActions'])}
+        assert len(actual)==len(expected) and all(abs(actual[k]-v)<1e-7*max(1,abs(v)) for k,v in expected.items())
+        assert selected['workResidual']<1e-7 and selected['translationResidual']<1e-7
         review=geo['signedDemandReview']
         assert review['acceptedCaseCount']>0 and not review['rcDesignAllowed'] and not review['capacityChecked']
         expect(signed.locator('[data-signed-demand-review]')).to_contain_text(f"{review['acceptedCaseCount']}/4")
@@ -68,6 +89,11 @@ def main():
         expect(signed.locator('select[data-modal-inspect="signedPart"]')).to_have_value(ref['partId'])
         expect(signed.locator('select[data-modal-inspect="signedStation"]')).to_have_value(str(ref['stationIndex']))
         expect(signed.locator('[data-signed-section-values]')).to_contain_text(f"{ref['value']:.3f}")
+        expect(geodl).to_be_enabled()
+        shell_part=next(p for p in receipt['records'] if p['kind']=='shell')
+        signed.locator('select[data-modal-inspect="signedPart"]').select_option(shell_part['id'])
+        expect(geom).to_contain_text('Tek kabuk üçgeni')
+        expect(geodl).to_be_enabled()
 
         expect(download).to_be_enabled()
 

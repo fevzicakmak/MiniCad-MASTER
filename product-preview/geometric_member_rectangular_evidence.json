@@ -1,0 +1,417 @@
+{
+  "startCommit": "a7f298810770c2e61bd78820fe395c1d857eb568",
+  "previousRemoteCI": {
+    "passed": 31,
+    "total": 31,
+    "productRun": 50744727100
+  },
+  "phases": [
+    "Independent signed weak-form geometric nodal action integral",
+    "Verified rectangular vertical column laboratory",
+    "Physical member geometric nodal ledger and selected receipt"
+  ],
+  "workflowNodeCommandsPassed": 62,
+  "workflowNodeCommandsTotal": 62,
+  "finalStaticRerunPassed": [
+    "R1",
+    "W2-offset"
+  ],
+  "geometricScenarios": [
+    {
+      "model": "R1",
+      "scale": 0.01,
+      "geometricAnalyticChecks": 279,
+      "geometricChecks": 15872,
+      "geometricAuditParts": 704,
+      "geometricMaxResidual": 3.577867169202165e-18,
+      "demandAccepted": 4,
+      "demandNegatives": [
+        "duplicate case",
+        "unlocked RC",
+        "stale source",
+        "wrong sign",
+        "wrong modal load",
+        "forged normative case",
+        "wrong contact",
+        "missing part",
+        "axis reversed",
+        "nonclosing material",
+        "consistent but forged demand",
+        "moved station",
+        "forged geometric action",
+        "missing geometric audit",
+        "forged geometric work",
+        "forged geometric approval",
+        "forged geometric summary",
+        "missing final prestress"
+      ],
+      "status": "FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC"
+    },
+    {
+      "model": "W2-offset",
+      "scale": 0.01,
+      "geometricAnalyticChecks": 279,
+      "geometricChecks": 36096,
+      "geometricAuditParts": 1584,
+      "geometricMaxResidual": 5.2475385148298415e-17,
+      "demandAccepted": 4,
+      "demandNegatives": [
+        "duplicate case",
+        "unlocked RC",
+        "stale source",
+        "wrong sign",
+        "wrong modal load",
+        "forged normative case",
+        "wrong contact",
+        "missing part",
+        "axis reversed",
+        "nonclosing material",
+        "consistent but forged demand",
+        "moved station",
+        "forged geometric action",
+        "missing geometric audit",
+        "forged geometric work",
+        "forged geometric approval",
+        "forged geometric summary",
+        "missing final prestress"
+      ],
+      "status": "FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC"
+    },
+    {
+      "model": "W2-offset",
+      "scale": 1,
+      "geometricAnalyticChecks": 279,
+      "geometricChecks": 36096,
+      "geometricAuditParts": 1584,
+      "geometricMaxResidual": 3.7192471324942744e-15,
+      "demandAccepted": 4,
+      "demandNegatives": [
+        "duplicate case",
+        "unlocked RC",
+        "stale source",
+        "wrong sign",
+        "wrong modal load",
+        "forged normative case",
+        "wrong contact",
+        "missing part",
+        "axis reversed",
+        "nonclosing material",
+        "consistent but forged demand",
+        "moved station",
+        "forged geometric action",
+        "missing geometric audit",
+        "forged geometric work",
+        "forged geometric approval",
+        "forged geometric summary",
+        "missing final prestress"
+      ],
+      "status": "FROZEN_GQ_GEOMETRIC_INCREMENT_DIAGNOSTIC"
+    },
+    {
+      "model": "R1",
+      "scale": 2.4,
+      "geometricAnalyticChecks": 279,
+      "geometricChecks": 15872,
+      "geometricAuditParts": 704,
+      "geometricMaxResidual": 2.578124345953281e-15,
+      "demandAccepted": 4,
+      "demandNegatives": [
+        "duplicate case",
+        "unlocked RC",
+        "stale source",
+        "wrong sign",
+        "wrong modal load",
+        "forged normative case",
+        "wrong contact",
+        "missing part",
+        "axis reversed",
+        "nonclosing material",
+        "consistent but forged demand",
+        "moved station",
+        "forged geometric action",
+        "missing geometric audit",
+        "forged geometric work",
+        "forged geometric approval",
+        "forged geometric summary",
+        "missing final prestress"
+      ],
+      "status": "CONTACT_CHANGE_REJECTED"
+    },
+    {
+      "model": "R1",
+      "scale": 3,
+      "geometricAnalyticChecks": 279,
+      "geometricChecks": 0,
+      "geometricAuditParts": 0,
+      "geometricMaxResidual": 0,
+      "demandAccepted": 0,
+      "demandNegatives": [],
+      "status": "CONTACT_CHANGE_REJECTED"
+    },
+    {
+      "model": "W2-offset",
+      "scale": 3,
+      "geometricAnalyticChecks": 279,
+      "geometricChecks": 27072,
+      "geometricAuditParts": 1188,
+      "geometricMaxResidual": 2.0317081350640365e-14,
+      "demandAccepted": 3,
+      "demandNegatives": [
+        "duplicate case",
+        "unlocked RC",
+        "stale source",
+        "wrong sign",
+        "wrong modal load",
+        "forged normative case",
+        "wrong contact",
+        "missing part",
+        "axis reversed",
+        "nonclosing material",
+        "consistent but forged demand",
+        "moved station",
+        "forged geometric action",
+        "missing geometric audit",
+        "forged geometric work",
+        "forged geometric approval",
+        "forged geometric summary",
+        "missing final prestress"
+      ],
+      "status": "CONTACT_CHANGE_REJECTED"
+    }
+  ],
+  "geometricTotals": {
+    "accepted": 19,
+    "blocked": 5,
+    "partAudits": 5764,
+    "comparisons": 131008,
+    "maxRelativeResidual": 2.0317081350640365e-14
+  },
+  "rectangularScenarios": [
+    {
+      "geometry": {
+        "id": "M1#9",
+        "element": "0:0:R1-0-0",
+        "type": "Kolon",
+        "name": "S1",
+        "b": 400,
+        "h": 550,
+        "lengthM": 2.75,
+        "axes": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "rotationDeg": 0,
+        "labAxes": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "centerXYM": [
+          0,
+          0
+        ],
+        "sectionIyM4": 0.005545833333333336,
+        "sectionIzM4": 0.0029333333333333342,
+        "axisMapping": "LAB_X_FRAME_Y__LAB_Y_FRAME_Z__LAB_Z_FRAME_X",
+        "geometryVerified": true,
+        "verification": "MODEL_RECTANGLE_FRAME_AXES_CENTROID_STATIONS_SECTION_INERTIA"
+      },
+      "workerProtocolPassed": true,
+      "barCount": 10,
+      "rows": [
+        3,
+        4
+      ],
+      "ringCount": 48,
+      "maxCardinalResidual": 5.186961971048731e-13,
+      "centralSymmetryPairs": 24,
+      "station": {
+        "s": 0.43,
+        "xM": 1.1824999999999999,
+        "xyzM": [
+          0,
+          0,
+          1.1824999999999999
+        ]
+      },
+      "replayResidual": 1.4772774110428272e-16,
+      "failures": [
+        "legacy square layout on rectangle: Dikdörtgen kesitte ayrı x/y çubuk sayıları gerekli; iki düzen birleştirilemez",
+        "missing y rows: Tüm laboratuvar girdileri ve her yönde 2–8 sıra gerekli",
+        "ambiguous layouts: Dikdörtgen kesitte ayrı x/y çubuk sayıları gerekli; iki düzen birleştirilemez",
+        "invalid perimeter layout: Donatılar kesit dışında veya üst üste.",
+        "edited dimensions: Tekrar çözüm parça/geometri kimliği",
+        "edited inertia: Tekrar çözüm parça/geometri kimliği",
+        "edited axes: Tekrar çözüm parça/geometri kimliği"
+      ],
+      "obliqueBlock": "unverified oblique rotation: Güncel eksiksiz ağ gerekli."
+    },
+    {
+      "geometry": {
+        "id": "M1#29",
+        "element": "0:0:W2-0-0",
+        "type": "Kolon",
+        "name": "S1",
+        "b": 350,
+        "h": 600,
+        "lengthM": 2.95,
+        "axes": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            6.123233995736766e-17,
+            1,
+            0
+          ],
+          [
+            -1,
+            6.123233995736766e-17,
+            0
+          ]
+        ],
+        "rotationDeg": 90,
+        "labAxes": [
+          [
+            6.123233995736766e-17,
+            1,
+            0
+          ],
+          [
+            -1,
+            6.123233995736766e-17,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "centerXYM": [
+          0,
+          0
+        ],
+        "sectionIyM4": 0.006299999999999999,
+        "sectionIzM4": 0.0021437499999999994,
+        "axisMapping": "LAB_X_FRAME_Y__LAB_Y_FRAME_Z__LAB_Z_FRAME_X",
+        "geometryVerified": true,
+        "verification": "MODEL_RECTANGLE_FRAME_AXES_CENTROID_STATIONS_SECTION_INERTIA"
+      },
+      "workerProtocolPassed": true,
+      "barCount": 10,
+      "rows": [
+        3,
+        4
+      ],
+      "ringCount": 48,
+      "maxCardinalResidual": 7.531752999057062e-13,
+      "centralSymmetryPairs": 24,
+      "station": {
+        "s": 0.43,
+        "xM": 1.2685,
+        "xyzM": [
+          0,
+          0,
+          1.2685
+        ]
+      },
+      "replayResidual": 0,
+      "failures": [
+        "legacy square layout on rectangle: Dikdörtgen kesitte ayrı x/y çubuk sayıları gerekli; iki düzen birleştirilemez",
+        "missing y rows: Tüm laboratuvar girdileri ve her yönde 2–8 sıra gerekli",
+        "ambiguous layouts: Dikdörtgen kesitte ayrı x/y çubuk sayıları gerekli; iki düzen birleştirilemez",
+        "invalid perimeter layout: Donatılar kesit dışında veya üst üste.",
+        "edited dimensions: Tekrar çözüm parça/geometri kimliği",
+        "edited inertia: Tekrar çözüm parça/geometri kimliği",
+        "edited axes: Tekrar çözüm parça/geometri kimliği"
+      ],
+      "obliqueBlock": null
+    }
+  ],
+  "memberScenarios": [
+    {
+      "caseName": "R1",
+      "inspected": 36,
+      "split": 32,
+      "checks": 684,
+      "maxResidual": 6.830473686658678e-18,
+      "negatives": [
+        "source",
+        "nodal action tamper",
+        "forbidden scope",
+        "work tamper",
+        "duplicate DOF",
+        "blocked case",
+        "station",
+        "case"
+      ],
+      "designAllowed": false
+    },
+    {
+      "caseName": "W2-offset",
+      "inspected": 108,
+      "split": 104,
+      "checks": 2052,
+      "maxResidual": 3.469446951953614e-17,
+      "negatives": [
+        "source",
+        "nodal action tamper",
+        "forbidden scope",
+        "work tamper",
+        "duplicate DOF",
+        "blocked case",
+        "station",
+        "case"
+      ],
+      "designAllowed": false
+    }
+  ],
+  "browserAcceptance": {
+    "local": "NOT_RUN_CHROMIUM_BINARY_MISSING",
+    "wrapperExitCode": 127,
+    "remote": "pending after commit",
+    "newChecks": [
+      "rotated rectangular column; missing ny; actual JSON",
+      "selected frame member and shell node receipt; source and locks"
+    ]
+  },
+  "build": {
+    "sha256": "e8ed004f56b36440ae9d816cbad3ca410ee3311334a2b33c4a21f33d8a3285bb",
+    "deterministic": true,
+    "inlineScriptsSyntax": true
+  },
+  "physicalIOS": "not tested",
+  "fullPhysicalSecondOrderSectionVerified": false,
+  "normativeCombinationVerified": false,
+  "stabilityVerified": false,
+  "rcDesignAllowed": false,
+  "designAllowed": false
+}

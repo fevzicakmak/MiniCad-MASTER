@@ -190,8 +190,8 @@ const activeGravity69j=(()=>{
     const c=cross(d,sub(xyz[2],xyz[0])),a=norm(c);
     need(a>1e-12&&norm(sub(axes[2],c.map(x=>x/a)))<1e-8,'Kabuk alan/normal');
    }
-   const columnSection=r.classes[e.element]==='column'&&e.kind==='frame'?{widthM:e.section.widthM,depthM:e.section.depthM}:null;
-   if(columnSection)need(vector([columnSection.widthM,columnSection.depthM],2)&&columnSection.widthM>0&&columnSection.depthM>0,'Kolon kesit boyutu');
+   const columnSection=r.classes[e.element]==='column'&&e.kind==='frame'?{widthM:e.section.widthM,depthM:e.section.depthM,IyM4:e.section.IyM4,IzM4:e.section.IzM4}:null;
+   if(columnSection)need([columnSection.widthM,columnSection.depthM,columnSection.IyM4,columnSection.IzM4].every(v=>Number.isFinite(v)&&v>0),'Kolon kesit boyutu');
    return {id:e.id,parent:e.parent??e.id,element:e.element,cls:r.classes[e.element],kind:e.kind,columnSection,shellThicknessM:e.kind==='shell'?e.tCm/100:null,
     dofs:e.dofs.slice(),nodeIds:nodes.map(v=>v.id),axes:axes.map(v=>v.slice()),order:order.slice(),units:units.slice(),stations};
   });
@@ -3302,7 +3302,7 @@ const activeGravity69j=(()=>{
    need(p.order.join()===order.join()&&p.units.join()===units.join(),'Bileşen/birim şeması');axesCheck(p.axes);
    need(Array.isArray(p.stations)&&p.stations.length===(p.kind==='frame'?2:3),'İstasyon kapsamı');
    const diagram=p.kind==='frame'?liveGravity69j.sectionDiagram(v.I,v.J,v.sectionLoad.lengthM,v.sectionLoad.qLocalKNm):null;
-   return {id:p.id,parent:p.parent,nodeIds:p.nodeIds,axes:p.axes,order,units,shellThicknessM:p.shellThicknessM,sectionDiagram:diagram,
+   return {id:p.id,parent:p.parent,nodeIds:p.nodeIds,axes:p.axes,order,units,columnSection:p.columnSection,shellThicknessM:p.shellThicknessM,sectionDiagram:diagram,
     stations:p.stations.map((s,i)=>{
      need(vector(s.xyzM,3)&&s.at===(p.kind==='frame'?(i?'J':'I'):i+1),'İstasyon kimliği');
      return {at:s.at,xyzM:s.xyzM,values:p.kind==='frame'?(i?v.J:v.I):v.stations[i].values};
@@ -3354,6 +3354,31 @@ const activeGravity69j=(()=>{
   return {scope:'STATIC_ELEMENT_INSPECTION_ONLY',modelHash:doc.modelHash,inputHash:doc.inputHash,cases,caseId:chosen.id,weights:r.weights,
    elements,element:selected.id,cls:selected.cls,kind:selected.kind,parts,member,memberBlockedReason,shellCommon,shellCommonBlockedReason,foundation,foundationBlockedReason,columnCandidates,columnCandidatesBlockedReason,columnTransfers,mpc,mpcBlockedReason,globalAudit:r.globalAudit,nodalBalances,loadContext,nodes,edges:[...edges.values()],contextOmitted,designAllowed:false};
  }
+ // Verify local axes against the source footprint, not merely dimensions from the
+ // result archive. The current conforming mesh admits orthogonal quarter-turns only.
+ // frame48 uses width along local y, depth along local z; RC laboratory coordinates
+ // (x,y,z)=(frame y,frame z,frame x), with compression-positive axial force.
+ function columnLaboratoryGeometry(part,elementId,L){
+  const m=/^(\d+):(\d+):(.+)$/.exec(elementId),floor=m?Number(m[1]):-1,sourceIndex=m?Number(m[2]):-1,e=M.floors[floor]?.e[sourceIndex];
+  need(e&&String(e.id??'')===m[3]&&e.type==='Kolon'&&!e.b&&part?.element===elementId&&part.kind==='frame'&&part.cls==='column','Kolon model/kesit aidiyeti');
+  const w=e.w/100,h=e.h/100,rot=e.rot??0,close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+  need([w,h].every(v=>Number.isFinite(v)&&v>=.1&&v<=3)&&Number.isFinite(rot)&&Number.isFinite(L)&&L>0,'Kolon laboratuvar geometri sınırı');
+  const deg=((rot%360)+360)%360;
+  need(Math.abs(deg/90-Math.round(deg/90))<1e-10,'Yalnız ortogonal ağla uyumlu 90° katlı kolon dönüşü doğrulanır');
+  const rad=deg*Math.PI/180,ex=[0,0,1],ey=[Math.cos(rad),Math.sin(rad),0],ez=cross(ex,ey),A=part.axes;
+  axesCheck(A);need([ex,ey,ez].every((v,i)=>samePoint(v,A[i])),'Model dönüşü/analitik kolon ekseni uyuşmazlığı');
+  const c=part.columnSection,sectionClose=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8*Math.max(1e-12,Math.abs(a),Math.abs(b));
+  need(c&&sectionClose(c.widthM,w)&&sectionClose(c.depthM,h)&&sectionClose(c.IyM4,w*h**3/12)&&sectionClose(c.IzM4,h*w**3/12),'Model/analitik kesit boyutu veya atalet ekseni uyuşmazlığı');
+  const footprint=rect(e).map(p=>[p[0]/100,p[1]/100,0]);
+  need(footprint.length===4&&footprint.every(p=>vector(p,3)),'Model dikdörtgen ayak izi');
+  const edges=footprint.map((p,i)=>sub(footprint[(i+1)%4],p)),expected=[ey.map(v=>v*w),ez.map(v=>v*h),ey.map(v=>-v*w),ez.map(v=>-v*h)];
+  need(edges.every((v,i)=>samePoint(v,expected[i])),'Model ayak izi/analitik kolon ekseni uyuşmazlığı');
+  const center=footprint.reduce((s,p)=>s.map((v,i)=>v+p[i]/4),[0,0,0]),lo=floorBase(floor)/100,hi=lo+M.floors[floor].h/100;
+  need(part.stations?.length===2&&part.stations.every((s,i)=>s.at===(i?'J':'I')&&vector(s.xyzM,3)&&close(s.xyzM[0],center[0])&&close(s.xyzM[1],center[1])&&s.xyzM[2]>=lo-1e-8&&s.xyzM[2]<=hi+1e-8)&&samePoint(sub(part.stations[1].xyzM,part.stations[0].xyzM),[0,0,L]),'Kolon ekseni/merkez veya fiziksel kat kotu uyuşmazlığı');
+  return {id:part.id,element:elementId,type:'Kolon',name:e.name,b:e.w*10,h:e.h*10,lengthM:L,axes:A,rotationDeg:deg,
+   labAxes:[A[1],A[2],A[0]],centerXYM:center.slice(0,2),sectionIyM4:c.IyM4,sectionIzM4:c.IzM4,
+   axisMapping:'LAB_X_FRAME_Y__LAB_Y_FRAME_Z__LAB_Z_FRAME_X',geometryVerified:true,verification:'MODEL_RECTANGLE_FRAME_AXES_CENTROID_STATIONS_SECTION_INERTIA'};
+ }
  // Re-play one actual weighted contact solution from the current project. This
  // is a same-engine reproducibility check, not an independent solver or a
  // second-order/normative combination. Never transfer envelope extrema.
@@ -3391,7 +3416,7 @@ const activeGravity69j=(()=>{
   const diagram=liveGravity69j.sectionDiagram(f.I,f.J,L,f.sectionLoad.qLocalKNm);
   compare(signed,diagram.polynomials.map(a=>a.reduceRight((v,k)=>v*s+k,0)),'Kesit denge denklemi');
   if(s===0)compare(signed,f.I,'I kesiti');if(s===1)compare(signed,f.J,'J kesiti');
-  const geometry=rc64s.geometry({realDesignAllowed:false,signature:current.modelHash,frames:[{id:partId,element:elementId,type:'Kolon',axes:p.axes,lengthM:L}]},M).frames[0];
+  const geometry=columnLaboratoryGeometry(p,elementId,L);
   compare([geometry.b,geometry.h],[p.columnSection.widthM*1000,p.columnSection.depthM*1000],'Fiziksel kesit');
   const xyzM=p.stations[0].xyzM.map((v,i)=>v+s*(p.stations[1].xyzM[i]-v));
   const result={scope:'REPLAYED_SIGNED_STATIC_COLUMN_SECTION_ONLY',modelHash:current.modelHash,inputHash:current.inputHash,caseHash:current.caseHash,mode:current.mode,
@@ -3404,11 +3429,14 @@ const activeGravity69j=(()=>{
  // properties remain explicitly declared and no design ratio/approval is made.
  function columnInteraction(demand,material){
   const {demandHash,...payload}=demand;
-  need(demand.scope==='REPLAYED_SIGNED_STATIC_COLUMN_SECTION_ONLY'&&demand.designAllowed===false&&demand.realDesignAllowed===false&&demand.rcDesignAllowed===false&&demandHash===inputHash(payload)&&demand.modelHash===hash(),'Kolon talep kaynağı');
+  need(demand.scope==='REPLAYED_SIGNED_STATIC_COLUMN_SECTION_ONLY'&&['designAllowed','realDesignAllowed','rcDesignAllowed','combinationTransferAllowed','secondOrderVerified','normativeCombinationVerified','independentSolverVerified'].every(k=>demand[k]===false)&&demand.sameEngineReplay===true&&demandHash===inputHash(payload)&&demand.modelHash===hash()&&demand.geometry?.geometryVerified===true&&demand.geometry?.axisMapping==='LAB_X_FRAME_Y__LAB_Y_FRAME_Z__LAB_Z_FRAME_X'&&inputHash(demand.mapped)===inputHash(rc64s.mapped(demand.signed)),'Kolon talep kaynağı');
   need(material&&material.confirm===true&&typeof material.source==='string'&&material.source.trim().length>=3&&material.source.length<=200,'Açık malzeme/donatı kaynağı ve beyan gerekli');
   const {fc,fy,E,k,eps,cover,phi,n}=material;
-  need([fc,fy,E,k,eps,cover,phi,n].every(Number.isFinite)&&Number.isInteger(n)&&n>=2&&n<=8,'Tüm laboratuvar girdileri ve 2–8 sıra gerekli');
-  const p={b:demand.geometry.b,h:demand.geometry.h,fc,fy,E,k,eps,cover,phi,nx:n,ny:n};
+  const legacy=n!==undefined;
+  need(!legacy||(demand.geometry.b===demand.geometry.h&&material.nx===undefined&&material.ny===undefined),'Dikdörtgen kesitte ayrı x/y çubuk sayıları gerekli; iki düzen birleştirilemez');
+  const nx=legacy?n:material.nx,ny=legacy?n:material.ny;
+  need([fc,fy,E,k,eps,cover,phi,nx,ny].every(Number.isFinite)&&[nx,ny].every(v=>Number.isInteger(v)&&v>=2&&v<=8),'Tüm laboratuvar girdileri ve her yönde 2–8 sıra gerekli');
+  const p={b:demand.geometry.b,h:demand.geometry.h,fc,fy,E,k,eps,cover,phi,nx,ny};
   rc57Bars(p);const limits=rc57bLimits(p),N=demand.mapped.N;
   const inside=N>=limits.min&&N<=limits.max;
   const ring=inside?rc57bRing(p,N,48):[],coarse=inside?rc57bRing(p,N,24):[];
@@ -3512,13 +3540,20 @@ const activeGravity69j=(()=>{
   const labPanel=el('section','',p);labPanel.hidden=true;labPanel.setAttribute('aria-label','Kolon kesit laboratuvarı');
   labPanel.style.cssText='padding:12px;border:1px solid #94a3b8;border-radius:8px;margin:12px 0';
   el('h4','Kolon · eşzamanlı N–Mx–My kesit laboratuvarı',labPanel);
-  el('p','Tek gerçek G/Q durumu ve aynı fiziksel kesit yeniden çözülür. Yalnız birinci mertebe, kare düşey dönmemiş kolon. Mevcut teorik kesit modeli; yönetmelik birleşimi, stabilite, kesme, burulma, donatı tasarımı veya uygunluk denetimi değildir.',labPanel);
+  el('p','Tek gerçek G/Q durumu ve aynı fiziksel kesit yeniden çözülür. Yalnız birinci mertebe, düşey kare/dikdörtgen kolon; 90° katlı dönüş ve model ekseni doğrulanır. Mevcut teorik kesit modeli; yönetmelik birleşimi, stabilite, kesme, burulma, donatı tasarımı veya uygunluk denetimi değildir.',labPanel);
   const labFields=el('div','',labPanel);labFields.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px';
   const labField=(label,tag,type)=>{const wrap=el('label',label+' ',labFields),e=el(tag,'',wrap);wrap.style.cssText='display:flex;flex-direction:column;gap:4px;min-width:0';e.style.cssText='width:100%;min-width:0;box-sizing:border-box';e.setAttribute('aria-label',label);if(type){e.type=type;if(type==='number')e.step='any'}return e};
   const labPart=labField('Kolon analitik parçası','select'),labStation=labField('Kolon kesit konumu (0–1)','input','number');labStation.min='0';labStation.max='1';labStation.value='0';
   const labInputs={};
-  for(const [k,label] of [['fc','Beton dayanımı (MPa)'],['fy','Çelik dayanımı (MPa)'],['E','Çelik elastisite modülü (MPa)'],['k','Basınç bloğu k'],['eps','Beton sınır gerinimi'],['cover','Beton yüzü–çubuk dışı (mm)'],['phi','Çubuk çapı (mm)'],['n','Her kenardaki çubuk adedi']])labInputs[k]=labField(label,'input','number');
-  labInputs.n.min='2';labInputs.n.max='8';labInputs.n.step='1';
+  for(const [k,label] of [['fc','Beton dayanımı (MPa)'],['fy','Çelik dayanımı (MPa)'],['E','Çelik elastisite modülü (MPa)'],['k','Basınç bloğu k'],['eps','Beton sınır gerinimi'],['cover','Beton yüzü–çubuk dışı (mm)'],['phi','Çubuk çapı (mm)']])labInputs[k]=labField(label,'input','number');
+  const layout=labField('Çubuk sıra düzeni','select');layout.add(new Option('Eşit sıra (kare kesit)','equal'));layout.add(new Option('Ayrı x/y sıraları','separate'));
+  const labBars={n:labField('Her kenardaki çubuk adedi','input','number'),nx:labField('Kesit x yönünde çubuk adedi','input','number'),ny:labField('Kesit y yönünde çubuk adedi','input','number')};
+  for(const e of Object.values(labBars)){e.min='2';e.max='8';e.step='1'}
+  function layoutFields(){
+   const section=data?.parts.find(p=>p.id===labPart.value)?.columnSection,square=section&&Math.abs(section.widthM-section.depthM)<=1e-10;
+   layout.options[0].disabled=!square;if(!square)layout.value='separate';
+   for(const [k,e] of Object.entries(labBars)){const visible=layout.value==='equal'?k==='n':k!=='n';e.disabled=!visible;e.parentElement.hidden=!visible;e.parentElement.style.display=visible?'flex':'none'}
+  }
   const labSource=labField('Malzeme ve donatı kaynağı','input','text');labSource.maxLength=200;
   const labCheckLabel=el('label','',labPanel),labCheck=el('input','',labCheckLabel);labCheck.type='checkbox';labCheck.setAttribute('aria-label','Laboratuvar girdilerini beyan ediyorum');labCheckLabel.append(' Laboratuvar girdilerini beyan ediyorum (otomatik dayanım veya donatı seçimi yok).');
   const labRun=el('button','Kolon kesitini incele (laboratuvar)',labPanel),labDownload=el('button','Kolon laboratuvarı JSON indir',labPanel);labDownload.disabled=true;
@@ -3527,12 +3562,13 @@ const activeGravity69j=(()=>{
   let labJob=null,labReceipt=null;
   function stopLab(){if(labJob){clearTimeout(labJob.timer);labJob.worker.terminate();URL.revokeObjectURL(labJob.url);labJob=null}labRun.disabled=false}
   function clearLab(){stopLab();labReceipt=null;labOutput.replaceChildren();labCanvas.hidden=true;labDownload.disabled=true}
-  function resetLab(){clearLab();labPanel.hidden=true;labPart.replaceChildren();labStation.value='0';for(const e of Object.values(labInputs))e.value='';labSource.value='';labCheck.checked=false}
+  function resetLab(){clearLab();labPanel.hidden=true;labPart.replaceChildren();labStation.value='0';for(const e of [...Object.values(labInputs),...Object.values(labBars)])e.value='';layout.options[0].disabled=false;layout.value='equal';labSource.value='';labCheck.checked=false}
   function showLab(){
    labPanel.hidden=data.cls!=='column'||data.kind!=='frame';
-   if(!labPanel.hidden){for(const part of data.parts)labPart.add(new Option(part.id,part.id))}
+   if(!labPanel.hidden){for(const part of data.parts)labPart.add(new Option(part.id,part.id));layoutFields()}
   }
-  for(const e of [labPart,labStation,...Object.values(labInputs),labSource,labCheck]){e.addEventListener('input',clearLab);e.addEventListener('change',clearLab)}
+  for(const e of [labPart,layout])e.addEventListener('change',layoutFields);
+  for(const e of [labPart,layout,labStation,...Object.values(labInputs),...Object.values(labBars),labSource,labCheck]){e.addEventListener('input',clearLab);e.addEventListener('change',clearLab)}
   function drawLab(a){
    if(!a.ring.length)return;
    const ctx=labCanvas.getContext('2d');if(!ctx)return;labCanvas.hidden=false;
@@ -3549,8 +3585,9 @@ const activeGravity69j=(()=>{
    clearLab();let url=null;
    try{
     need(data&&valid()&&data.cls==='column','Önce güncel kolon sonucu seçin');
-    need(labStation.value.trim()&&Object.values(labInputs).every(e=>e.value.trim()),'Konum ve bütün laboratuvar girdileri gerekli');
-    const material={...Object.fromEntries(Object.entries(labInputs).map(([k,e])=>[k,Number(e.value)])),source:labSource.value,confirm:labCheck.checked};
+    const entries=[...Object.entries(labInputs),...Object.entries(labBars).filter(([,e])=>!e.disabled)];
+    need(labStation.value.trim()&&entries.every(([,e])=>e.value.trim()),'Konum ve bütün laboratuvar girdileri gerekli');
+    const material={...Object.fromEntries(entries.map(([k,e])=>[k,Number(e.value)])),source:labSource.value,confirm:labCheck.checked};
     need(material.confirm&&material.source.trim().length>=3,'Açık kaynak ve beyan gerekli');
     const req=getRequest(mode),receipt=getReceipt(mode),partId=labPart.value,station=Number(labStation.value),snapshot=data;
     url=URL.createObjectURL(activeGravityWorkerSource69j);const worker=new Worker(url);
@@ -3563,7 +3600,7 @@ const activeGravity69j=(()=>{
      const a=msg.columnLab,d=a?.demand;
      if(!receiptMatches(msg,req)||a?.scope!=='COLUMN_N_MM_LAB_ONLY'||a.designAllowed!==false||a.rcDesignAllowed!==false||d?.caseId!==snapshot.caseId||d.elementId!==snapshot.element||d.partId!==partId||d.station.s!==station)return fail('Kolon sonuç kimliği');
      stopLab();labReceipt=a;labDownload.disabled=false;labOutput.replaceChildren();
-     el('p',d.caseId+' · G='+d.weights.G+' Q='+d.weights.Q+' · '+d.partId+' · x='+fmt(d.station.xM)+' m · '+d.geometry.b+' × '+d.geometry.h+' mm',labOutput);
+     el('p',d.caseId+' · G='+d.weights.G+' Q='+d.weights.Q+' · '+d.partId+' · x='+fmt(d.station.xM)+' m · '+d.geometry.b+' × '+d.geometry.h+' mm · dönüş '+d.geometry.rotationDeg+'° · x/y sıra '+a.material.nx+'/'+a.material.ny,labOutput);
      el('p',d.order.map((k,i)=>k+' '+fmt(d.signed[i])+' '+d.units[i]).join(' · '),labOutput);
      el('p','Laboratuvar işaretleri: N='+fmt(d.mapped.N)+' kN (basınç pozitif) · Mx='+fmt(d.mapped.Mx)+' kNm · My='+fmt(d.mapped.My)+' kNm',labOutput);
      el('p','Aynı motor tekrar çözüm farkı: '+fmt(d.replayResidual)+' · tasarım kilitli',labOutput);

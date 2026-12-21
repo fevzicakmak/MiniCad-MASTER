@@ -20,7 +20,7 @@ def prepare_form(form):
         form.locator(f'input[data-field="{key}"]').fill(val)
     form.get_by_role('button',name='Analiz girdilerini hazırla').click()
 
-def check_column_lab(page,inspector,element,ready,batch_doc):
+def check_column_lab(page,inspector,element,ready,batch_doc,rectangular=False):
     # The experiment must use an actual selected model column, load case, analytical part and station.
     column=element.locator('option').evaluate_all("opts=>opts.find(o=>o.textContent.startsWith('column ·')).value")
     element.select_option(column)
@@ -39,9 +39,27 @@ def check_column_lab(page,inspector,element,ready,batch_doc):
     run.click()
     expect(result).to_contain_text('RED')
     expect(lab_download).to_be_disabled()
-    for name,val in {'Beton dayanımı (MPa)':'20','Çelik dayanımı (MPa)':'365','Çelik elastisite modülü (MPa)':'200000','Basınç bloğu k':'.82','Beton sınır gerinimi':'.003','Beton yüzü–çubuk dışı (mm)':'35','Çubuk çapı (mm)':'16','Her kenardaki çubuk adedi':'3','Malzeme ve donatı kaynağı':'Sentetik laboratuvar kabul testi'}.items():
+    for name,val in {'Beton dayanımı (MPa)':'20','Çelik dayanımı (MPa)':'365','Çelik elastisite modülü (MPa)':'200000','Basınç bloğu k':'.82','Beton sınır gerinimi':'.003','Beton yüzü–çubuk dışı (mm)':'35','Çubuk çapı (mm)':'16','Malzeme ve donatı kaynağı':'Sentetik laboratuvar kabul testi'}.items():
         lab.locator(f'[aria-label="{name}"]').fill(val)
     lab.get_by_role('checkbox',name='Laboratuvar girdilerini beyan ediyorum',exact=True).check()
+    layout=lab.get_by_role('combobox',name='Çubuk sıra düzeni',exact=True)
+    nx=lab.locator('[aria-label="Kesit x yönünde çubuk adedi"]')
+    ny=lab.locator('[aria-label="Kesit y yönünde çubuk adedi"]')
+    n=lab.locator('[aria-label="Her kenardaki çubuk adedi"]')
+    if rectangular:
+        expect(layout).to_have_value('separate')
+        expect(layout.locator('option[value="equal"]')).to_be_disabled()
+        expect(n).to_be_hidden()
+        nx.fill('3')
+        run.click()
+        expect(result).to_contain_text('RED')
+        expect(lab_download).to_be_disabled()
+        ny.fill('4')
+    else:
+        expect(layout).to_have_value('equal')
+        expect(nx).to_be_hidden()
+        expect(ny).to_be_hidden()
+        n.fill('3')
     run.click()
     expect(lab_download).to_be_enabled(timeout=120000)
     expect(result).to_contain_text('48 açılı örnek')
@@ -54,6 +72,14 @@ def check_column_lab(page,inspector,element,ready,batch_doc):
     assert demand['elementId']==column and demand['partId']==part_id and demand['caseId']=='GQ' and demand['weights']=={'G':1,'Q':1}
     assert demand['station']['s']==.37 and demand['replayResidual']<1e-8 and demand['designAllowed'] is False
     assert demand['sameEngineReplay'] is True and demand['independentSolverVerified'] is False
+    assert demand['geometry']['geometryVerified'] is True
+    if rectangular:
+        g=demand['geometry']
+        assert (g['b'],g['h'],g['rotationDeg'])==(400,550,90)
+        assert (lab_doc['material']['nx'],lab_doc['material']['ny'])==(3,4)
+        assert max(abs(a-b) for row,expected in zip(g['labAxes'],[[0,1,0],[-1,0,0],[0,0,1]]) for a,b in zip(row,expected))<1e-8
+    else:
+        assert lab_doc['material']['nx']==lab_doc['material']['ny']==3
     # Independent equation check from the downloaded batch frame's actual load/force data.
     frame=next(f for r in batch_doc['results'] if r['caseId']=='GQ' for f in r['frames'] if f['id']==part_id)
     x=.37*frame['sectionLoad']['lengthM']
@@ -62,6 +88,8 @@ def check_column_lab(page,inspector,element,ready,batch_doc):
     signed=[N-qx*x,Vy-qy*x,Vz-qz*x,T,My+Vz*x-qz*x*x/2,Mz-Vy*x+qy*x*x/2]
     assert len(demand['signed'])==6 and all(abs(a-b)<1e-7 for a,b in zip(signed,demand['signed']))
     assert len(lab_doc['ring'])==48 and all(abs(r['N']-demand['mapped']['N'])<1e-6 for r in lab_doc['ring'])
+    if rectangular:
+        return lab_download
     station.fill('.5')
     expect(lab_download).to_be_disabled()
     expect(result).not_to_contain_text('48 açılı örnek')
@@ -237,6 +265,29 @@ def main():
             assert page.locator('#miniProductStatic [data-product-summary]:visible').count()==0
         page.get_by_role('button',name='Modele dön',exact=True).click()
         expect(page.locator('#miniProductStatic')).to_be_hidden()
+        # Separate rotated rectangular model; the browser must expose nx/ny and
+        # must not run if either count is absent.
+        rect_page=browser.new_page(viewport={'width':390,'height':844},accept_downloads=True)
+        rect_page.evaluate("()=>Object.defineProperty(window,'localStorage',{value:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}})")
+        rect_page.set_content(build())
+        rect_page.evaluate("()=>{activeId=null;const model=reference68a.project('R1');for(const f of model.floors)for(const e of f.e)if(e.type==='Kolon'){e.w=40;e.h=55;e.rot=90;e.grabX=20;e.grabY=27.5};M=validateProject(model);fi=0;render()}")
+        open_static(rect_page)
+        prepare_form(rect_page.locator('#miniStaticInputForm'))
+        rect_panel=rect_page.locator('#active-gravity-69j')
+        rect_panel.get_by_role('button',name='G / G+Q deney durumlarını hazırla',exact=True).click()
+        rect_panel.get_by_role('button',name='Yük durumlarını ayrı ayrı çöz',exact=True).click()
+        rect_download=rect_panel.get_by_role('button',name='Yük durumları tanı JSON indir',exact=True)
+        expect(rect_download).to_be_enabled(timeout=120000)
+        with rect_page.expect_download() as d:
+            rect_download.click()
+        rect_doc=json.loads(d.value.path().read_text())
+        rect_panel.get_by_role('button',name='Çoklu statik sonuçları incele',exact=True).click()
+        rect_inspector=rect_page.locator('#active-static-inspector-69j')
+        rect_ready=rect_inspector.get_by_role('button',name='MPC bağlantı tepkilerini incele (aday)',exact=True)
+        expect(rect_ready).to_be_enabled(timeout=30000)
+        rect_inspector.get_by_role('combobox',name='İnceleme yük durumu',exact=True).select_option('GQ')
+        expect(rect_ready).to_be_enabled(timeout=30000)
+        check_column_lab(rect_page,rect_inspector,rect_inspector.get_by_role('combobox',name='İnceleme elemanı',exact=True),rect_ready,rect_doc,rectangular=True)
         browser.close()
-        print('R1 mobile viewport: editable 1–8 load cases, JSON fallback, single/batch worker, locked downloads, case/element inspection, column lab demand/receipt/invalidation, Q-only rejection, scoped invalidation, synchronous Worker cleanup and fresh reopen')
+        print('R1 mobile viewport: editable 1–8 load cases, JSON fallback, single/batch worker, locked downloads, case/element inspection, square/rotated rectangular column lab demand/receipt/invalidation, Q-only rejection, scoped invalidation, synchronous Worker cleanup and fresh reopen')
 if __name__=='__main__': main()
