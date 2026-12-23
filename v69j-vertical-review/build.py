@@ -51,6 +51,16 @@ from boundary_editor import apply_boundary_editor
 from active_floor_view import apply_active_floor_view, apply_floor_membership
 html=apply_boundary_editor(html)
 html=apply_active_floor_view(html)
+from project_scope import apply_project_scope
+from slab_eye_scope import apply_slab_eye_scope
+from beam_chain import apply_beam_chain
+from geometry_review import apply_geometry_review
+from engineering_sequence import apply_engineering_sequence
+html=apply_project_scope(html)
+html=apply_slab_eye_scope(html)
+html=apply_beam_chain(html)
+html=apply_geometry_review(html)
+html=apply_engineering_sequence(html)
 engine=apply_floor_membership(engine)
 i=html.rindex('</script>')
 # Reuse immutable script slices. Only worker-specific lines are stored twice.

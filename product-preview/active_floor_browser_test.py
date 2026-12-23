@@ -89,7 +89,11 @@ def assert_scope(page,floor,mode):
     # the Kalıp mode preserves the old beam visibility and can select it.
     if floor==1:
         page.locator('#tools').get_by_role('button',name='Seç',exact=True).click()
-        point=page.evaluate("""()=>{let e=F().e[1],a=pt(e.a),b=pt(e.b),p=xy(a.map((x,i)=>(x+b[i])/2));return {x:p[0],y:p[1]}}""")
+        # The selection tool changes the properties panel height; wait for
+        # ResizeObserver and re-fit before measuring the actual beam footprint.
+        page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+        page.locator('#fit').click()
+        point=page.evaluate("""()=>{let poly=shape(F().e[1]),p=xy(poly.reduce((r,q)=>[r[0]+q[0]/poly.length,r[1]+q[1]/poly.length],[0,0]));return {x:p[0],y:p[1]}}""")
         page.locator('#c').click(position=point)
         assert page.evaluate('()=>selected')==('upper-beam' if mode=='form' else None)
     print(f'Kat {floor}, {mode}: actual canvas labels/axis dots, hidden hit/snap rejection, current hit and active-only fit passed.')

@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-23",
+  "base": "70d88df4dcf32f2df9f36b32955a011085bbad4d",
+  "stage1": "Two-point beam chains and active-project scope",
+  "stage2": "Geometry diagnostics, deterministic label repair, and safe slab eye selection",
+  "stage3": "Dependency-ordered engineering input review",
+  "localPassed": [
+    "beam_chain_test.mjs", "project_scope_test.mjs", "slab_eye_scope_test.mjs",
+    "geometry_review_model_test.mjs", "geometry_review_ui_test.mjs", "engineering_sequence_model_test.mjs",
+    "active_floor_model_test.mjs", "boundary_geometry_test.mjs", "boundary_model_engine_test.mjs R1",
+    "boundary_model_engine_test.mjs W2-offset", "form_engine_test.mjs R1", "form_engine_test.mjs W2-offset",
+    "dynamic_engine_test.mjs R1", "static_column_lab_test.mjs R1"
+  ],
+  "newTestsInCI": true,
+  "fullPriorSuiteRerunLocally": false,
+  "browser": "Chromium wrapper exits 127 because actual binary is missing; actual browser and physical iOS acceptance remain open",
+  "previousRemoteCI": "70d88df: 30/31 successful; active-floor browser failure at upper form beam click; test now waits for layout and uses actual footprint centroid, unverified in Chromium",
+  "privateUserLog": "Reviewed privately; no raw user data retained in source, test fixtures, or evidence. Exact reported cross-project cause and past slab creation not reproduced.",
+  "workerByteIdenticalToBase": true,
+  "workerSha256": "6ca11f911ad675d4ee0f2da52ae477218e3fed26b40c62a35de89128734d191a",
+  "appSha256": "210ed382e5af383d7232d38d55d3ffbc8680483de85e854a6b7831e479067cfa",
+  "previewSha256": "5fd880f99f8d053825eb37a1cd721adf17c3ed6697f8afa6486c5ff67bbebb76",
+  "sitePublication": "succeeded, existing owner-only audience retained, same URL",
+  "designSafetyLocksPreserved": true,
+  "ideCADExactEquivalenceVerified": false
+}

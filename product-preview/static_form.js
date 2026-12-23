@@ -94,6 +94,15 @@ const miniCadStaticProduct=(()=>{
    disposeForm();overlay.hidden=false;overlay.replaceChildren();const bar=el('div','',overlay);el('h2','Canlı statik hesap · önizleme',bar);
    const close=el('button','Modele dön',bar);close.onclick=()=>{disposeForm();overlay.replaceChildren();overlay.hidden=true;inner=null};
    el('p','Yalnız düşey G/Q elastik tanısı; ayrık tek yönlü radye teması. Mühendis onayı olmadan kullanılamaz. Deprem, kesin betonarme ve donatı hesabı değildir.',overlay);
+   if(typeof engSequenceState==='function'){
+    const sequence=el('section','',overlay);sequence.id='miniEngineeringSequenceStatus';
+    try{
+     const guide=engSequenceState();
+     el('p','Sıralı proje girdileri: '+guide.completed+'/'+guide.stages.length+' gözden geçirildi. '+(guide.complete?'Kesin analiz ve tasarım kilitleri devam ediyor.':'Sıradaki adım: '+guide.stages[guide.firstPending].title+'.')+' Bu ayrı G/Q tanı formu yalnız kendi açık malzeme, yük ve zemin girdileriyle çalışır; kesin hesap kilidini açmaz.',sequence);
+     const go=el('button','Sıralı proje girdilerini aç',sequence);
+     go.onclick=()=>{disposeForm();overlay.replaceChildren();overlay.hidden=true;inner=null;engineeringWizard()};
+    }catch(e){el('p','Sıralı proje girdileri okunamadı: '+e.message,sequence)}
+   }
    const refresh=el('button','Güncel projeden form oluştur',overlay),status=el('p','',overlay);status.setAttribute('role','status');
    inner=el('div','',overlay);
    const renderForm=()=>{
