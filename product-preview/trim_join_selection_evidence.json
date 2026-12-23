@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-23",
+  "localBase": "877ab52b833ddf7c6480d34a37d0a3db6e29d4b5",
+  "remoteWrite": false,
+  "stages": [
+    "Selected active-floor axis trim; preview, confirmation, dependency and undo guards",
+    "Default-on derived 2D junction contour cleanup and manual ambiguity review",
+    "Contrasting selection and interior slab/raft labels"
+  ],
+  "localPassed": [
+    "axis_trim_test.mjs",
+    "join_correction_test.mjs",
+    "selection_labels_test.mjs",
+    "active_floor_model_test.mjs",
+    "beam_chain_test.mjs",
+    "boundary_geometry_test.mjs",
+    "boundary_model_engine_test.mjs R1",
+    "boundary_model_engine_test.mjs W2-offset",
+    "dynamic_engine_test.mjs R1",
+    "engineering_sequence_model_test.mjs",
+    "form_engine_test.mjs R1",
+    "form_engine_test.mjs W2-offset",
+    "geometry_review_model_test.mjs",
+    "geometry_review_ui_test.mjs",
+    "project_scope_test.mjs",
+    "slab_eye_scope_test.mjs",
+    "static_column_lab_test.mjs R1"
+  ],
+  "axisAssertions": 98,
+  "junctionScenarios": 13,
+  "workerUnchanged": true,
+  "workerSha256": "6ca11f911ad675d4ee0f2da52ae477218e3fed26b40c62a35de89128734d191a",
+  "currentEngineSha256": "e07f23c9b2ce3ce4667d3933de7648d2e673d9839b815c35d2e0969a042e60c8",
+  "previewSha256": "94f6217fa71f6c12d9bc140daefdd2e4ec575618fd80aaba47d495d2e2245a6b",
+  "browser": "New pointer acceptance sources written and syntax checked; real Chromium executable absent, not run. Physical iPhone/iPad test remains open.",
+  "fullSuiteRerunLocally": false,
+  "designSafetyLocksPreserved": true,
+  "normativeApproval": false,
+  "remoteWriteMeaning": "Yerel geliştirme ve test tamamlanırken aktarım yapılmadı. Kullanıcı daha sonra tek toplu GitHub aktarımına açık onay verdi.",
+  "approvedPublication": "2026-12-23; mevcut özel önizleme, erişim politikası değişmeksizin başarıyla yayımlandı",
+  "publicationUrl": "https://minicad-fevzi-preview.candyflea25.chatgpt.site"
+}

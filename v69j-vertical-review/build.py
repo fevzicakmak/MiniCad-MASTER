@@ -61,6 +61,12 @@ html=apply_slab_eye_scope(html)
 html=apply_beam_chain(html)
 html=apply_geometry_review(html)
 html=apply_engineering_sequence(html)
+from axis_trim import apply_axis_trim
+html=apply_axis_trim(html)
+from join_correction import apply_join_correction
+from selection_labels import apply_selection_labels
+html=apply_join_correction(html)
+html=apply_selection_labels(html)
 engine=apply_floor_membership(engine)
 i=html.rindex('</script>')
 # Reuse immutable script slices. Only worker-specific lines are stored twice.
