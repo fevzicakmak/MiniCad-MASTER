@@ -188,3 +188,10 @@ Yerel sunucu 3000 portunda çalışırken python continuous-test.py ile sınanı
 
 ## v56 • Sürekli kiriş diyagramları
 Moment ve kesme kuvvetini diyagrama dokunarak veya sürgüyle okuyun. Mesnet ve tekil yük düğmeleri tam konuma gider. x her iki açıklık için A’dan ölçülür. Pozitif değerler yukarıdadır.
+
+
+## v56 · Betonarme rapor ve proje teslimi
+
+Rapor kapsamı, otomasyon kuralları, mevcut kaynaklar ve açık testler aşağıdaki planda tutulur.
+
+[İnceleme](plan/README.md) · [Yapılacaklar](plan/ISLER.md) · [Rapor dizini](plan/DIZIN.md)

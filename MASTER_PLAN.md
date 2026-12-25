@@ -789,3 +789,10 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 - **Kabul:** 17/17 ilgili yerel Node komutu; 98 trim kontrolü, 13 birleşim senaryosu, sentetik seçim ve canvas kaydı; Worker byte özdeşliği, legacy safety ve JS/Python sözdizimi geçti. Tüm eski workflow tekrar çalıştırılmadı. İki yeni gerçek tarayıcı kabulü yerel workflow'a kaydedildi; Chromium ikilisi yok, fiziksel cihaz testi açık. Kanıt `product-preview/trim_join_selection_evidence.json`. Derleme SHA256 `94f6217fa71f6c12d9bc140daefdd2e4ec575618fd80aaba47d495d2e2245a6b`. Önceki statik ve dinamik tasarım kilitleri korunur.
 
 - Kullanıcının 23.12.2026 tarihli açık onayıyla yerel üç aşama tek GitHub aktarımı için hazırlandı. Güncel özel önizleme dağıtımı başarılı: https://minicad-fevzi-preview.candyflea25.chatgpt.site. Girdi ve geometrik ön denetim modüllerinin aynı son derlemede tekrar sınaması geçti. Bundan sonraki GitHub yazmaları için yeniden açık onay gerekir.
+
+
+## v56 · Betonarme rapor ve proje teslimi
+
+Teslim sırası G01–03 ve BA01–04 → BA05–10 → BA11–27 → Ç01–02 ve R01–02. İlk iş G01 aktif model, yük ve mesnet izinin doğrulanması. Paralel araştırma kodları ürün kabulü sayılmaz.
+
+[İnceleme](MiniCad-v56/plan/README.md) · [Yapılacaklar](MiniCad-v56/plan/ISLER.md) · [Rapor dizini](MiniCad-v56/plan/DIZIN.md)

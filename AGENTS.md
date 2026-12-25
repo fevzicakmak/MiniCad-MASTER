@@ -15,3 +15,10 @@ Kullanıcının talimatıyla bir çalışma oturumunda sırayla **tam üç anlam
 
 ## Yerel çalışma ve yalnız kullanıcı onaylı GitHub aktarımı — 23.12.2026
 Kullanıcının daha yeni talimatı: önceki üç aşamada bir otomatik GitHub aktarım kuralının yerine yerel kaynak klasöründe çalış. Bu çalışma kuralının başladığı doğrulanmış development temeli 877ab52b833ddf7c6480d34a37d0a3db6e29d4b5. Sonraki kullanıcı onaylı aktarımın doğrulanmış commitini esas al. Mevcut yerel değişiklikleri, çalışma ve test kayıtlarını koru; gereksiz yeniden depo indirme ya da dosya aktarma yapma. Anlamlı ve testli aşamalar birikince kullanıcıya “GitHub'da güncelleyelim mi?” diye sor. Açık ve güncel kullanıcı onayı olmaksızın uzak depoya commit/push, PR, dosya aktarımı veya başka uzak yazma yapma. Onay gelirse uzak başı kontrol ederek eşzamanlı değişiklikleri koru, topluca aktar, force push yapma. Kalıcı yerel kaynak yoksa eski uzak kopyanın yeni yerel çalışma olduğuna dair varsayım yapma; son yedeği ve durumu doğrula. Kesin mühendislik ve tasarım kilitleri, gerçek test ve açık eksik bildirimi aynen korunur. Telefonun yerel Dosyalar klasörüne doğrudan erişim olmadığı için çalışma alanındaki yerel kaynak ve kullanıcının telefonuna indirdiği yedek ayrı kopyalardır.
+
+
+## v56 · Betonarme rapor ve proje teslimi
+
+Her betonarme işinde planın ilgili BA/G/Ç/R kimliğini seç. Aktif modelden rapora çağrı yolunu ve bağımsız testi kaydet. Örnek proje değerlerini varsayılan yapma, özel dosyaları depoya koyma. Uygulanmaz, eksik ve başarısız kontrolleri ayır. Standart baskısı ve kapsamı doğrulanmadan, çözüm ve detay kabulü sağlanmadan tasarım kilidini açma. Farklı revizyonları otomatik birleştirme.
+
+[İnceleme](MiniCad-v56/plan/README.md) · [Yapılacaklar](MiniCad-v56/plan/ISLER.md) · [Rapor dizini](MiniCad-v56/plan/DIZIN.md)
