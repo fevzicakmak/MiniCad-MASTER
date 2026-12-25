@@ -1,0 +1,7 @@
+edit("function clearGesture(){",Path('rotate.js').read_text()+"\nfunction clearGesture(){if(turnState)$('status').style.cssText=turnState.style;turnState=null;")
+edit("ctx.strokeStyle)}}\n// Polygonal slab", "ctx.strokeStyle)}drawColumnHandles()}\n// Polygonal slab")
+edit("clearGesture();last=p;holeDrag","clearGesture();last=p;if(beginHandle(p))return;holeDrag")
+edit("}else{if(holeDrag&&holeState)holeState.p=", "}else{if(turnState)clearGesture();if(holeDrag&&holeState)holeState.p=")
+edit("e.preventDefault();let old=pointers.get", "e.preventDefault();if(turnState)return moveHandle(e);let old=pointers.get")
+edit("cv.onpointerup=e=>{if(!pointers.has(e.pointerId))return;", "cv.onpointerup=e=>{if(!pointers.has(e.pointerId))return;if(turnState)return endHandle(e);")
+edit("Kolon içindeki grid kesişimini tutup aks düğümüne sürükleyin.","Ortadan taşıyın, köşelerden döndürün. Kenarlar 5° içinde aksa hizalanır.")
