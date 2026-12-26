@@ -1,0 +1,259 @@
+# MiniCad v68 • Geometri önizlemesi
+
+Bu klasör development dalındaki 50fea05a2b966c793e08b596b6dd9e899b0ff13c tabanından üretilen yerel uygulamayı içerir. Diğer dağıtımların derleme akışı değişmedi.
+
+Uygulama için bu klasörde `python -m http.server 3000 --directory minicad` çalıştırıp http://localhost:3000/ adresini açın. Kaynakları yeniden derlemek için aynı klasörde `python build.py` çalıştırın. `original.html` derleme girdisidir. Dosyaları `sha256sum -c SHA256SUMS` ile kontrol edebilirsiniz.
+
+## Değişiklikler
+
+- Dokunarak aks seçimi, eğik kesim, hizalama ve kolon tutamaçları
+- Düğüm aksları üzerinde çokgen kolon düzenleme ve perde birleşimi önizlemesi
+- Kiriş ve perdelerde ortak aks zorunluluğu ve perde bölme
+- Perde konturlarının kolon ve kitle sınırlarına göre çizimi
+
+## Doğrulama ve açık konular
+
+Yerel Chromium ve Python Playwright ile sunucu çalışırken `python test.py` geçti. Fiziksel iPhone ve iPad testi, depo genelindeki regresyonlar ve statik hesap doğrulaması yapılmadı. Bu sürüm geometri incelemesi içindir. Çokgen kesitler yalnız tek kat düşey yük ön hesabında desteklenir. Net beton hacmi geometrik ön kontrolde gösterilir. Analitik yük modeli ayrı tutulur. Worker başlatma ve koordinat aktarımı Chromium’da sınandı. Statik çözüm doğrulaması ayrıdır. Mühendislik tasarımı için kullanmayın.
+
+Kullanım ayrıntıları README.txt içinde. polygon-clipping 0.15.7 lisansı clipping-license.txt içinde.
+
+## v12–v16
+
+- Kolonlarda iki aksın kesişimi zorunlu. Kiriş ve perde uçları ana aks üzerinde mesafeyle saklanabildiğinden kesim noktaları yeni aks üretmez.
+- Mevcut projelerde Aks menüsündeki yardımcı aks temizliğinde adayları inceleyip seçin. Yeni düğüm biçimini eski sürümler desteklemeyebilir. Projenizi yedekleyin.
+- Dokunma takibi, açılış ekranı, uygulama simgeleri, kiriş birleşimleri ve geometrik net hacim güncellendi.
+- Ek kontroller için yerel sunucu açıkken `python gesture-test.py` ve `python splash-test.py` çalıştırın.
+
+## v18 • Düşey yük ön hesabı
+
+Analiz menüsünde aktif kat için ortak E değeri (MPa), düşey bileşke (kN) ve plan koordinatları (cm) girilir. Örnek düğmesi 30.000 MPa ve 1.000 kN kullanır. Bileşke konumu mesnet merkezlerinin aritmetik ortalamasıdır. Örnek değerler gerçek proje girdileri değildir.
+
+Kat üstü rijit, alt uçlar düşeyde sabittir. Kesit merkezlerinde EA/L yayları ve üç denge denklemi kullanılır. Kat üstüne erişmeyen perdeler dışarıda kalır. Ağırlıklar, diğer katlar, zemin ve eğilme etkileri otomatik modellenmez. Bu sonuçlar bina tasarımı veya güvenlik değerlendirmesi için kullanılamaz. Test için python axial-test.py çalıştırın.
+
+## v19 · Analiz → Kat kat yük aktarımı
+
+Üç bağımsız örnek ve açık proje seçeneği bulunur. Katlar aşağıdan yukarıya sıralıdır. Her seviyede yalnız o seviyeye eklenen pozitif yükü, global bileşke koordinatlarını ve katın elastisite modülünü girin. Öz ağırlığı gerekiyorsa girdilere dahil edin. Örnek planlarda aks aralıkları 600 × 400 cm'dir.
+
+Sabit taban ve rijit kat plakaları arasında kesit merkezlerine bağlı düşey EA/L yayları kullanılır. Negatif kuvvet çekmedir. Mesnet sürekliliği, eğilme, zemin, deprem ve yönetmelik uygunluğu değerlendirilmez. Ön hesap tasarım onayı sağlamaz.
+
+Yerel sunucu 3000 portunda çalışırken Python, NumPy, Playwright ve Chromium ile python multi-test.py çalıştırılabilir. 3 örnek ve 24 değişken modelde 417 mesnet sonucu bağımsız global rijitlik çözümü ile karşılaştırıldı. Testler kolonlu örnekleri kapsar.
+
+## v20 · Katlar arası geometrik örtüşme
+
+Analiz → Kat kat yük aktarımı bölümünde beş bağımsız örnek var. Son ikisi kolon ve perde içerir. Alt kattaki tam boy perdeler ve kolonlarla üst kesitin ortak alanı hesaplanır. Eksik örtüşme uyarısı yük hesabını durdurmaz. Yüzde, yük aktarım oranı veya kapasite değildir. Tek başına kenar teması alan oluşturmaz.
+
+29 modelde 437 mesnet bağımsız çözümle karşılaştırıldı. Ayrıca bölünmüş mesnet, arada boşluk ve yalnız kenar teması sınandı.
+
+## v21 · Örtüşme planı
+
+Analiz → Kat kat yük aktarımı → Yük girmeden örtüşmeyi incele. Kısmi veya eksik örtüşme halinde kesit ve alt kat arasında geçiş yapılabilir. Yeşil ortak alanı, kırmızı üst kesitin örtüşmeyen bölümünü, mavi gri alt mesnetleri gösterir. Alanlar cm² cinsindendir. Bu geometrik kontrol taşıma kapasitesini belirlemez.
+
+## v22 · Alt mesnetlerin ortak alanları
+
+Örtüşme planında alt mesnet adına dokunarak üst kesitle ortak alanını sarı renkte görebilirsiniz. Aynı düğmeye tekrar dokunarak vurguyu kaldırabilirsiniz. Tam örtüşen kesitler ayrı düğmeyle açılır. Yüzdeler üst kesit alanına göredir ve kuvvet paylaşımını ifade etmez.
+
+## v23 · Kuvvet katkıları
+
+Katları hesapla → Kuvvet katkıları. Üst kattaki elemanlardan birini veya alt katın ek yükünü seçin. Her kaynak ayrı uygulanarak aynı doğrusal rijit plaka modeliyle alt mesnet tepkileri hesaplanır. Katkılar işaretlidir ve toplamları ilgili mesnet kuvvetini verir. Doğrudan temas basıncı, aktarma kirişi davranışı veya kapasite hesabı yapılmaz. 29 modelde 1604 katkı bağımsız alt yapı çözümleriyle karşılaştırıldı.
+
+## v24 · Kat yükünü tabana kadar izle
+
+Çok katlı modellerde Katları hesapla düğmesinden sonra Kat yükünü tabana kadar izle panelini açın. Seçilen katın ek yükü tek başına uygulanır. Alt seviyelerin her birinde mesnetlere katkısı tüm yüklerin toplam etkisiyle yan yana görünür. Aynı yükün farklı seviyelerdeki değerleri birbirine eklenmez. Hesap sabit tabanda sonlanır. 29 modelde 1.060 katkı bağımsız global rijitlik çözümüyle karşılaştırıldı.
+
+## v25 · Çok noktalı düşey yükler
+
+Her katta ilk noktayı girin ve Noktasal yük ekle ile ek yükleri tanımlayın. Yükler pozitif ve kN, global X ve Y koordinatları cm cinsindendir. E tüm kat mesnetlerinde ortaktır. Bileşke yük ve konumu anlık güncellenir. Girdiler geçicidir. Hesap kat başına tek bileşke ile yapılır. Yerel eğilme ve zımbalama değerlendirilmez. 24 modelin her katında üç ayrı yük bağımsız global rijitlik hesabına doğrudan uygulandı.
+
+## v26 · Planda yerleştir
+
+Kat kat yük aktarımı bölümünde bir yükün Planda yerleştir düğmesine basın. Tam boy mesnetlerin gösterildiği şemaya dokununca ilgili noktanın global X ve Y değerleri cm olarak doldurulur. Numaralı işaretler yükleri, sarı halka tüm geçerli girdilerin bileşkesini gösterir. Hassas yerleşim için koordinatları kontrol edip düzenleyin. Döşeme sınırı denetlenmez. Girdiler geçicidir.
+
+## v27 · Döşeme ve boşluk kontrolü
+
+Kat kat yük aktarımında her yük noktası geçerli net döşeme çokgenleriyle karşılaştırılır. Dış kenar dahil, boşluk kenarı hariç tutulur. Turuncu noktalar kontrol gerektirir. Uyarı verilen yükler hesaba dahil edilir. Döşeme olmayan veya geometrisi doğrulanamayan katlar ayrıca belirtilir. Kontrol plan geometrisine dayanır ve yerel taşıma kapasitesini değerlendirmez.
+
+## v28 · Döşeme yayılı yükleri
+
+Kat kat yük aktarımında her geçerli döşeme için düzgün yayılı yük (kN/m²) girilebilir. Boşluklar çıkarılır ve net alanın ağırlık merkezine eşdeğer kuvvet uygulanır. Sadece yayılı yük için ilk noktanın yük, X ve Y alanları boş bırakılır. Kat E değeri gerekir. Öz ağırlık otomatik eklenmez. Boşluklu döşeme örneğinde 23 m² × 5 kN/m² = 115 kN. Yerel döşeme davranışı modellenmez.
+
+## v29 · Projeye kaydedilen döşeme yükleri
+
+Döşemeyi seçip Döşeme yükleri düğmesini açın. Ek sabit G ve hareketli Q değerlerini kN/m² cinsinden girin. Beton öz ağırlığı isteğe bağlıdır. Başlangıç değeri 25 kN/m³ olup düzenlenebilir. Kalınlık değişince yeniden hesaplanır. Mükerrer yüklemeyi önlemek için beton ağırlığını ek G içinde ayrıca girmeyin.
+
+Analiz → Kat kat yük aktarımı, kayıtlı yük varsa Açık proje ile başlar. Katsayısız G + öz ağırlık + Q toplamını net alana uygular. Kat geneli yükleri ayrıca eklemez. E elle girilir. Ön hesap ekranındaki değişiklikler geçicidir. Ana betonarme tasarım ve yük birleşimleri kapsam dışındadır.
+
+## v30 · Kata bağlı noktasal yükler
+
+Analiz → Kat kat yük aktarımı → Açık proje bölümünde katlara ait noktasal yükler ve isteğe bağlı E değerleri, Noktaları ve kat E değerlerini kaydet düğmesiyle birlikte saklanır. İlk noktayı temizle ve Noktayı kaldır işlemlerinden sonra da kaydedin. Kayıtlı koordinatlar global cm cinsindedir. Geometri değişirse konumları kontrol edin. Yayılı yükleri kalıcı değiştirmek için döşeme özelliklerini kullanın. Sadece ön hesap kapsamında kullanılır.
+
+## v31 · Ana planda noktasal yükler
+
+Plan veya Kalıp görünümünde Seç → Noktasal yükler düğmesini açın. Sarı işarete dokunarak yükü düzenleyin. Boş bir noktaya dokunarak yeni yük girin. Yakın yükler için açılır listeden seçim yapabilirsiniz. Değişiklikler aktif katın düşey ön hesap girdilerine kaydedilir. Normal seçime dönmek için Yük düzenlemeyi bitir düğmesine basın.
+
+## v32 · Yayılı yük görünümü
+
+Plan veya Kalıp → Seç → Yayılı yükler. Yeşil döşemelerde yük kaydı vardır. Turuncu döşemelerde yük girilmemiştir. Net alana dokunarak düzenleyin. Dar alanlarda etiket kısalır. Ayrıntılar için yakınlaşın. Geçersiz geometriler gösterilmez. Renkler taşıma kapasitesi değerlendirmesi içermez.
+
+## v33 · Analiz → Kat yük özeti
+
+Kayıtlı ek sabit yük, etkinleştirilen döşeme öz ağırlığı, hareketli yük ve sınıflandırılmamış noktasal yükler kat ve proje bazında gösterilir. Sabit G, ek sabit ve öz ağırlığın ara toplamıdır. Geçici girdiler dahil edilmez. Eksik kayıtlar uyarı ile dışarıda kalır. Konum uyarısı olan noktalar dahildir. Çakışan net alanlarda proje toplamı gösterilmez. Bu döküm katsayısızdır.
+
+## v34 · Noktasal yük sınıfları
+
+Seç → Noktasal yükler veya Analiz → Kat kat yük aktarımı → Açık proje ekranında her nokta için G (sabit) veya Q (hareketli) seçilip kaydedilebilir. Eski kayıtlar sınıfsız kalır ve planda soru işareti ile gösterilir. Kat yük özetinde sınıfsız noktalar ayrı satırda yer alır ve genel toplama bir kez katılır. G ve Q sınıfları katsayısız toplamı değiştirmez. Tasarım birleşimleri oluşturulmaz.
+
+## v35 · Katsayı karşılaştırması
+
+Analiz → Kat yük özeti → G ve Q katsayılarını karşılaştır. Örnek 1,4 ve 1,6 değerleri değiştirilebilir. Her katın kayıtlı yükleri ve katsayılı bileşke konumu gösterilir. Sınıfsız noktalar, eksik döşeme yükleri, kayıt bulunmayan katlar veya alan hataları karşılaştırmayı engeller. Mesnet hesabına aktarılmaz. Yönetmelik uygunluğu veya kapasite denetimi yapılmaz.
+
+## v36 · Katsayılı mesnet ön hesabı
+
+Analiz → Kat yük özeti → G ve Q katsayılarını karşılaştır → Mesnet kuvvetlerini karşılaştır. Kat E değerlerinin kayıtlı olması gerekir. G + Q ve seçilen katsayılar için ayrı bileşkeler kullanılır. Sıfır yüklü katlarda yukarıdan gelen yükler korunur. Katsayı değişince tablo temizlenir. Eksenel yaylar, rijit plakalar ve sabit taban varsayılır. Kapasite ve yönetmelik kontrolü yapılmaz.
+
+## v37 · Mesnet kuvvet planı
+
+Mesnet kuvvetlerini karşılaştır düğmesinden sonra kat ve yük durumunu seçin. Kesite veya değer etiketine dokunun. Yakın kesitler için mesnet listesini kullanın. Seçilen kesitin iki kuvveti ve farkı kN olarak gösterilir. Turkuaz basınç, turuncu çekme, gri sayısal tolerans içinde sıfır, sarı çerçeve seçimdir. Renkler kapasite değerlendirmesi içermez.
+
+## v38 · Ortalama eksenel gerilme
+
+Mesnet kuvvetlerini karşılaştır → Plan büyüklüğü → Ortalama eksenel gerilme. MPa cinsinden ortalama değer, 10 × N (kN) / A (cm²) ile bulunur. Seçilen kat ve yük durumunda en büyük mutlak değere geçilebilir. Basınç pozitif, çekme negatiftir. Eğilme, yerel gerilme dağılımı ve kesit yeterliliği incelenmez.
+
+## v39 · Kat kısalması ve düşey hareket
+
+Mesnet kuvvetlerini karşılaştır → Plan büyüklüğü menüsünde kat kısalması ve sabit tabana göre üst uç hareketi mm olarak seçilebilir. Kısalma ve aşağı yön pozitiftir. Negatif değerler sırasıyla uzama ve yukarı hareket gösterir. Seçilen elemanın G + Q ve katsayılı sonuçları yan yana verilir. Rijit plakalı elastik ön hesap zemin oturması, sünme veya rötreyi kapsamaz.
+
+## v40 · İki mesnet arasında düşey hareket farkı
+
+Sonuç planında bir mesnet seçin, Seçili mesnedi referans al düğmesine ve ikinci mesnede dokunun. Düşey hareket farkı ikinci üst ucun tabana göre hareketinden ilk üst ucun hareketi çıkarılarak bulunur. Aşağı yön pozitiftir. Eğim binde olarak verilir. En büyük hareket farkını bul seçili kat ve yük durumundaki en küçük ve en büyük hareketleri karşılaştırır. Kat değişince referans temizlenir. Rijit plaka ön hesabı zemin oturması veya döşeme sehimi hesabı içermez.
+
+## v41 · Katlara göre en büyük hareket farkı
+
+Mesnet sonuçlarında Katlara göre en büyük hareket farkı bölümünü açın. G + Q ve katsayılı durum için ayrı ayrı en büyük ve en küçük düşey hareketlerin farkı mm cinsinden gösterilir. Hücreye dokunulduğunda kat, yük durumu ve mesnet çifti seçilir. Yeşil vurgu sütun maksimumudur. Eşit hareketlerde gösterilen çift olası çiftlerden biridir.
+
+## v42 · Mesnet raporu
+
+Mesnet kuvvetlerini karşılaştır → Mesnet raporunu indir (CSV). UTF-8 BOM, noktalı virgül ayırıcı ve ondalık virgül kullanılır. Her katın her mesnedi için G + Q ve katsayılı değerler ayrı satırlardadır. Kat uyarıları ilgili yük durumunun ilk mesnet satırında, çekme uyarıları eleman satırındadır. Rapor rijit plaka ön hesabını kapsar.
+
+## v43 · Yazdırılabilir rapor
+
+Mesnet kuvvetlerini karşılaştır → Yazdır / PDF önizlemesi. Açılan pencerede yazdırma düğmesine dokunup tarayıcınızın PDF kaydetme seçeneğini kullanabilirsiniz. Sonuçlar ön hesap içindir. Örnek PDF bağımsız iki katlı test modelinden üretilmiştir.
+
+## v44 · PDF mesnet planları
+
+Her kat yazdırmada yeni sayfada başlar. Şematik kesitler katsayılı eksenel kuvvetlerle etiketlenir. Dar alanlara sığmayan etiketler için tabloya bakın. Örnek PDF iki katlı bağımsız test modelini gösterir.
+
+## v45 · Kat denge tablosu
+
+PDF önizlemesinde her kata eklenen döşeme ve nokta yükleri, üst kat tepkileri, kat mesnetlerinin tepkileri ve mutlak denge farkları gösterilir. Momentler mesnetlerin ortak alan merkezine göredir. Kontrolün sayısal toleransı, en az 1 kN alınan yerel ve üstten gelen yük büyüklükleri toplamının 1e-7 katıdır. Moment farkları en az 1 m alınan en büyük eksen koluna bölünerek karşılaştırılır. Sayısal denge, model veya tasarım yeterliliği anlamına gelmez.
+
+## v46 · Ekranda kat dengesi
+
+Analiz → Kat yük özeti → G ve Q katsayılarını karşılaştır → Mesnet kuvvetlerini karşılaştır → Kat dengesi. Kuvvet ve iki moment farkı ilgili sayısal toleranslarla gösterilir. Hata durumunda panel açılır ve ilgili CSV satırlarına uyarı eklenir. Bu kontrol taşıma kapasitesi ve yüklerin eksiksizliği hakkında karar vermez.
+
+## v47 · Kolon ve perde öz ağırlığı
+
+Mesnet kuvvetlerini karşılaştır → Kolon ve perde öz ağırlığını ekle. Bu ayrı senaryoda varsayılan 25 kN/m³ değiştirilebilir. Düzgün yayılı ağırlık iki uca yarı yarıya uygulanır. Üst ve alt uç eksenel kuvvetleri ortalama kuvvetten ağırlığın yarısı çıkarılıp eklenerek bulunur. Kısa perdeler hariçtir. Kiriş ve döşemelerle ortak hacimler ayrıca düşülmez. Ana plan ve raporlar bu ek yükü içermez.
+
+## v48 · Öz ağırlıklı raporlar
+
+Öz ağırlıkla hesapla sonrasında bu bölüme özel CSV ve PDF düğmelerini kullanın. Ana raporlar değişmez. Kat dengesi alt uçta alınır. Üst ve alt uç kuvvetleri ayrı, gerilmeler ve plan değerleri alt uç için verilir. Örnek PDF 1,4G + 0Q testini içerir. Ortak kiriş ve döşeme hacimleri düşülmez.
+
+## v49 · Ortak beton hacmi
+
+Öz ağırlıklı ayrı senaryoda net döşemeyle tam boy kolon ve perdelerin ortak hacmi otomatik döşeme öz ağırlığından düşülür. Kat kotları boyunca kalan alan ve merkez yeniden hesaplanır. Ek sabit ve hareketli yükler korunur. Kiriş ve kısa perde öz ağırlıkları kapsam dışındadır. Örnekte G + Q taban tepkisi 925,36 kN olur. Bu sürüm v47 ve v48 ortak hacim açıklamalarını günceller.
+
+## v50 · Net kiriş öz ağırlığı
+
+Kolon ve perde öz ağırlığını ekle bölümünde Kiriş öz ağırlığını dahil et seçeneğini açın. Net kiriş hacminde kolon, perde, diğer kirişler ve otomatik öz ağırlığı açık döşemelerle ortak beton çıkarılır. Ağırlık, her parçanın alan merkezinde rijit kat plakasına G olarak uygulanır. Kiriş uç tepkileri ve eğilme hesabı yapılmaz. Elle tanımlanan yüklerde mükerrer ağırlığı kontrol edin. Kısa perde ağırlığı hariçtir. Eski örnek PDF kirişsiz modeli gösterir.
+
+## v51 · Kiriş kesme ve moment ön hesabı
+
+Kiriş öz ağırlığını dahil et → Öz ağırlıkla hesapla → Kiriş kesme ve moment ön hesabı. Normal kirişlerde uç düğümleri basit mesnet varsayılır. Net beton ağırlığı boyuna izdüşüm üzerinden integre edilir. A ucundan kesit konumunu kaydırıcıyla seçin. Süreklilik, ara mesnet, diğer yükler ve burulma modellenmez. Sonuçlar ayrı ön hesap içindir ve kat tepkilerine tekrar eklenmez.
+
+## v52 · Kiriş diyagramları
+
+Kiriş kesme ve moment ön hesabında V ve M diyagramlarına dokunun veya kaydırıcıyı kullanın. Sarı işaretler aynı kesiti gösterir. Maksimum momente git düğmesi hesaplanan tepe noktasını seçer. Grafikler örneklenmiş eğrilerdir. Seçilen kesit değeri doğrudan net öz ağırlıktan hesaplanır. v51 kapsamı geçerlidir.
+
+## v53 · Kiriş ek yükleri
+
+Basit mesnetli kiriş ön hesabında net öz ağırlığa ek olarak açıklık boyunca düzgün yayılı yük (kN/m) ve bir tekil yük (kN) tanımlanabilir. Tekil yük konumu A ucundan metre olarak girilir. Grafik yük noktasında sağ kesmeyi, metin iki tarafı gösterir. Ek yükler yalnız açık panelde geçerlidir. Kat hesabı, proje kaydı ve raporlara aktarılmaz.
+
+## v54 · Kalıcı kiriş ek yükleri
+
+Kalıp görünümünde kirişi seçip Kiriş yükleri düğmesini açın. Yayılı ve tekil yüke ayrı G veya Q sınıfı verin. Mesafe A ucundan metredir. Her iki yükü sıfırlayıp kaydederek silebilirsiniz. Diyagram ekranında da kaydedilebilir. Kayıtlı yükler kat plakasına global koordinatlarında uygulanır. Diyagramdaki mesnet tepkileri ayrıca eklenmez. Kat yük özetinde noktasal kiriş yükü ve yayılı kiriş yükü sınıflarına göre gruplanır. Aynı yükü bir de kat noktası olarak girmeyin. Kiriş geometrisini değiştirince yük konumunu kontrol edin. Ön hesap tasarım onayı değildir.
+
+## v55 • Analiz → Sürekli kiriş ön hesabı
+İki açıklık, basit dış mesnetler, B üzerinde süreklilik, sabit E ve açıklık başına sabit brüt dikdörtgen kesit. Üç moment denklemiyle hesaplanır. Ortak uçlu doğrusal normal kiriş çiftleri yalnız girdi kaynağıdır. Mesnetleri kullanıcı doğrular. Öz ağırlık ve döşeme yükleri otomatik eklenmez. Katsayısız ek yükler alınır. Proje değişmez. Yönetmelik ve donatı kontrolü yapılmaz.
+Yerel sunucu 3000 portunda çalışırken python continuous-test.py ile sınanır.
+
+## v56 • Sürekli kiriş diyagramları
+Moment ve kesme kuvvetini diyagrama dokunarak veya sürgüyle okuyun. Mesnet ve tekil yük düğmeleri tam konuma gider. x her iki açıklık için A’dan ölçülür. Pozitif değerler yukarıdadır.
+
+
+## v56 · Betonarme rapor ve proje teslimi
+
+Rapor kapsamı, otomasyon kuralları, mevcut kaynaklar ve açık testler aşağıdaki planda tutulur.
+
+[İnceleme](plan/README.md) · [Yapılacaklar](plan/ISLER.md) · [Rapor dizini](plan/DIZIN.md)
+
+## v57 · Analiz → Düğüm ve yük denetimi
+
+Katlara kaydedilmiş E, döşeme yükleri ve sınıflandırılmış yüklerle açın. Aks başvurularını ve düşey mesnet tepkilerini kat başlıklarına dokunarak inceleyin. Ayrıntılar [G01 kaydında](plan/G01.md).
+
+## v58 · Analiz → 3B düğüm ve mesnetler
+
+Eleman seçin. Önceki ve Sonraki ile uç veya ağ düğümünü değiştirin. Ötelemeler ve dönmeler için bağ denklemi katılımı, temel üzerinde tutulu öteleme ve doğrusal yaylar listelenir. Kayıtsız mesnetler otomatik sabitlenmez. Bu ekran ön modelin denetimidir. Statik çözüm ve yönetmelik onayı vermez.
+
+## v59 · Analiz → Rijitlik ve denge
+
+E (MPa) ve Poisson oranını girip global rijitliği denetleyin. Rank sınırı 240 serbestlik. Seçilen tek çubuk için altı uç yüküyle ayrı konsol deneyi yapılabilir. Deneme malzemesi ve yükleri kaydedilmez. Bina çözümü ve tasarım onayı verilmez.
+
+## v60 · Analiz → Düğüm ve yük denetimi
+
+Bina tabanında G, Q ve G+Q seçimi, katlarda mesnet başına üç ayrı tepki ve çekme uyarıları. Kayıtlı yüklerle rijit kat ve doğrusal eksenel mesnet ön hesabı. Gerekli girdiler kat E, geçerli yüklü döşeme ve sınıflandırılmış yükler. Kolon, perde ve kiriş öz ağırlıkları hariçtir. Taban toplamı en alt katın mesnetlerinden gelir. Temel ve zemin etkileşimi, yatay etkiler ve tasarım doğrulaması kapsam dışıdır.
+
+## v61 · Analiz → 3B düğüm ve mesnetler
+
+Analitik modelde alan dağıtımlı mesnet tanımı kaydedilmiş temel için Rijit temel bölümünü açın. Deneme yükleri alan merkezinde global eksenlere göre uygulanır. Momentleri bu merkeze taşıyarak girin. Tutulu ötelemelerin toplam tepkisi ve yayların toplam tepkisi ayrı gösterilir. Proje yükleri otomatik aktarılmaz. Üstyapı, temel esnekliği, tek yönlü temas ve taşıma gücü kapsam dışıdır.
+
+## v62 · Analiz → 3B düğüm ve mesnetler → Rijit temel
+
+Alan dağıtımlı mesnet kaydı bulunan temel için Elle giriş, G+Q, G veya Q seçin. Kayıtlı düşey yükler için tek radye, tam taban kesiti teması ve başarılı kat yükü denetimi gerekir. Temel tepkilerini hesapla düğmesi seçilen yükü merkezdeki kuvvet ve momentlere dönüştürür. Kolon, perde, kiriş ve temel öz ağırlıkları hariçtir. Döşeme öz ağırlığı yük ayarına bağlıdır.
+
+Düşeyde yalnız basınç seçimi, her düğümde düşey yay gerektirir. Açılan düğümlerde düşey tepki sıfırdır. Yatay kısıtlar değişmez. Düğüm sayısı temas alanı değildir. İki yönlü yay varsayılanı korunur. Esnek temel, üstyapı ile etkileşim, zemin taşıma gücü ve kayma kontrolü bu ön hesapta yoktur.
+
+## v63 · Zemin basıncı haritası
+
+Analiz → 3B düğüm ve mesnetler → Rijit temel. Düşey yayları tanımlı radye için tepkileri hesaplayın. Her düğümün düşey kuvveti kendisine komşu üçgenlerin alanlarının üçte birleri toplamına bölünür. Harita mavi–turuncu aralığında basıncı, griyle ayrılmayı ve pembeyle çekmeyi gösterir. En yakın düğüm dokunarak seçilir. Ortalama ayrılan bölgeler dahil tüm alan içindir.
+
+Zemin raporundaki sınır ilgili yük ve basınç tanımıyla uyumluysa kPa olarak girilebilir. Tekrar hesaplandığında sınır sıfırlanır. Net/brüt dönüşüm, katsayılı yük ve geoteknik uygunluk kontrolü yapılmaz. Çekme varsa karşılaştırma durur. Geçerli bir düşey yay dağılımı olmadan harita üretilmez.
+
+## v64 · Esnek radye ön hesabı
+
+Analiz → 3B düğüm ve mesnetler → Esnek radye · Ağ karşılaştırması. Kayıtlı yatak katsayılı yatay radye için E ve Poisson oranını girin. Düzgün yayılı yük veya tek radyeye aktarılan G, Q, G+Q düşey tepkileriyle iki ağı çözün. İlk ağ en fazla 750 üçgen, her üçgenin dörde bölündüğü ikinci ağ en fazla 3000 üçgendir.
+
+Kolon ve perde tepkileri kesit merkezinde tekil düşey yüklerdir. Temel ağına aktarım üçgen şekil fonksiyonlarıyla yapılır. Brüt DKMT ve doğrusal iki yönlü Winkler yayları kullanılır. Tüm elemanların öz ağırlıkları dahil değildir. Ayrılma, çatlama, yatay yükler, ortak çözüm ve dayanım kontrolü yoktur. İki ağ karşılaştırması tasarım veya yakınsama onayı vermez.
+
+## v65 · Esnek radye temas seçimi
+
+v64 deneyine iki yönlü yayların yanında yalnız basınç seçeneği eklendi. Aynı fiziksel yükler iki ayrı ağda çözülür. Çekmeye geçen yaylar ayrılır, yeniden basınca girenler geri eklenir. Her ağda en fazla 25 çözüm yapılır. Yakınsamama, kararsızlık veya denge sorunu varsa sonuç yayımlanmaz. Ayrılan düğüm sayıları ve en büyük açıklık karşılaştırılır. Gri bölge ayrık ağ gösterimidir. Gerçek temas alanı olarak kullanmayın.
+
+## v66 · Kolon ve perde yüklerinin dağılımı
+
+Analiz → 3B düğüm ve mesnetler → Esnek radye → G, Q veya G+Q. Varsayılan aktarım artık net kesit alanı üzerindeki düzgün eksenel yüktür. Önceki tekil yaklaşım da seçilebilir. Her üçgen ile kesitin kesişiminde doğrusal şekil fonksiyonları alan ve birinci momentler üzerinden tümleştirilir. İki ağda alan, kuvvet ve momentler korunmazsa sonuç gösterilmez.
+
+Kesit yükleri bölümündeki N/A kolon veya perdeye aittir. Gerçek yüzey gerilmesi ölçümü, zemin basıncı veya zımbalama kontrolü değildir. Uç momentleri ve üstyapı etkileşimi bu deneye dahil değildir.
+
+## v67 · Esnek radye için elle girilen ek uç momentleri
+
+Analiz → 3B düğüm ve mesnetler → Esnek radye → G, Q veya G+Q → Net kesit alanına dağıt → Ek uç momentleri. Radyeye etkiyen global Mx ve My değerlerini net kesit merkezi için kN·m olarak girin. Boş alan sıfırdır. Her yük durumunun geçici girdileri ayrıdır. G+Q için birleşik momenti ayrıca girin. Tekil yük yönteminde momentler uygulanmaz.
+
+Düşey ön hesap yalnız N üretir. Mx ve My üstyapıdan alınmaz. Aşağı pozitif doğrusal kesit yükü için kesit merkezine göre ∫q dA = N, ∫yq dA = −Mx, ∫xq dA = My. Her üçgenle kesişen alanda doğrusal şekil fonksiyonlarıyla çarpım tümleştirilir. Negatif kesit yükleri bağlantı incelemesi gerektirir. Bu yükler zemin basıncı değildir. Tasarım, ankraj, zımbalama ve yönetmelik kontrolü yapılmaz.
+
+## v68 · Analiz → 3B → Radye
+
+Aktif geometriden deneysel 3B düşey çözüm için tek radye ve döşeme gerekir. Formdaki ortak malzeme, yatak ve yatay yay katsayıları, eleman ek yükleri ve kütle katsayısını açıkça girin. En az bir pozitif Q gerekir. Projedeki diğer yük panelleri kullanılmaz. G ve Q için kütle katılımı açık, girdi geçicidir.
+
+G+Q ve 1,4G+1,6Q ayrı çözülür. Radye tarafındaki kısıt tepkileri ilgili kesitin merkezinde, radye orta düzleminde toplanır. Altı bileşen, temel dışı tüm yüklerle dengelenmelidir. Tekil bir mesnete ayrıştırılamayan bağlar reddedilir. N basınçta pozitif, Mx ve My global sağ el kuralındadır. Bu üç etki doğrusal kesit dağılımıyla esnek radyeye uygulanır. Radye yükü bir kez dahil edilir. Toplam düşey tepki ve moment dengesi kontrol edilir. Yatay kesmeler ve burulma bu plak deneyine yüklenmez. İkinci çözüm üstyapıya geri beslenmez.
+
+R1 çerçevesi geçti. W2 perde örneği iki durumda da tekil bulundu. Perde aktarımı ve yönetmelik uygunluğu doğrulanmadı.

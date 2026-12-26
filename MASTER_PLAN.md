@@ -808,3 +808,39 @@ Teslim sırası G01–03 ve BA01–04 → BA05–10 → BA11–27 → Ç01–02 
 ## v59 · G01 açık
 
 [Rijitlik taraması ve konsol deneyi](MiniCad-v59/plan/G01.md) yerel sürümde sınandı. Sırada gerçek proje yükleriyle kısıt ve yay tepkilerinin ayrıştırılması, bina dengesi ve büyük sistemlerin doğrulanması var.
+
+## v60 · G01 açık
+
+[G, Q ve G+Q düşey taban dengesi](MiniCad-v68/plan/G01.md) yerelde eklendi. Gerçek 3B kısıt ve yay tepkileri, Fx, Fy, Mz ile büyük sistem doğrulaması açık.
+
+## v61 · G01 açık
+
+[Rijit temel deneyi](MiniCad-v68/plan/G01.md) seçili temel için elle girilen etkilerle sınırlı. Üstyapı yük aktarımı, esnek temel ve tek yönlü temas henüz doğrulanmadı.
+
+## v62 · G01 ve BA23 açık
+
+[Tek radye yük aktarımı ve ayrık düşey temas](MiniCad-v68/plan/G01.md) yerelde eklendi. Yatay bağların ayrılmada değişmesi, çoklu temeller, ağ yakınsaması, esnek radye ve etkileşimli üstyapı çözümü açık.
+
+## v63 · BA23 açık
+
+[Rijit temel düğüm basıncı ve sınır karşılaştırması](MiniCad-v68/plan/G01.md) yerel ön hesapta mevcut. Ağ yakınsaması, esnek temel, geoteknik ve normatif doğrulama açık.
+
+## v64 · BA23 açık
+
+[Esnek radye ve iki ağ karşılaştırması](MiniCad-v68/plan/G01.md) yerelde eklendi. Esnek plakta tek yönlü temas, yayılı kesit aktarımı, bağımsız eğilme doğrulaması ve etkileşimli çözüm açık.
+
+## v65 · BA23 açık
+
+[Esnek radyede tek yönlü yay ve ağ karşılaştırması](MiniCad-v68/plan/G01.md) yerelde eklendi. Sırada kesit alanından yayılı yük aktarımı, bağımsız plak eğilmesi ve üstyapı etkileşimi var.
+
+## v66 · BA23 açık
+
+[Net kesit alanından eksenel yük aktarımı](MiniCad-v68/plan/G01.md) yerelde eklendi. Uç momentleri, bağımsız eğilme doğrulaması ve üstyapı etkileşimi açık.
+
+## v67 · BA23 açık
+
+[Elle girilen Mx ve My etkilerinin alan üzerinden aktarımı](MiniCad-v68/plan/G01.md) yerelde eklendi. Otomatik eşzamanlı 3B uç etkileri, bağımsız plak eğilmesi ve üstyapı etkileşimi açık.
+
+## v68 · G01 ve BA23 açık
+
+[3B düşey deneyden radyeye kesit etkileri](MiniCad-v68/plan/G01.md) tek radyeli R1 için yerelde sınandı. W2 tekil. Perde bağlantısı, diğer yük panellerinin eşlenmesi ve tasarım doğrulaması açık.

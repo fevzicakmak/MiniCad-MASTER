@@ -1,0 +1,99 @@
+# Betonarme iş listesi ve kabul testleri
+
+[Kanıt ve giriş sırası](README.md) · [Dizin](DIZIN.md) · [Ayarlar](AYARLAR.md)
+
+Bütün maddeler açık. K mevcut parçayı, T ayrı tanı veya araştırma kodunu, A v56 içinde tamamlanmış ürün yolu bulunmayan işi gösterir. Numaralar rapor sırasıdır. Önce P0, sonra P1, P2 ve P3. Her değişiklikte bu listede sorumlu modül, test adı, çalıştırma sonucu, açık kısıt ve commit bağlantısı güncellenir.
+
+## P0 · Aktif proje ve kanıt
+
+- [ ] G01 · Aktif modelden tek komutla düğüm, yerel eksen, rijit uç, serbestlik, kabuk ağı, yük ve mesnet listesi çıkar. Worker sonucunu aynı modele bağla. Sıfır rijitlik, mekanizma, yetim yük, çift öz ağırlık, eksik kütle ve başarısız yakınsama teslimi durdursun. Konsol PL³/3EI, basit kiriş qL²/8, iki açıklık −qL²/8 iç mesnet ve altı bileşenli dengeyi bağımsız karşılaştır.
+- [ ] G02 · Her birleşim ve kesitte eşzamanlı işaretli N,V2,V3,T,M2,M3 ve yerel/global dönüşüm sakla. Farklı yüklerden bağımsız en büyükleri birleştirip hayalî kesit üretme. Modal büyüklükten eşzamanlı işaret çıkarma. Ters eleman yönü, kaydırılmış uç ve eksen dönmesiyle global eşdeğerliği sına.
+- [ ] G03 · Sürüm, birim ve geçersizleştirme altyapısı. 1 tf = 9,80665 kN. tf/m², tf/m³, kg/m², MPa ve kütle birimleri açık ayrılır. Sayısal test toleransını yöntem ve büyüklüğe göre önceden belirle. Baskı yuvarlaması hesapta kullanılmaz. Bir yük değişince eski PDF ve donatı onayını kaldır.
+- [ ] BA01 · s.1–5 K. En üst kattan temele akslı kat planları, açıklık, mahal boşluğu, eleman adı ve yönü. Kat kopyası, eğik aks, çokgen kolon, perde birleşimi ve kademeli bodrumda plan–analiz kimliği bire bir eşleşsin.
+- [ ] BA02 · s.6–8 K. Malzeme ve yük sicilini modele bağla. Örnekte çubuk eğilme/kesme çarpanları bağ kirişi 0,15/1, kiriş 0,35/1, kolon 0,70/1. Kabuk düzlem içi eksenel/kayma ve dışı eğilme/kesme sırasıyla perdede 0,50/0,50 ve 0,25/1, bodrum çevre perdesinde 0,80/0,50 ve 0,50/1, döşemede 0,25/0,25 ve 0,25/1. Brüt ve etkin çözüm ayrımını tek eleman deformasyonuyla doğrula. G,Q ile G′,Q′ ayrılır. Ex/Ey ek dışmerkezlikli tam rijit, primli karşılıkları dışmerkezliksiz yarı rijit, B ekli durumlar bodrum içindir. Ez(G) için 4.4.3.2 kapsamını ve özel düşey çözüm gereğini denetle. Yön, ters işaret, 0,3 bileşeni, D ve kullanım hedefi kombinasyon üreticisinde izlenir. Simetrik testte eksen değişimi tutarlı olmalı.
+- [ ] BA03 · s.9–12 K. Özet her kontrolü en kritik eleman, kat, birleşim, talep, sınır ve detay bağlantısıyla üretir. Sonuç durumları geçti, kaldı, uygulanmaz, eksik veri, hesaplanmadı, geçersiz. Eksik birleşim varken toplu yeşil sonuç verilemez.
+- [ ] BA04 · s.13–15 K. Ayar sayfalarında seçili ve seçilmemiş seçenekleri, bağımlı alanları, birimleri ve kaynağı göster. Sıfır tolerans, adlandırma, pas payı ve çevre sınıfını sakla. Kaydet/aç ve varsayılan değişimi eski projeyi değiştirmesin.
+
+## P1 · Bina analizi
+
+- [ ] BA05 · s.16–17 T. TBDY Bölüm 2–4. Konum ve DD’ye göre belgeli Ss,S1,PGA,PGV, zemin ve geçerli enterpolasyondan Fs,F1 → SDS,SD1 → TA,TB,TL. Yatay/düşey ve azaltılmış spektrumları ayır. Örnekte 0,2×0,492/1,078 ≈ 0,091 s ve 0,492/1,078 ≈ 0,4564 s. Basılı TB 0,457 için ham hassasiyet gerekir. Kırılma noktalarının iki yanını, özel zemin ve eksik veri kilidini sına.
+- [ ] BA06 · s.18–20 T. Her kat ve ±%5 için ex,ey,Fx,Fy,T, ağırlık, kütle ve rijitlik merkezleri ile deprem ve karşı koyan momentleri yaz. Merkez tanımını diyafram modeline bağla. Simetrik ve eksantrik iki yapıda toplam kuvvet, kol ve taban momenti dengesi.
+- [ ] BA07 · s.21–36 T. TBDY 3.3.1.1, 4.7, 4.8 ve Ek 4B. Tüm yapı/üst yapı periyot oranı ve bodrum çevre koşulları, hakim periyot sınırı, eşdeğer taban kesmesi ve modal ölçek kontrolü. Kφ=ω²Mφ, artık, ortogonallik, katılım, etkin/kümülatif kütle, yön ve dönme, sönüm, uygun CQC/SRSS seçimi ve eleman bazlı birleştirme. Örnekte altı mod sonunda X %97,51 ve Y %97,60. Sabit altı mod dayatma. İki serbestlikli analitik örnek, yakın mod, eksik mod, yarı rijit ağ inceltme, ± dışmerkezlik ve üst/alt sistem karşılaştırması zorunlu.
+- [ ] BA08 · s.37–38 T. Sistem sınıfı, HN/BYS, süneklik, yöntem ve R/D seçim gerekçesini iki yönde üret. Örnekte A1 ve B1 var, B2 yok. s.42 ve TBDY 3.6.2.3 kapsamında 7×1,25×0,78 = 6,825 çıkar. Basılı 6,85 tam hassasiyette η≈0,782857 ile uyumludur, kaynak ham değer olmadan doğrulanmış sayılmaz. Ham alanlar, eşik altı yasak, katsayı değişimi ve yeniden analiz kaydı sınansın.
+- [ ] BA09 · s.39–43 T. 4.9 ve Tablo 3.6. Dolgu bağlantısına bağlı etkin göreli ötelenme, λ, θ ve ikinci mertebe büyütmesi. A1 uç maksimum/ortalama, B1 etkin kesme alanı, B2 komşu normalize ötelenme. A2 boşluk, A3 çıkıntı ve B3 düşey süreksizlik için ayrıca geometrik ve mühendislik incelemesi. Eşik altı/eşit/üstü, sıfır payda, bodrum geçişi ve modal zarfın yanlış kullanılmasına karşı test.
+- [ ] BA10 · s.44–45 T. 4.3.2.4, 4.3.4.5, Ek 4B. Tek perde ve perde toplamı devrilme payı, bağ kirişi katkısı, M0 referans kotu ve modal taban etkilerini ayrı raporla. Yön değiştirme, tek baskın perde ve sistem sınıfı değişimini sına.
+
+## P2 · Betonarme ve temel
+
+- [ ] BA11 · s.46–59 K. Döşeme katmanları γ×t, açıklık ve mesnet sınıfı, TS 500 tek/çift doğrultu kalınlık, kabuk momenti ve membran etkisini donatı doğrultularına aktar. Üst/alt iki yön As, minimum ve aralık, ani ve uzun süreli sehim. Tek açıklık, konsol, delikli plak, ağ yakınsaması ve kirişlere aktarılan yük dengesi.
+- [ ] BA12 · s.60–61 A. TBDY 7.11.3 ve 7.11.5 için kirişsiz sistem veya A2/A3 koşulunu değerlendir. Düzlem içi gerilme ve perdeye aktarım için kesit tesirlerini tümle, donatı ve bağlantı ile karşılaştır. Örnekte yalnız kapsam notu var. Bir uygulanmaz ve bir zorunlu durum üret.
+- [ ] BA13 · s.62–73 K. Duvar katmanı alan ağırlığı × net yükseklik, öz ağırlık, döşeme reaksiyonu, tekil, kısmi ve trapez yükleri başlangıç/bitişle listele. Bölünmüş ve ters çizilmiş kirişte toplam ve birinci moment değişmemeli.
+- [ ] BA14 · s.74–92 K. TS 500 Denk.7.4 ve TBDY 7.4. Sol/açıklık/sağ, üst/alt işaretli zarf, tabla genişliği, gerekli ve seçilen As, dengeli oran, süreklilik, 7.4.3.1 kenetlenme. Negatif moment, konsol, iki sıra sığmama ve kısa mesnette detay reddi.
+- [ ] BA15 · s.93–104 A. TBDY 7.4.5.2 ve TS 500 8.5.1.2. Vdy, iki uç Mp ve net açıklıktan iki yön Ve, büyütülmüş durum, Vcr,Vr, üst sınır, Asw/s, sarılma ve orta bölge etriyeleri. Ters deprem ve beton katkısının alınmadığı koşulu sına.
+- [ ] BA16 · s.105–114 A. Td,Tcr ve kesme–burulma etkileşimi, kapalı etriye ve boyuna çelik, çatlamış rijitlikle ani/uzun sehim ve çatlak genişliği. Saplanan kiriş tepkisinden askı alanı ve yayılma boyu. Burulmasız, kenar, saplama ve servis sınırını aşan örnekler.
+- [ ] BA17 · s.115–120 T. TBDY 7.3, TS 500. N–M2–M3 şekil değiştirme uyumu, beton basınç bölgesi, çubuk koordinatları, iki yönlü kapasite yüzeyi, çekirdek ve enine donatı. Dikdörtgen ve içbükey çokgen için alan, ağırlık merkezi, saf basınç, saf eğilme ve döndürme değişmezliği.
+- [ ] BA18 · s.121–124 T. TS 500 yanal ötelenme sınıfı, iki eksen etkin boy, Nk, Cm, β ve minimum dışmerkezlik. Global P–Δ ile yerel büyütme etkisini çift sayma. Euler referansı, narin kolon ve kararsızlık kilidi.
+- [ ] BA19 · s.125–137 A. TBDY 7.3.1.2, 7.3.5 ve 7.3.7.5 dahil uygulanabilir maddeler. İki yönde kapasite kesmesi, güçlü kolon, Vis/Vik, α, istisnalar ve eksenel sınır. Üst kat istisnası, zayıf düğüm ve yön tersleme testi.
+- [ ] BA20 · s.138–142 K. TBDY 7.6 ve 4.3.4.9. Perde grubu, boşluk ve bağ kirişi, Hw,lw,Hcr, tasarım moment zarfı, eksenel etki, uç/gövde boyuna ve yatay çeliği. L, U ve parçalı perdede ağ sınırından tümleşik N/M/V ile dış dengeyi karşılaştır.
+- [ ] BA21 · s.143–146 A. 7.6.6.2–3, Denk.7.16 ve Şekil 7.12 için narinlik, kat yüksekliği, Mp/Md, βv, Ve, Vr, VeMax, güçlü perde ve eksenel sınır. Kısa ve narin perde, kritik bölge sınırı, çatı ve iki yön.
+- [ ] BA22 · s.147–151 A. 7.5 birleşim kesmesi. Kuşatılmışlık, etkin bj, h, As1/As2, Vkol, Ve ve sınır. İç/dış/köşe, eksantrik ve eğik kiriş, basit/konsol tercihi, rijit bodrum. Belirsiz geometri otomatik geçmesin.
+- [ ] BA23 · s.152–168 K. TBDY Bölüm 16 ve 4.10.1.5. Üst/alt sistem D etkileri, kolon/perde uç kuvvetleri, zemin yayı ve tributary alan, temas kaybı, basınç, kayma, oturma ve etkileşimli kabuk. Örnekte düz bağlantı seçili, çoklu eşlenik Winkler satırı seçili görünmüyor. Merkezî yükte N/A, eksantrikte bileşke, çekmesiz temas ve ağ yakınsaması.
+- [ ] BA24 · s.169 A. Radye şerit ve akslarında iki doğrultuda sol/orta/sağ Md, As, mevcut ağ ve ilave bölgeler. Şerit momenti ile alan integrali tutarlı olmalı. Donatı kesimi ve bindirmeyi planda göster.
+- [ ] BA25 · s.170–172 A. TBDY 7.11.7 ve TS 500 zımbalama. Etkin d, kritik çevre, delik ve kenar kaybı, çevre içi tepki, dengesiz moment, gerilme dağılımı ve donatı gereği. İç, kenar, köşe, perde ucu ve yakın boşluk için çevre çizimiyle bağımsız karşılaştır.
+- [ ] BA26 · s.173–176 T. Kolon etkileri ve oranlarını aynı birleşim, uç ve eksende kapasiteye bağla. Ayrı Md/Mr sütunları iki eksenli yüzey kontrolünü ikame etmez. Eşzamanlı olmayan maksimumları yakalayan test.
+- [ ] BA27 · s.177 A. Perde derzinde sürtünme kesmesi için yüzey, μ, Ac, derzi geçen Awf, fyd, Vr ve beton üst sınırı. Farklı yüzey, yetersiz kenetlenme ve ters yükte sonuç gerekçesi.
+
+## P3 · Çizim, rapor ve teslim
+
+- [ ] Ç01 · Analizden bağımsız çizim kopyası üretmeden, donatı kimliğinden plan, kesit, açılım, poz, büküm boyu, adet ve ağırlığa git. Çakışma, örtü, net aralık, kanca, bindirme, filiz, çiroz ve ikinci sıra kontrolleri. Değişen çapın metraj ve bütün görünüşlere yansımasını sına.
+- [ ] Ç02 · DWG/DXF blok dönüşümü, katman eşlemesi, birim ve aks önizlemesi. Kopya blok, ayna, dönme, yazı kodlaması ve bilinmeyen nesneyi raporla. 1/50 plan, 1/25 detay, antet ve revizyon tablosu. Yazdırılmış ölçü ve yeniden okunan koordinat hatasını sınırla.
+- [ ] R01 · Özgün dizgiyle kapak, bağlantılı dizin ve BA01–27 sırası. Her sayfada proje/revizyon, hazırlayan, tarih, standart sürümü, sayfa ve durum. Tablo başlıklarını tekrarla, birimleri sütuna koy, birleşimi bölme. s.16 spektrum kırılmaları, s.36 deforme mod şekilleri ve ölçeği, s.74 donatı kafesi, s.147 düğüm boyutları, s.170 kritik çevre çizimleri. Grafik yanında sayısal tablo ve renk dışı durum simgesi. PDF metin araması, Türkçe karakter, taşma, iç bağlantı ve basılı sayfa testi.
+- [ ] R02 · Ek ürün kapsamı olarak raporda kanıtlanmayan merdiven, tekil/sürekli temel, istinat, özel sistem ve diğer malzeme türleri için ayrı kapsam kararı al. Desteklenmeyen sistemi açıkça engelle. Bağımsız uzman incelemesi, karşılaştırmalı örnekler, sürüm arşivi ve gerçek iPhone/iPad testi tamamlanana kadar ön hesap filigranı ve tasarım kilidi kalsın.
+
+## v57 · G01 kısmi kabul
+
+[Aks bağlantıları ve kayıtlı düşey yük denetimi](G01.md) yerelde eklendi. G01 açık. Sonraki iş aktif modelin 3B serbestlik ve mesnet kısıtlarını izlemek.
+
+## v58 · G01 açık
+
+[3B düğüm ve mesnet taslağı](G01.md) yerel sürümde denetlendi. Sırada etkin rijitlik, mekanizma ve altı bileşenli denge kontrolleri var. Mühendislik onayı kapalı.
+
+## v59 · G01 açık
+
+[Rijitlik taraması ve konsol deneyi](G01.md) yerelde sınandı. Sırada gerçek proje yükleriyle kısıt ve yay tepkilerinin ayrıştırılması, bina dengesi ve büyük sistemlerin doğrulanması var.
+
+## v60 · G01 açık
+
+[G, Q ve G+Q düşey taban dengesi](G01.md) yerelde eklendi. Gerçek 3B kısıt ve yay tepkileri, Fx, Fy, Mz ile büyük sistem doğrulaması açık.
+
+## v61 · G01 açık
+
+[Rijit temel deneyi](G01.md) seçili temel için elle girilen etkilerle sınırlı. Üstyapı yük aktarımı, esnek temel ve tek yönlü temas henüz doğrulanmadı.
+
+## v62 · G01 ve BA23 açık
+
+[Tek radye yük aktarımı ve ayrık düşey temas](G01.md) yerelde eklendi. Yatay bağların ayrılmada değişmesi, çoklu temeller, ağ yakınsaması, esnek radye ve etkileşimli üstyapı çözümü açık.
+
+## v63 · BA23 açık
+
+[Rijit temel düğüm basıncı ve sınır karşılaştırması](G01.md) yerel ön hesapta mevcut. Ağ yakınsaması, esnek temel, geoteknik ve normatif doğrulama açık.
+
+## v64 · BA23 açık
+
+[Esnek radye ve iki ağ karşılaştırması](G01.md) yerelde eklendi. Esnek plakta tek yönlü temas, yayılı kesit aktarımı, bağımsız eğilme doğrulaması ve etkileşimli çözüm açık.
+
+## v65 · BA23 açık
+
+[Esnek radyede tek yönlü yay ve ağ karşılaştırması](G01.md) yerelde eklendi. Sırada kesit alanından yayılı yük aktarımı, bağımsız plak eğilmesi ve üstyapı etkileşimi var.
+
+## v66 · BA23 açık
+
+[Net kesit alanından eksenel yük aktarımı](G01.md) yerelde eklendi. Uç momentleri, bağımsız eğilme doğrulaması ve üstyapı etkileşimi açık.
+
+## v67 · BA23 açık
+
+[Elle girilen Mx ve My etkilerinin alan üzerinden aktarımı](G01.md) yerelde eklendi. Otomatik eşzamanlı 3B uç etkileri, bağımsız plak eğilmesi ve üstyapı etkileşimi açık.
+
+## v68 · G01 ve BA23 açık
+
+[3B düşey deneyden radyeye kesit etkileri](G01.md) tek radyeli R1 için yerelde sınandı. W2 tekil. Perde bağlantısı, diğer yük panellerinin eşlenmesi ve tasarım doğrulaması açık.
