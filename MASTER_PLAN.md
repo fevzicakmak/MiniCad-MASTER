@@ -844,3 +844,45 @@ Teslim sırası G01–03 ve BA01–04 → BA05–10 → BA11–27 → Ç01–02 
 ## v68 · G01 ve BA23 açık
 
 [3B düşey deneyden radyeye kesit etkileri](MiniCad-v68/plan/G01.md) tek radyeli R1 için yerelde sınandı. W2 tekil. Perde bağlantısı, diğer yük panellerinin eşlenmesi ve tasarım doğrulaması açık.
+
+## v69 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Katlar arası perde bağlantısını dene. Ayrı deneyde eşleşen yüzlerin iki yük durumundaki alt/üst Fz değerleri gösterilir. Standart çözüm değişmedi. Ortak radye tepkilerinin ayrıştırılması, bağımsız fiziksel doğrulama ve kesin tasarım açık.
+
+## v70 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Perdeli modeli radyeye aktar · deney. Eşleşen kat birleşimleri için kısıt çözümü, ortak temel tepkileri ve çekme uyarısı. W2 brüt yükleriyle sınandı. Standart çözüm değişmedi. Başka geometriler, yerel zemin basınçları ve gerçek yük panelleriyle doğrulama açık. Kesin tasarım kilitli.
+
+## v71 · G01 ve BA23 açık
+
+Basınç haritasında ayrılmış düğümlerin alanı ve oranı, kenar bağlantısına göre bölge seçimi. Her üçgenin üçte biri ilgili köşeye verilir. Bu pay fiziksel açıklık sınırı değildir. Altı senaryoda aynı ayrık model için bağımsız NumPy hesabı yapıldı. Sürekli ortam, gerçek proje, normatif doğrulama ve tasarım onayı açık.
+
+## v72 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Kayıtlı döşeme yüklerini al. Yalnız boş alanlara Q ve öz ağırlıktan ayrılmış ek G aktarılır. Kayıtlı beton birim ağırlığı ortak değerle uyuşmalıdır. Öz ağırlığı ayrılmamış kayıtlarda G elle kontrol edilir. Nokta ve kiriş yükleri, normatif doğrulama ve kesin tasarım açık.
+
+## v73 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Kayıtlı kiriş yüklerini al. Tam açıklık yayılı ek yükü kayıtlı sınıfın boş alanına alır. Diğer alanlar elle kontrol edilir. Sonuçta aktarılan kirişler ve açıklık başına yükler listelenir. Tekil kiriş yükünde toplu kiriş aktarımı durur. Tekil yüklerin konumlu aktarımı ve kesin tasarım açık.
+
+## v74 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Tekil kiriş yüklerini dahil et. Seçenek yalnız kayıt varsa görünür ve başlangıçta kapalıdır. Kirişte kayıtlı düşey G/Q tekil yükü A ucundan ölçülen konumda geçici analiz düğümüne uygulanır. Yayılı yükler ayrı alınır. Kat nokta yükleri, karmaşık birleşimler, normatif doğrulama ve kesin tasarım açık.
+
+## v75 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Kat nokta yüklerini dahil et. Seçenek kayıt varsa görünür, varsayılan kapalıdır. Sadece aynı katta tek bir net döşeme içindeki G/Q nokta yükleri üçgen köşelerine doğrusal dağıtılır. Sınır, boşluk, belirsiz konum ve eksik sınıfta işlem durur. Yerel gerilme, zımbalama ve kesin tasarım doğrulanmadı.
+
+## v76 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → sonuç → Kayıtlı yüklerin karşılaştırması. Kayıt, elle eşleşme, fark, inceleme ve hariç durumları gösterilir. Düğüm yük toplamları ve iki birleşimin tepkileri kontrol edilir. Liste yalnız kayıtlı ek yükleri kapsar. Eşit değerler kaynak veya proje tamlığı kanıtı değildir. Normatif ve kesin tasarım onayı açık.
+
+## v77 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Yükleri önceden kontrol et. Form alanları ve yük seçimleri için eksik veya hatalı satıra dokunarak düzeltme. Alanlar tamamlandığında kayıt karşılaştırması, girdi onayından sonra yüklerin ağa aktarım kontrolü. Seçili tekil Q tek başına kullanılabilir. Ağ kontrolü statik çözüm, tasarım veya uygunluk onayı sağlamaz.
+
+## v78 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Radye taslağını kaydet / Taslağı geri yükle. Tarayıcıda aynı proje ve tam model sürümü başına bir kayıt. Form değerleri, tekil yük seçimleri ve aktarılan alanların kaynak türü tutulur. Onay ve sonuçlar tutulmaz. İlk düzenlemeye kadar geri yükleme geri alınabilir. Site verileri silindiğinde taslak kaybolur. Proje dosyasına aktarım ve cihazlar arası eşitleme yoktur.
+
+[MiniCad v78 kaynakları](MiniCad-v78/README.md) · [Test kayıtları](MiniCad-v78/plan/G01.md)
