@@ -1,0 +1,30 @@
+<style>
+#brand{position:relative;padding-left:43px}
+#brand::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:10px;background:#000b2c url(MARK_WEBP) center/cover;box-shadow:0 0 0 1px #71ffe933}
+@media(max-width:360px){#brand{padding-left:31px}#brand::before{width:26px;height:26px;border-radius:7px}}
+#mcLaunch{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#06214a 0%,#000b2c 48%,#00061c 100%);color:#f2fbff;animation:mcExit .32s 1.45s ease-in both;touch-action:none;user-select:none}
+#mcLaunch::before{content:"";position:absolute;inset:-80px;background-image:linear-gradient(30deg,transparent 49.6%,#478ddd33 50%,transparent 50.4%),linear-gradient(-30deg,transparent 49.6%,#478ddd33 50%,transparent 50.4%),linear-gradient(90deg,#478ddd24 1px,transparent 1px);background-size:96px 55.43px,96px 55.43px,48px 55.43px;background-position:center;mask-image:radial-gradient(ellipse,#000 10%,transparent 73%);animation:mcGrid 1.5s ease-out both}
+#mcLaunch .lockup{position:relative;display:grid;justify-items:center;text-align:center;animation:mcRise .75s cubic-bezier(.2,.8,.2,1) both}
+#mcLaunch img{display:block;width:clamp(118px,min(59vw,36vh),300px);aspect-ratio:1;mask-image:radial-gradient(ellipse,#000 55%,transparent 73%)}
+#mcLaunch strong{font:750 clamp(34px,min(12vw,8vh),64px)/1 system-ui;letter-spacing:-.055em}
+#mcLaunch strong span{color:#48f6d4;font-weight:500}
+#mcLaunch small{color:#a8c6df;font:500 clamp(9px,2.5vw,12px)/1.5 system-ui;letter-spacing:.31em;margin:15px 0 0 .31em}
+#mcLaunch .trace{width:68%;height:2px;margin-top:28px;background:#3bf3ce;box-shadow:0 0 12px #2afede90;position:relative;transform-origin:left;animation:mcLine .95s .22s cubic-bezier(.4,0,.2,1) both}
+#mcLaunch .trace:after{content:"";position:absolute;right:-3px;top:-2px;width:6px;height:6px;border-radius:50%;background:#ffca59;box-shadow:0 0 14px #ffaf19}
+@keyframes mcLine{from{transform:scaleX(0)}}
+@keyframes mcGrid{from{opacity:0;transform:scale(1.14)}}
+@keyframes mcRise{from{opacity:0;transform:translateY(14px) scale(.95)}}
+@keyframes mcExit{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#mcLaunch{animation-duration:.01s;animation-delay:.35s}#mcLaunch::before,#mcLaunch .lockup,#mcLaunch .trace{animation:none}}
+</style>
+<div id="mcLaunch" aria-hidden="true"><div class="lockup"><img src="MARK_WEBP" alt=""><strong>Mini<span>Cad</span></strong><small>YAPISAL MODELLEME</small><div class="trace"></div></div></div>
+<script>
+(()=>{
+ const launch=document.getElementById('mcLaunch');
+ const dismiss=()=>launch.remove();
+ launch.addEventListener('click',dismiss);
+ launch.addEventListener('animationend',e=>{if(e.animationName==='mcExit')dismiss()});
+ document.addEventListener('keydown',dismiss,{once:true});
+ setTimeout(dismiss,2100);
+})();
+</script>

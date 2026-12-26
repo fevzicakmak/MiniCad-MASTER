@@ -665,3 +665,15 @@ Güncel layout kaynağı `v69j-vertical-review/ui_layout.py`; derleme `python v6
 dc84354 tabanında belge incelemesi yapıldı. Uygulama ve mühendislik kilitleri değişmedi. Yeni oturum G01 ile başlar. Kaynak belgeler özel kalır. Aşağıdaki plan dizin, risk ve testleri içerir.
 
 [İnceleme](MiniCad-v56/plan/README.md) · [Yapılacaklar](MiniCad-v56/plan/ISLER.md) · [Rapor dizini](MiniCad-v56/plan/DIZIN.md)
+
+## v57 · G01 kısmi kabul
+
+[Aks bağlantıları ve kayıtlı düşey yük denetimi](MiniCad-v59/plan/G01.md) yerel sürümde eklendi. G01 açık. Sonraki iş aktif modelin 3B serbestlik ve mesnet kısıtlarını izlemek.
+
+## v58 · G01 açık
+
+[3B düğüm ve mesnet taslağı](MiniCad-v59/plan/G01.md) yerel sürümde denetlendi. Sırada etkin rijitlik, mekanizma ve altı bileşenli denge kontrolleri var. Mühendislik onayı kapalı.
+
+## v59 · G01 açık
+
+[Rijitlik taraması ve konsol deneyi](MiniCad-v59/plan/G01.md) yerel sürümde sınandı. Sırada gerçek proje yükleriyle kısıt ve yay tepkilerinin ayrıştırılması, bina dengesi ve büyük sistemlerin doğrulanması var.
