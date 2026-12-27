@@ -894,3 +894,29 @@ Analiz → 3B → Radye → Modal analiz → Yatay elastik spektrum → Azaltıl
 Azaltılmış spektrumu hesapla → Burulma ön incelemesi. Denge sağlandığında aynı kat kotundaki kolon ve perde uçları yük yönüne dik koordinata göre gruplanır. İki en dış taşıyıcı hattında en büyük CQC genliği seçilir. Tepe oranı genlik karşılaştırmasıdır. Fark ve ortalama işaretli modal değerlerden ayrı birleştirilir. İç noktada daha büyük hareket varsa gösterilir. Ek dışmerkezlik, diyafram kapsamı, bodrum geçişi ve normatif A1 kararı açık. Tasarıma aktarılmaz.
 
 [MiniCad v93 kaynakları](MiniCad-v93/README.md) · [Test kayıtları](MiniCad-v93/plan/G01.md)
+
+## v94 · BA09 açık
+
+Azaltılmış spektrum → Burulma ön incelemesi → ±%5 döşeme dışmerkezliği · Deney. Her döşeme kendi enine referans genişliğini kullanır. Pozitif kaydırma X yükünde +Y, Y yükünde +X yönündedir. Birim ivmede net ek kuvvet sıfır, moment ±0,05 B m olur. Döşeme düğümlerindeki yük çifti mevcut modlara yansıtılır. Mod şekilleri ve diğer kütleler sabittir. Kat diyaframı ayrımı, tüm kat kütlesi, kaydırılmış yük için mod yakınsaması ve A1 kararı açık. Ölçek ve tasarım aktarımı kapalı.
+
+## v95 · BA09 açık
+
+Azaltılmış spektrum → Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik. Aynı üst kot ve ortak tam referans kenarı ile geometrik grup aranır. Kiriş ve döşeme kütlesi sahibi kata, kolon ve perde düğümleri kot oranında alt ve üst seviyeye atanır. Radye ve taban payı ek moment dışında kalır. Kütle matrisi değişmez. Kat momenti döşeme düğümlerine kuvvet çiftiyle aktarılır. Rijitlik, fiziksel diyafram sürekliliği, kaydırılmış yükte yeterli mod, gerçek bina genişliği ve A1 doğrulaması açık. Tasarım aktarımı kapalı.
+
+## v96 · BA09 açık
+
+Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik. Döşeme üçgenleri, kirişler ve iki elemanlı yatay kısıtlar üzerinden X ve Y bağlantısı taranır. Bağ doğrulanamazsa kat deneyi durur. ± toplam yük ve saf ek kuvvet çifti için Σ(φᵀf)² / Σ(fᵢ²/mᵢ) gösterilir. %95 yalnız inceleme hedefidir. Tam uzay paydasında kısıt etkisi ve mod kesmesi birlikte görülür. Kısıtlı uzay karşılaştırması, rijitlik, modal yakınsama, A1 ve yönetmelik kabulü açık. Tasarım aktarımı kapalı.
+
+## v97 · BA09 açık
+
+Kat kütlesiyle ±%5 dışmerkezlik → Modal yük temsili. Pozitif kütleli tüm doğrultularda M^(-1/2)f vektörü M^(1/2)T sütun uzayına izdüşürülür. Tam yük normunun karesi üzerinden temsil edilen, kısıtların dışladığı ve izin verilen ancak seçili modların kapsamadığı paylar gösterilir. Ayrıca yalnız izin verilen pay içindeki temsil hesaplanır. Sayısal denetimler başarısızsa ayrım gösterilmez. Bu oranlar yanıt hatasını ölçmez. Mod yakınsaması, rijit diyafram ve A1 kabulü açık. Tasarım aktarımı kapalı.
+
+## v98 · BA09 açık
+
+Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik → Burulma için mod sayısını karşılaştır. Seçilen yönde mevcut gruptan başlayarak 4, 8, 16 mod sırasıyla denenir. Aynı kat, eleman, uç ve işaretin öteleme farkı iki büyüklüğün maksimumuna bölünür. Üç yük için kısıtlı uzayda %95 temsil ve son adımda en çok %1 değişim deney hedefidir. İkinci adım yoksa yakınsama doğrulanmaz. Sonuçlar ana çözüme aktarılmaz. Yönetmelik kabulü ve A1 açık.
+
+## v99 · BA09 açık
+
+Burulma için mod sayısını karşılaştır → 4, 8, 16, 24 ve 32 mod. 24 ve 32 yalnız karşılaştırmada etkin. Ana çözüm 16 ile sınırlı. Son iki çözümde kritik uç çifti değişirse hedef sağlanmış sayılmaz. Aynı çiftlerde hareket farkı ve tekil uçlarda öteleme değişimi en çok %1, izin verilen üç yükün temsili en az %95 deney hedefidir. W2 modelinde 32 modla saf ek moment X %7,75 ve Y %29,28. Yakınsama ve A1 kararı açık. Tasarım aktarımı kapalı.
+
+[MiniCad v99 kaynakları](MiniCad-v99/README.md) · [Test kayıtları](MiniCad-v99/plan/G01.md)
