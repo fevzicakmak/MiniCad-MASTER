@@ -916,3 +916,37 @@ Analiz → 3B → Radye → Modal analiz · İlk 6 mod. Aktif modelde brüt kesi
 Analiz → 3B → Radye → Modal analiz · Otomatik. X ve Y yatay etkin kütle paylarını ayrı ayrı inceleyin. Ön inceleme hedefi her iki yönde %95. İlk geçen 4, 8 veya 16 modluk grup gösterilir. Serbestlik sayısı daha düşükse arama o sayıda durur. Sınırda hedef eksikse uyarı verilir. Payda radye ve kısıtlı düğümler dahil brüt yönsel kütledir. Bu seçim asgari mod sayısını veya yönetmelik yeterliliğini kanıtlamaz. Spektrum, yakın modlar, modal birleştirme ve mühendis kabulü açık.
 
 [MiniCad v85 kaynakları](MiniCad-v85/README.md) · [Test kayıtları](MiniCad-v85/plan/G01.md)
+
+## v86 · BA07 açık
+
+Analiz → 3B → Radye → Modal analiz · Otomatik → Yatay elastik spektrum. X/Y ön hedefi sağlanınca Ss, S1 ve ZA–ZE girilir. %5 sönüm, brüt kesit ve sabit temasla radye dahil toplam atalet, mod katkıları ve en büyük düğüm ötelemesi gösterilir. Herhangi iki modun küçük/büyük periyot oranı ≥0,8 ise SRSS gizlenir. Manuel harita verileri, normatif kapsam, mod yeterliliği ve bağımsız mühendis kabulü doğrulanmadı. Azaltma, taban kesmesi ölçekleme, dışmerkezlik, eleman kuvveti ve işaretli birleşimler açık. Tasarım aktarımı kapalı.
+
+## v87 · BA07 açık
+
+Analiz → 3B → Radye → Modal analiz · Otomatik → Yatay elastik spektrum → Spektrumu hesapla → Azaltılmış spektrum ve taban kesmesi. R, D, I elle girilir. Seçilen yönde Ra, SaR ve radye dahil azaltılmış atalet gösterilir. Ayrı referans hesabında kütle, periyot, modal taban kesmesi ve düzensizlik kararı dışarıdan sağlanır. Ölçek uygulanmaz. Otomatik taban kesmesi çıkarımı, katsayı seçimi, periyot sınırı, düzensizlik kontrolü, normatif ve mühendis kabulü açık. Tasarım aktarımı kapalı.
+
+## v88 · BA07 açık
+
+Azaltılmış spektrumu hesapla → Radye kotu üstü kesme. Tek radye kotu düşey yayların UZ numaralarıyla bulunur. Kotun 1 µm üzerinde kalan düğümlerin işaretli modal ataletleri her modda toplanır ve CQC uygulanır. Aynı kottaki tüm düğüm kütleleri dışarıda kalır. Denge kontrolü tüm modelle yapılır. Temel ve üstyapı ortak kot kütle tahsisi, bağımsız eleman uç kuvvetleri, yönetmelik tabanı ve ölçek aktarımı açık. Kesin tasarım kapalı.
+
+## v89 · BA07 açık
+
+Azaltılmış spektrum → Radye kotu üstü kesme → Yay tepkisi ile denge. Yatay yay kuvvetlerinden taban kotu ataleti işaretli olarak çıkarılır ve üst düğüm ataleti ile mod bazında karşılaştırılır. Aynı modal çözüm kullanılır. Çerçeve tabanındaki eleman uçları ve ara kot ataleti ayrı gösterilir. Kısıt kuvvetlerinin bağımsız ayrıştırılması, perde doğrulaması ve normatif taban kesmesi açık. Tasarım aktarımı kapalı.
+
+## v90 · BA07 açık
+
+Azaltılmış spektrum → Kesit dengesi → Mod bazında kısıt ve denge farkı. Bağımlı serbestliklerde λMφ − Kφ ve aktif temas katkısıyla net kısıt etkisi hesaplanır. Serbest koordinatlarda sanal iş dengesi denetlenir. Yatay yay, taban ataleti ve eleman kesiti farkları mod bazında karşılaştırılır. Tekil bağ dayanımı, çok katlı perde ve normatif taban kesmesi doğrulanmadı. Tasarım aktarımı kapalı.
+
+## v91 · BA07 ve BA09 açık
+
+Analiz → 3B → Radye → Modal analiz · Katlar arası perde deneyi. Uyumlu perde çiftlerinde süreklilik, kısıt rankı ve rijit hareket kontrol edilir. Otomatik modal analiz veya perde deneyinde yatay elastik spektrumdan sonra azaltılmış spektrumu hesaplayın. Denge denetimleri geçerse kolon uçlarında işaretli mod farklarının CQC bileşkesi mm ve Δ/h binde olarak görünür. Kat özetinde en büyük kolon oranı yer alır. Ölçekleme, etkin ötelenme, perde uçları, burulma, ikinci mertebe ve normatif uygunluk açık. Kesin tasarıma aktarılmaz.
+
+## v92 · BA09 açık
+
+Analiz → 3B → Radye → Modal analiz → Yatay elastik spektrum → Azaltılmış spektrumu hesapla → Perde uçlarında göreli öteleme. Katlar arası uyumlu perdelerde perde deneyini seçin. Denge sağlandığında perde orta yüzeyinin A ve B uçlarında işaretli üst-alt farklar CQC ile birleştirilir. Kat başlığı en yüksek perde Δ/h oranını gösterir. Ayrıntılarda X, Y, yükseklik, mm ve binde oranı bulunur. Sonuçlar azaltılmış ve ölçeklenmemiştir. A1, etkin ötelenme, λ ve ikinci mertebe açık. Tasarım aktarımı kapalı.
+
+## v93 · BA09 açık
+
+Azaltılmış spektrumu hesapla → Burulma ön incelemesi. Denge sağlandığında aynı kat kotundaki kolon ve perde uçları yük yönüne dik koordinata göre gruplanır. İki en dış taşıyıcı hattında en büyük CQC genliği seçilir. Tepe oranı genlik karşılaştırmasıdır. Fark ve ortalama işaretli modal değerlerden ayrı birleştirilir. İç noktada daha büyük hareket varsa gösterilir. Ek dışmerkezlik, diyafram kapsamı, bodrum geçişi ve normatif A1 kararı açık. Tasarıma aktarılmaz.
+
+[MiniCad v93 kaynakları](MiniCad-v93/README.md) · [Test kayıtları](MiniCad-v93/plan/G01.md)
