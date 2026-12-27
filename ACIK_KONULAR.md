@@ -920,3 +920,19 @@ Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik → Burulma için
 Burulma için mod sayısını karşılaştır → 4, 8, 16, 24 ve 32 mod. 24 ve 32 yalnız karşılaştırmada etkin. Ana çözüm 16 ile sınırlı. Son iki çözümde kritik uç çifti değişirse hedef sağlanmış sayılmaz. Aynı çiftlerde hareket farkı ve tekil uçlarda öteleme değişimi en çok %1, izin verilen üç yükün temsili en az %95 deney hedefidir. W2 modelinde 32 modla saf ek moment X %7,75 ve Y %29,28. Yakınsama ve A1 kararı açık. Tasarım aktarımı kapalı.
 
 [MiniCad v99 kaynakları](MiniCad-v99/README.md) · [Test kayıtları](MiniCad-v99/plan/G01.md)
+
+## v100 · BA09 açık
+
+Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik → Ek moment için Ritz analizi. Yatay ek kuvvet çiftine özgü 8, 16 ve 32 vektörle kısıtlı yük temsili, özçift artıkları ve beş frekansta normalize skaler harmonik esneklik karşılaştırılır. C = (1/s) M deney sönümü kullanılır. W2 iki katlı örnekte 32 vektör X %85,28 ve Y %89,36. Yakınsamamış vektörler de izdüşüme dahildir. Ana modal çözüm, spektrum, eleman tasarımı ve A1 kararına aktarılmaz.
+
+## v101 · BA09 açık
+
+Kat kütlesiyle ±%5 dışmerkezlik → Ritz ile kat ötelemelerini karşılaştır. Girilen spektrum, R, D ve I ile her işaret için ayrı toplam yük ve ayrı Ritz uzayı kullanılır. Katlarda en büyük kolon veya perde uç farkı ve ayrıntılar mm olarak gösterilir. 8/16/32/42 vektörde kısıtlı toplam yük temsili ≥%95 ve her uçta değişim ≤%1 koşulları iki ardışık artışta aranır. Deney hedefleri yönetmelik kabulü sağlamaz. Saf moment yeterliliği, diyafram, ölçek, A1 ve tasarım aktarımı açık.
+
+## v102 · BA09 açık
+
+Ritz ile kat ötelemelerini karşılaştır → Kat uçları ve komşu katlar. Kararlı her ±%5 durumu ayrı incelenir. Enine iki taşıyıcı uçtaki en büyük CQC genliklerinin ortalaması, uç maksimumunun ortalamaya oranı ve ortalamanın kat yüksekliğine bölümü (‰) kullanılır. Son büyüklük bitişik alt ve üst katla ayrı karşılaştırılır. İç tepe uyarılır. Kopuk kat, sıfır kot geçişi veya sıfıra yakın paydada ilgili komşu oranı verilmez. Sıfır kot gerçek bodrum sınırını belirlemez. Eşzamanlılık, diyafram ve yönetmelik kapsamı doğrulanmadı. A1/B2 kararı ve tasarım aktarımı kapalı.
+
+v102 dağıtım düzeltmesi · İlk worker testi sözdizimi hatası verdi. Yatay Ritz eklemesi UTF-16 konumları hesaplanmadan önceye alındı. Derleme artık dağıtım HTML içinden yeniden kurulan arka plan motorunu kaynakla karşılaştırıyor. Düğüm aktarımı tekrar geçti.
+
+[MiniCad v102 kaynakları](MiniCad-v102/README.md) · [Test kayıtları](MiniCad-v102/plan/G01.md)
