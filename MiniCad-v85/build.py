@@ -1,0 +1,71 @@
+from pathlib import Path
+s=Path('original.html').read_text()
+def edit(a,b):
+ global s
+ assert a in s,a
+ s=s.replace(a,b,1)
+edit('const {floorIndex,start,end,dimensions,beamKind=',"const {wall=false,floorIndex,start,end,dimensions,beamKind=")
+edit('columns=[],junctions=[]','columns=[],junctions=[],overhead=[]')
+edit('columns.push({interval',"""if(wall){
+     const signed=poly.map(p=>cross(u,sub(p,start)));
+     if(Math.min(...signed)>=-EPS||Math.max(...signed)<=EPS)continue;
+     covered.push(interval);interval.forEach(add);continue;
+    }
+    columns.push({interval""")
+edit("if(h-f.h<=-d.h+EPS)","if(!wall&&h-f.h<=-d.h+EPS)")
+edit("if(Math.abs(den)>PARALLEL){\n     const t=cross(q,vUnit)", """if(wall&&e.type==='Kiriş'&&d.wallHeight<f.h-e.h-EPS)continue;
+    if(Math.abs(den)>PARALLEL){
+     const t=cross(q,vUnit)""")
+edit("covered.push([lo,hi]);add(lo);add(hi);","""if(wall){
+       need(f.h>e.h&&d.wallHeight<=f.h+EPS,'Kiriş alt kotunu ve perde yüksekliğini kontrol edin.');
+       const g=e.beamGrip??e.w/2;
+       const side=dot(u,vUnit)>0?g:e.w-g;
+       need(Math.min(side,beamGrip)+Math.min(e.w-side,d.w-beamGrip)>EPS,'Kiriş ve perde genişlikleri temas etmiyor.');
+       overhead.push({lo,hi,h:f.h-e.h});
+      }else covered.push([lo,hi]);
+      add(lo);add(hi);""")
+edit("need(spans.length,'Seçilen hat zaten mevcut kirişlerle kaplı.');","""need(spans.length,wall?'Perde için kolon dışında açıklık kalmadı.':'Seçilen hat zaten mevcut kirişlerle kaplı.');
+  const {candidate,nodes,inserted,target}=encodePoints(m,floorIndex,[...new Set(spans.flat())],at);""")
+i=s.index('  const candidate=copy(m),required=')
+j=s.index('  const ids=new Set(candidate',i)
+part=s[i:j].replace('required=[...new Set(spans.flat())],','')
+s=s[:i]+s[j:]
+edit(' return {plan,point,columnFootprint};',""" function encodePoints(m,floorIndex,required,at){const f=m.floors[floorIndex];
+"""+part+"""  return {candidate,nodes,inserted,target};
+ }
+ return {plan,point,columnFootprint,encodePoints};""")
+edit("let i=1;while(names.has('K'+i))i++;const name='K'+i;", "const prefix=wall?'P':'K';let i=1;while(names.has(prefix+i))i++;const name=prefix+i;")
+edit("if(beamKind!=='auto')e.beamKind=beamKind;", """if(wall){
+    e.type='Perde';
+    const mid=(lo+hi)/2;
+    e.wallHeight=Math.min(d.wallHeight,...overhead.filter(r=>mid>=r.lo&&mid<=r.hi).map(r=>r.h));
+   }else if(beamKind!=='auto')e.beamKind=beamKind;""")
+edit("if(!change(()=>F().e.push(created)))return;", """if(tool==='Perde')return createWallChain(a,b,d);
+if(!change(()=>F().e.push(created)))return;""")
+edit("Perde için iki düğüm seçin; gövdesini grid ile kaydırın veya Taşı modunda başka düğümlere taşıyın.","İki düğüm seçin. Perde birleşimlerde bölünür, kolon yüzlerinde ve aynı hattaki kiriş altında kesilir.")
+edit("need(lo.every(x=>x<=EPS)&&hi.every(x=>x>=-EPS),'Mevcut referans düğümü kesit dışında kalamaz; önce düğümü düzenleyin.');","""if(lo[i]>EPS||hi[i]<-EPS){
+    need(e.type==='Kolon','Referans düğümü kesit dışında kalamaz.');
+    const dir=i?v:u;
+    wanted=[[a[0]+dir[0]*cut,a[1]+dir[1]*cut]];
+    newEndpoint='a';lo[i]-=cut;hi[i]-=cut;
+   }""")
+edit('return {plan,supports};','return {plan,supports,encode};')
+edit("b.dataset.trimOpen=''","""b.dataset.trimOpen='';
+if(picked.type==='Perde')btn('Mesnet kontrolü',()=>wallContactReport(picked));
+if(!isRadye(picked))btn('Hizala / Açı',()=>openAlignment(picked.id))""")
+edit("function openAxisTrim(elementId){",Path('edit.js').read_text()+"\nfunction openAxisTrim(elementId,pickedAxis){")
+edit("const l=make('label','Kesim aksı ", """make('button','Planda aksa dokun',root).onclick=()=>pickDrawingAxis(ax=>openAxisTrim(elementId,ax));
+ const l=make('label','Kesim aksı """)
+edit("fn();validateProject(M,true);","fn();checkWallChanges(before,M);validateProject(M,true);")
+edit(" refresh();\n}\n\n/* MINICAD_AXIS_TRIM_END */", " if(pickedAxis)axSelect.value=String(available.findIndex(a=>a.k===pickedAxis.k&&a.i===pickedAxis.i));\n refresh();\n}\n\n/* MINICAD_AXIS_TRIM_END */")
+exec(Path('polygon.py').read_text())
+exec(Path('rotate.py').read_text())
+exec(Path('walls.py').read_text())
+exec(Path('profile.py').read_text())
+exec(Path('axis-rule.py').read_text())
+exec(Path('gestures.py').read_text())
+exec(Path('splash.py').read_text())
+exec(Path('beam-physical.py').read_text())
+exec(Path('stations.py').read_text())
+exec(Path('worker-build.py').read_text())
+Path('minicad/index.html').write_text(s)

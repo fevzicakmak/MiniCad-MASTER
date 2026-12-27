@@ -758,3 +758,33 @@ Analiz → 3B → Radye → Yükleri önceden kontrol et. Form alanları ve yük
 Analiz → 3B → Radye → Radye taslağını kaydet / Taslağı geri yükle. Tarayıcıda aynı proje ve tam model sürümü başına bir kayıt. Form değerleri, tekil yük seçimleri ve aktarılan alanların kaynak türü tutulur. Onay ve sonuçlar tutulmaz. İlk düzenlemeye kadar geri yükleme geri alınabilir. Site verileri silindiğinde taslak kaybolur. Proje dosyasına aktarım ve cihazlar arası eşitleme yoktur.
 
 [MiniCad v78 kaynakları](MiniCad-v78/README.md) · [Test kayıtları](MiniCad-v78/plan/G01.md)
+
+## v79 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Radye birleşim karşılaştırması. İki geçerli sonuç aynı ağda eşleştirilir. Tepki, tepe basıncı, en büyük oturma ve ayrılan düğümlerin alan payı gösterilir. Tepe düğümleri seçilebilir. Ayrı yük durumlarına ortak uygunluk kararı verilmez. Fiziksel cihaz ve kesin tasarım doğrulaması açık.
+
+## v80 · G01 ve G02 açık
+
+Analiz → 3B → Radye → 3B çöz ve çubuk kuvvetlerini incele. Aynı deneysel tek radye ve döşeme koşulları geçerlidir. Perde sürekliliği için ayrı perdeli aktarım seçeneği kullanılır. İki düşey birleşim, yerel kesit kuvvetleri ve parça diyagramları. Deprem, kesit tasarımı ve nihai rapor kilitli.
+
+## v81 · G01 ve G02 açık
+
+Analiz → 3B → Radye → 3B çöz ve çubuk kuvvetlerini incele → 3B çerçeve. Yatay sürükleme, parça seçimi, gerçek ve otomatik ölçekli ötelenmeler, yerel kuvvet diyagramı. Yalnız kiriş ve kolonlar gösterilir. Ötelenme parça başına 21 noktada uç değerlerden enterpole edilir. Kesin sehim, deprem ve tasarım doğrulaması açık.
+
+## v82 · G01 ve G02 açık
+
+Analiz → 3B → Radye → 3B çerçeve → Kabuk görünümü. Deplasman modunda aynı ölçekte kiriş, kolon, perde ve döşeme. Tek yüzey seçimi ve görünür yüzeylerde en büyük düğüm ötelenmesinin global bileşenleri. Üçgenler düğüm konumlarını birleştirir. Temel kabuğu, gerilme hesabı ve kesin sehim kontrolü bu görünümün dışında.
+
+## v83 · G02 açık
+
+Analiz → 3B → Radye → çubuk kuvvetleri veya perdeli aktarım → Döşeme ve perde kuvvet haritası. Yüzey başına düzlemde ortak eksenler, N11/N22/N12, M11/M22/M12, Q1/Q2. Üç Gauss noktası ortalaması, işaretli renk ölçeği ve değer inceleme. Yerel tepe, yakınsama, deprem ve nihai tasarım doğrulaması açık.
+
+## v84 · BA07 açık
+
+Analiz → 3B → Radye → Modal analiz · İlk 6 mod. Aktif modelde brüt kesit, radye dahil toplu kütle ve G + ψQ ön yükünde sabit temas ile periyot, frekans, etkin kütle payları ve hareketli mod görünümü. Altı mod yalnız ön inceleme içindir. Otomatik mod sayısı, bağımsız ağ doğrulaması, spektrum, modal birleştirme ve normatif kabul açık. Kesin tasarıma aktarım yok.
+
+## v85 · BA07 açık
+
+Analiz → 3B → Radye → Modal analiz · Otomatik. X ve Y yatay etkin kütle paylarını ayrı ayrı inceleyin. Ön inceleme hedefi her iki yönde %95. İlk geçen 4, 8 veya 16 modluk grup gösterilir. Serbestlik sayısı daha düşükse arama o sayıda durur. Sınırda hedef eksikse uyarı verilir. Payda radye ve kısıtlı düğümler dahil brüt yönsel kütledir. Bu seçim asgari mod sayısını veya yönetmelik yeterliliğini kanıtlamaz. Spektrum, yakın modlar, modal birleştirme ve mühendis kabulü açık.
+
+[MiniCad v85 kaynakları](MiniCad-v85/README.md) · [Test kayıtları](MiniCad-v85/plan/G01.md)
