@@ -936,3 +936,37 @@ Ritz ile kat ötelemelerini karşılaştır → Kat uçları ve komşu katlar. K
 v102 dağıtım düzeltmesi · İlk worker testi sözdizimi hatası verdi. Yatay Ritz eklemesi UTF-16 konumları hesaplanmadan önceye alındı. Derleme artık dağıtım HTML içinden yeniden kurulan arka plan motorunu kaynakla karşılaştırıyor. Düğüm aktarımı tekrar geçti.
 
 [MiniCad v102 kaynakları](MiniCad-v102/README.md) · [Test kayıtları](MiniCad-v102/plan/G01.md)
+
+## v103 · BA09 açık
+
+Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik → X ve Y kat ötelemelerini özetle. Aynı spektrum, R, D ve I ile yönlere özel kuvvet ve uç listeleri oluşturulur. Her katta kolon ve perde uçlarının en büyük göreli ötelemesi kat yüksekliğine bölünür. Yönler ayrı gösterilir. Dört kararlı durum gerekir. Çubukların ölçeği en büyük gözlenen orandır. Yönlere özel katsayı, taban ölçeklemesi, diyafram ve mevzuat doğrulaması açık. Tasarıma aktarılmaz.
+
+## v104 · BA09 açık
+
+Azaltılmış spektrum ve taban kesmesi → Katsayı kullanımı → X ve Y ayrı. İlk R ve D alanları X içindir. Y kendi değerlerini kullanır. I ve spektrum ortaktır. Referans ölçeğini hesapla düğmesi, seçilen yönde girilen modal taban kesmesi için hedef γE × Ve ve ölçek sonrasındaki değeri gösterir. Yön değişince referanslar temizlenir. Referans seçimi ve düzensizlik kararı kullanıcıya aittir. Modele, Ritz sonuçlarına veya tasarıma otomatik aktarım yoktur. Yönetmelik teyidi açık.
+
+## v105 · BA09 açık
+
+Azaltılmış spektrum ve taban kesmesi → Radye üstü kesmeyi hedefle karşılaştır. Aynı yön ve kesite ait referans kütle, periyot ve düzensizlik kararı gerekir. Modal taban kesmesi alanı kullanılmaz. Aktif modelin radye üstü CQC kesmesi, yay ve kısıt dengesi kontrolünden sonra hedefle karşılaştırılır. Her işaretli mod katkısı max(1, hedef / kesme) ile önizlemede çarpılır ve yeniden CQC ile birleştirilir. Radye kotundaki düğüm kütleleri dışarıda. Referans uyumu ve normatif taban tanımı doğrulanmadı. Modele ve tasarıma aktarılmaz.
+
+## v106 · BA09 açık
+
+Azaltılmış spektrumu hesapla → Kat kesmeleri. İlk kesit radye kotunda, sonraki kesitler bir önceki döşemenin üst kotunda. Kesit üzerindeki düğümlerin işaretli modal ataletleri ara kotlar dahil toplanır. Kesit düzlemindeki düğümler hariçtir. CQC toplamdan sonra uygulanır. Radye üstü kesmeyi hedefle karşılaştır → Ölçekli kat kesmeleri aynı katsayıyla deneysel önizleme sağlar. Grafik her listede kendi en büyük değerine göre çizilir. Üst kat eleman uç dengesi, diyafram ve mevzuat teyidi açık. Tasarıma aktarılmaz.
+
+## v107 · BA09 açık
+
+Kat kesmeleri → Kat ayrıntısı → Modal denge ayrıntıları. Her modda ölçeksiz kesme, kesiti geçen elemanların üst düğüm kuvvetleri, kısıt etkileri ve varsa tabandaki ara kot ataleti toplamıyla karşılaştırılır. Farkın mutlak değeri 1e-5 × max(1 kN, |kesme|) ile sınanır. Bu sayısal tolerans yönetmelik sınırı değildir. Kolon ve perde CQC değerleri ayrı gösterilir. Toplam CQC işaretli modal toplamdan hesaplanır. Bağımsız mühendislik doğrulaması ve tasarım aktarımı açık.
+
+## v108 · BA09 açık
+
+Azaltılmış spektrumu hesapla → Kiriş ve kolon uç kuvvetleri → Parça → Mod. Yerel N, Vy, Vz, T, My ve Mz başlangıç ve bitiş kesitlerinde sunulur. Modal yer değiştirmeler φ Γ SaR g / λ ile hesaplanır. Kiriş ve kolon parçasının elastik düğüm kuvvetleri yerel ve global matrislerle karşılaştırılır. Kesit işareti ilk uçta ters çevrilir. CQC genlikleri eşzamanlı değildir. Ek dışmerkezlik, ölçek, işaretli yük birleşimi ve tasarım aktarımı kapsam dışı.
+
+## v109 · BA09 açık
+
+Azaltılmış spektrumu hesapla → X ve Y · Uç kuvveti zarfları. İki yönde radye kesit dengesi aranır. Her kiriş ve kolon parçasının iki ucunda N, Vy, Vz, T, My ve Mz için ayrı ayrı ±X ±0,30Y ile ±0,30X ±Y adayları gösterilir. Bileşen bazında en büyük genlik, uç ve yön ailesi belirtilir. Eşitlikte ilk uç ve eşit uç sayısı gösterilir. CQC genliklerinden eşzamanlı işaretli kuvvet takımı türetilmez. G/Q, düşey deprem, ölçek, ek dışmerkezlik, yönetmelik teyidi ve tasarım aktarımı açık.
+
+## v110 · BA09 açık
+
+Azaltılmış spektrumu hesapla → G + Q ve yatay deprem → Parça → Bileşen. Modal modelin aynı sisteminde G+Q tek yük durumu olarak çözülür. Temas durumu, yay rijitliği, kesit konumu, parça ve eksenler denetlenir. Modal ön yükten farklı temas veya deprem genliğinde temas değişimi riski birleşimi engeller. İşaretli statik kesite iki yatay yönün %100/%30 skaler zarfı eklenir. Bileşenler eşzamanlı değildir. Düşey deprem, ölçek, dışmerkezlik, diğer birleşimler, mevzuat teyidi ve tasarım aktarımı açık.
+
+[MiniCad v110 kaynakları](MiniCad-v110/README.md) · [Test kayıtları](MiniCad-v110/plan/G01.md)
