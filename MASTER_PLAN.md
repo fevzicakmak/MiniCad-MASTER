@@ -1024,3 +1024,9 @@ Azaltılmış spektrumu hesapla → X ve Y · Uç kuvveti zarfları. İki yönde
 Azaltılmış spektrumu hesapla → G + Q ve yatay deprem → Parça → Bileşen. Modal modelin aynı sisteminde G+Q tek yük durumu olarak çözülür. Temas durumu, yay rijitliği, kesit konumu, parça ve eksenler denetlenir. Modal ön yükten farklı temas veya deprem genliğinde temas değişimi riski birleşimi engeller. İşaretli statik kesite iki yatay yönün %100/%30 skaler zarfı eklenir. Bileşenler eşzamanlı değildir. Düşey deprem, ölçek, dışmerkezlik, diğer birleşimler, mevzuat teyidi ve tasarım aktarımı açık.
 
 [MiniCad v110 kaynakları](MiniCad-v110/README.md) · [Test kayıtları](MiniCad-v110/plan/G01.md)
+
+## MiniCad v111–116 · BA07 açık
+
+Kritik sonuçlar, katlar ve yük durumları için incelemeler, modal rapor ve kat kütlesi karşılaştırmaları, perdesiz çerçevelerde brüt ve etkin kesit periyotları eklendi. v116 için 41 test dosyası geçti, 26 dosya çalıştırılmadı. Etkin kesitle kuvvet geri hesabı, bağımsız model doğrulaması ve tasarım kabulü açık.
+
+[Uygulama](MiniCad-v116/minicad/index.html) · [Kaynaklar](MiniCad-v116/README.md) · [Ayrıntılar](MiniCad-v116/MASTER_PLAN.md) · [Test kayıtları](MiniCad-v116/plan/G01.md)

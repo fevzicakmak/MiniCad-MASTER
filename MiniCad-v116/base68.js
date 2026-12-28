@@ -1,0 +1,3118 @@
+
+function actions68(a,c,raw,split=false){
+ if(!live65d.current(a,raw)||!a.liveSolved||a.realDesignAllowed!==false||!a.solutions.includes(c)||c.status!=='EXPERIMENT_SOLVED')throw Error('Güncel 3B çözüm gerekli.');
+ const data=amBuild(),raft=data.foundations[0],audit=a.audit;
+ if(data.foundations.length!==1||audit.raftMesh68.length!==1)throw Error('Tek radye gerekli.');
+ const bottom=data.elements.filter(e=>e.floor===0&&['Kolon','Perde'].includes(e.type));
+ const sections=floor18(M,M.floors[0]).supports;
+ if(!bottom.length||bottom.length!==sections.length)throw Error('Taban kesitleri eksik.');
+ const nodes=audit.nodes,react=c.result.constraintReaction;
+ const z0=raft.ring[0][2]/100,h=raft.thickness;
+ const mid=z0-h/200;
+ const sum=Array(6).fill(0),scale=Array(6).fill(0);
+ function accumulate(target,v,arm){
+  const m=load52Cross(arm,v);
+  for(let i=0;i<6;i++){
+   const value=v[i]+(i>=3?m[i-3]:0);
+   target[i]+=value;
+   if(target===sum)scale[i]+=Math.abs(value);
+  }
+ }
+ for(const n of nodes)if(n.element!==raft.element){
+  const v=n.dofs.map(j=>audit.G[j-1]*c.g+audit.Q[j-1]*c.q);
+  accumulate(sum,v,[n.xyzM[0],n.xyzM[1],n.xyzM[2]-mid]);
+ }
+ // A foundation-side DOF must belong to exactly one support coupling.
+ const index=dofIndex58(nodes,react.length),owners=new Map();
+ const parts=new Map(),rows=audit.constraints.map((r,i)=>({...r,id:'MPC:'+i}));
+ const basis=split?integrate67y.basis(react.length,rows):null;
+ const solution=split?integrate67y.solve(basis,react):null;
+ if(split&&!(solution.relativeResidual<=1e-7))throw Error('Kısıt çözümü tutarsız.');
+ for(const [i,row] of rows.entries()){
+  const terms=row.terms.filter(t=>t.coef!==0);
+  const ids=terms.filter(t=>index.get(t.dof).station.element===raft.element);
+  if(!ids.length)continue;
+  const keys=new Set(terms.map(t=>index.get(t.dof).station.element).filter(k=>k!==raft.element));
+  if(!keys.size&&row.kind==='diagnostic-shell-normal-gauge')continue;
+  if(keys.size!==1||!bottom.some(e=>keys.has(e.key)))throw Error('Radye bağı tek mesnete atanamadı.');
+  const key=[...keys][0];
+  if(split&&basis.ambiguous.has(i))throw Error('Radye bağı belirsiz.');
+  for(const {dof,coef} of ids){
+   if(split){
+    if(!parts.has(dof))parts.set(dof,new Map());
+    const m=parts.get(dof);
+    m.set(key,(m.get(key)??0)+solution.representative[i]*coef);
+   }
+   if(!split&&owners.has(dof)&&owners.get(dof)!==key)throw Error('Ortak temel serbestliği ayrıştırılamadı.');
+   owners.set(dof,key);
+  }
+ }
+ for(const n of nodes)if(n.element===raft.element)for(const id of n.dofs)
+  if(!owners.has(id)&&Math.abs(react[id-1])>1e-6)throw Error('Atanmamış radye tepkisi.');
+ for(const [id,m] of parts){
+  const total=[...m.values()].reduce((a,b)=>a+b,0);
+  if(!(Math.abs(total-react[id-1])<=1e-7*Math.max(1,Math.abs(total))))throw Error('Radye düğüm tepkisi tutarsız.');
+ }
+ const points=bottom.map((e,i)=>{
+  const {pieces,name}=sections[i],{A,x,y}=section18(pieces);
+  if(e.name!==name||!data.contacts.some(o=>o.a===e.key&&o.b===raft.element&&o.kind==='foundation-contact')||
+    window.polygonClipping.difference(pieces,[raft.ring.map(p=>p.slice(0,2))]).length)throw Error(name+' · Radye teması eksik.');
+  const ends=nodes.filter(n=>n.element===raft.element&&n.dofs.some(id=>split?parts.get(id)?.has(e.key):owners.get(id)===e.key));
+  if(!ends.length)throw Error(name+' · Radye bağlantısı yok.');
+  const action=Array(6).fill(0);
+  for(const n of ends){
+   const v=n.dofs.map(id=>split?(parts.get(id)?.get(e.key)??0):owners.get(id)===e.key?react[id-1]:0);
+   const arm=[n.xyzM[0],n.xyzM[1],n.xyzM[2]-mid];
+   accumulate(sum,v.map(t=>-t),arm);
+   accumulate(action,v,[arm[0]-x/100,arm[1]-y/100,arm[2]]);
+  }
+  return {name,pieces,A,x:x/100,y:y/100,P:-action[2],Mx:action[3],My:action[4],action};
+ });
+ if(sum.some((v,i)=>!Number.isFinite(v)||Math.abs(v)>1e-6*Math.max(1,scale[i])))throw Error('Taban etkileri dış yüklerle dengede değil. '+sum.map(v=>v.toExponential(2)).join(' '));
+ return {points,sum,raft,h};
+}
+
+function replay68(a,c,raw,split=false){
+ const {points,raft,h,sum}=actions68(a,c,raw,split);
+ const f=a.input.foundations.find(x=>x.key===raft.element);
+ const mat=a.input.elements.find(x=>x.key===raft.element);
+ const nodes=a.audit.nodes.filter(x=>x.element===raft.element);
+ const faces63=a.audit.raftMesh68[0].triangles;
+ const mesh=mesh64({nodes,faces63});
+ const uniform=c.g*(mat.gamma*h/100+mat.g)+c.q*mat.q;
+ const result=plate64(mesh,{E:mat.E,nu:mat.nu,k:f.ks,h},uniform,points,true);
+ check64(mesh,result,uniform,points);
+ if(Math.abs(result.reaction-c.result.totalReactionKN)>1e-6*Math.max(1,Math.abs(result.reaction)))
+  throw Error('Radye ve 3B çözüm toplam tepkileri uyuşmuyor.');
+ return {points,result,uniform,sum};
+}
+
+$('base68').onclick=()=>{
+ managerMode='axisTrim';mgr.hidden=false;mgr.classList.remove('engMode');mgr.replaceChildren();mgr.scrollTop=0;
+ const root=make('section',undefined,mgr);root.style.cssText='display:grid;gap:10px;min-width:0;overflow-wrap:anywhere';
+ const head=make('div',undefined,root);head.className='floorHead';
+ make('h2','3B → Radye',head);
+ make('button','Kapat',head).onclick=()=>mgr.hidden=true;
+ make('small','Deneysel tek radye çözümü. Yalnız bu formdaki yükler ve brüt öz ağırlık kullanılır. Kayıtlı döşeme yüklerini aşağıdaki düğmeyle alabilirsiniz. Kiriş tekil yükleri ayrıca seçilir. Kat noktaları seçilirse yükler döşeme üçgeninin düğümlerine dağıtılır. Geçici girdiler projeye kaydedilmez. Perde aktarımı doğrulanmadı. Tasarım kilitli.',root);
+ const t=live65d.template();
+ if(t.foundations.length!==1){make('p','Tek radye gerekli.',root);return}
+ function input(label,parent=root,value=''){
+  const v=make('input',undefined,make('label',label,parent));
+  v.style.cssText='width:100%;min-width:0;font-size:16px';v.value=value;return v;
+ }
+ const source=input('Malzeme, yük ve zemin verilerinin kaynağı');
+ const fields=['Ortak E (MPa)','Poisson oranı','Birim ağırlık (kN/m³)','Yatak katsayısı (kN/m³)','Toplam Kx (kN/m)','Toplam Ky (kN/m)','Kütle Q katsayısı','Ağ aralığı (cm)'].map((s,i)=>input(s,root,i===7?'100':''));
+ make('small','Her eleman için öz ağırlık hariç düzgün düşey ek yükleri girin. Boş değer kabul edilmez. G ve Q kütleye katılır.',root);
+ const fill=make('button','Kayıtlı döşeme yüklerini al',root);
+ const floorCount=M.floors.reduce((n,f)=>n+(f.vertical30?.points?.length||0),0);
+ const beamCount=M.floors.reduce((n,f)=>n+f.e.filter(e=>e.type==='Kiriş'&&e.beam54?.P>0).length,0);
+ const pointMode=make('select',undefined,root);
+ pointMode.hidden=!beamCount;
+ pointMode.setAttribute('aria-label','Tekil kiriş yükleri');
+ make('option','Tekil kiriş yüklerini dışarıda bırak',pointMode);
+ make('option',beamCount+' tekil kiriş yükünü dahil et',pointMode);
+ const floors=make('select',undefined,root);
+ floors.hidden=!floorCount;
+ floors.setAttribute('aria-label','Kat nokta yükleri');
+ make('option','Kat nokta yüklerini dışarıda bırak',floors);
+ make('option',floorCount+' kat nokta yükünü dahil et',floors);
+ const warning=make('strong',undefined,root);
+ function update74(){
+  const count=(floors.selectedIndex?0:floorCount)+(pointMode.selectedIndex?0:beamCount);
+  warning.textContent=count?'Kapsam dışı tekil yük sayısı '+count+' · Sonuç tüm proje yüklerini içermez.':'';
+ }
+ update74();
+ floors.onchange=pointMode.onchange=()=>{update74();confirm.checked=false;rev++;out.replaceChildren()};
+ const beamFill=make('button','Kayıtlı kiriş yüklerini al',root);
+ const note=make('div','Yalnız boş alanlar doldurulur. Önce ortak birim ağırlığı girin.',root);
+ note.setAttribute('role','status');
+ const grid=make('div',undefined,root);grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
+ const loads=t.elements.map(e=>['G','Q'].map(k=>input(e.label+' '+k+' (kN/'+(e.kind==='line'?'m':'m²')+')',grid)));
+ const confirm=input('Girdileri ve deney kapsamını kontrol ettim');confirm.type='checkbox';confirm.style.width='24px';
+ const pre=make('button','Yükleri önceden kontrol et',root);
+ const go=make('button','3B çöz ve radyeye aktar',root),out=make('div',undefined,root);
+ const read=v=>v.value.trim()?Number(v.value.replace(',','.')):NaN;
+ const fmt=v=>v.toLocaleString('tr-TR',{maximumFractionDigits:5});
+ let rev=0;
+ root.oninput=e=>{if(!out.contains(e.target)){rev++;out.replaceChildren()}};
+ const imported=new Map();
+ const storage=draft78(t),inputs=[source,...fields,...loads.flat()];
+ const bar=make('div',undefined,root);
+ source.parentElement.before(bar);
+ bar.style.cssText='display:grid;gap:6px';
+ const saveDraft=make('button','Radye taslağını kaydet',bar);
+ const loadDraft=make('button','Taslağı geri yükle',bar);
+ const undoDraft=make('button','Geri yüklemeyi geri al',bar);
+ undoDraft.hidden=true;
+ let previous=null;
+ undoDraft.onclick=()=>{
+  if(!previous)return;
+  if(live65d.template().modelHash!==t.modelHash){draftStatus.textContent='Model değişti. Formu yeniden açın.';return}
+  applyDraft(previous);previous=null;undoDraft.hidden=true;
+  draftStatus.textContent='Önceki form değerlerine dönüldü.';
+ };
+ root.addEventListener('input',e=>{
+  if(out.contains(e.target)||e.target===confirm)return;
+  previous=null;undoDraft.hidden=true;
+  draftStatus.textContent='Form değişti. Taslak kendiliğinden güncellenmez.';
+ });
+ const draftStatus=make('small','Bu tarayıcıda aynı proje ve model için tek taslak saklanır. Onay ve sonuçlar kaydedilmez.',bar);
+ draftStatus.setAttribute('role','status');
+ function capture(){
+  return {values:inputs.map(x=>x.value),origins:loads.flat().map(x=>imported.has(x)?imported.get(x).beam?'beam':'slab':'manual'),floor:floors.selectedIndex===1,beam:pointMode.selectedIndex===1};
+ }
+ function applyDraft(d){
+  inputs.forEach((x,i)=>x.value=d.values[i]);
+  floors.selectedIndex=Number(d.floor);pointMode.selectedIndex=Number(d.beam);
+  imported.clear();
+  d.origins.forEach((origin,j)=>{
+   if(origin==='manual')return;
+   const i=Math.floor(j/2),k=j%2,x=loads[i][k];
+   imported.set(x,{i,k,value:read(x),beam:origin==='beam'});
+  });
+  update74();rev++;out.replaceChildren();confirm.checked=false;
+  note.textContent='Yükleri ve kaynak bilgilerini yeniden kontrol edin.';
+ }
+ saveDraft.onclick=()=>{
+  try{
+   const d=capture();
+   storage.save(d.values,d.origins,d.floor,d.beam);
+   draftStatus.textContent='Taslak bu tarayıcıya kaydedildi. Yeni kayıt önceki taslağın yerini alır.';
+  }catch(e){draftStatus.textContent='Taslak kaydedilemedi. '+e.message}
+ };
+ loadDraft.onclick=()=>{
+  try{
+   const d=storage.read();
+   if(!d){draftStatus.textContent='Bu proje ve model için kayıtlı taslak yok.';return}
+   previous=capture();applyDraft(d);undoDraft.hidden=false;
+   draftStatus.textContent='Taslak yüklendi. Hesap için yeniden onaylayın.';
+  }catch(e){draftStatus.textContent='Taslak yüklenemedi. '+e.message}
+ };
+ fill.onclick=beamFill.onclick=event=>{
+  const beam=event.currentTarget===beamFill;
+  try{
+   const rows=beam?beams73(t,pointMode.selectedIndex===1):slabs72(t,read(fields[2]));
+   note.replaceChildren();
+   if(!rows.length){note.textContent=beam?'Kayıtlı yayılı kiriş yükü yok.':'Kayıtlı döşeme yükü yok.';return}
+   let count=0;
+   for(const {i,label,g,q} of rows){
+    const status=[g,q].map((value,k)=>{
+     const input=loads[i][k],key=k?'Q':'G';
+     if(beam&&!value)return key+' için kayıt yok';
+     if(value===null)return 'G elle kontrol edilmeli, öz ağırlık ayrılmamış';
+     if(input.value.trim())return key+' korundu';
+     input.value=String(value);
+     imported.set(input,{i,k,value,beam});
+     count++;
+     return key+' alındı';
+    });
+    make('div',label+' · '+status.join(' · '),note);
+   }
+   if(count){previous=null;undoDraft.hidden=true;draftStatus.textContent="Yükler değişti. Taslağı yeniden kaydedebilirsiniz.";rev++;out.replaceChildren();confirm.checked=false}
+  }catch(err){note.textContent=err.message}
+ };
+ root.addEventListener('input',e=>{
+  if(imported.delete(e.target))note.textContent='Yük elle değiştirildi. Alanları tekrar kontrol edin.';
+ });
+ const check=make('button','Katlar arası perde bağlantısını dene',root);
+ const shared=make('button','Perdeli modeli radyeye aktar · deney',root);
+ const building=make('button','3B çöz ve çubuk kuvvetlerini incele',root);
+ const modal=make('button','Modal analiz · İlk 6 mod',root);
+ const compare116=make('button','Brüt ve etkin kesitleri karşılaştır · Deney',root);
+ const auto=make('button','Modal analiz · Otomatik',root);
+ const walls91=make('button','Modal analiz · Katlar arası perde deneyi',root);
+ go.before(building,auto,compare116,modal,walls91);
+ out.before(check,shared);
+ make('small','Bağlantı deneyi yalnız birleşimleri inceler. Perdeli aktarım ayrıca radye tepkilerini hesaplar.',root);
+ compare116.onclick=walls91.onclick=auto.onclick=modal.onclick=building.onclick=pre.onclick=go.onclick=check.onclick=shared.onclick=async event=>{
+  const wallsRun=event.currentTarget===walls91;
+  const comparing=event.currentTarget===compare116;
+  const automatic=comparing||wallsRun||event.currentTarget===auto;
+  const modalRun=automatic||event.currentTarget===modal;
+  const preview=event.currentTarget===pre;
+  compare116.disabled=walls91.disabled=auto.disabled=modal.disabled=building.disabled=pre.disabled=true;
+  const trial=event.currentTarget===check;
+  const split=event.currentTarget===shared;
+  shared.disabled=check.disabled=true;
+  const token=++rev;
+  go.disabled=true;out.textContent='Aktif proje çözülüyor…';
+  try{
+   await new Promise(done=>setTimeout(done,40));
+   if(token!==rev||!root.isConnected||mgr.hidden)return;
+   const [E,nu,gamma,ks,kx,ky,psi,h]=fields.map(read),src=source.value.trim();
+   if(preview){
+    const errors=issues77(t,src,fields.map(read),loads.map(pair=>pair.map(read)),{floor75:floors.selectedIndex===1,points74:pointMode.selectedIndex===1});
+    if(errors.length){
+     out.replaceChildren();
+     make('strong','Ön kontrol · '+errors.length+' uyarı. Düzeltmek için satıra dokunun.',out);
+     const all=[...fields,...loads.flat()];
+     for(const [msg,id] of errors){
+      const button=make('button',msg,out);
+      button.style.cssText='width:100%;white-space:normal;margin-top:6px';
+      button.onclick=()=>{const target=id===-1?source:all[id];target.focus();target.scrollIntoView({block:'center'})};
+     }
+     return;
+    }
+   }
+   const beamSummary=[];
+   if(imported.size){
+    const rows=[];
+    const types=new Set([...imported.values()].map(v=>v.beam));
+    if(types.has(false))rows.push(...slabs72(t,gamma));
+    if(types.has(true))rows.push(...beams73(t,pointMode.selectedIndex===1));
+    for(const [input,{i,k,value}] of imported){
+     const row=rows.find(r=>r.i===i);
+     if(row?.L)beamSummary.push(row.label+' · '+(k?'Q':'G')+' '+fmt(value)+' kN/m × '+fmt(row.L)+' m = '+fmt(value*row.L)+' kN');
+     if(!row||read(input)!==value||(k?row.q:row.g)!==value)throw Error('Aktarılan yükler değişti. Formu yeniden açın.');
+    }
+   }
+   const usePoints=pointMode.selectedIndex===1;
+   if(usePoints){
+    const pts=points74(amBuild());
+    if(!pts.length||pts.length!==beamCount)throw Error('Tekil yük listesi değişti.');
+    for(const p of pts)beamSummary.push(p.label+' · '+p.kind+' '+fmt(p.P)+' kN · A ucundan '+fmt(p.d)+' m');
+   }
+   const raw={...t,floor75:floors.selectedIndex===1,points74:usePoints,source:src,confirm:confirm.checked,h,psi,
+    elements:t.elements.map((e,i)=>({...e,E,nu,gamma,g:read(loads[i][0]),q:read(loads[i][1]),massG:true,massQ:true,source:src})),
+    foundations:[{...t.foundations[0],ks,kx,ky,source:src}]};
+   if(modalRun){
+    const model=wallsRun?wall91(raw):modal84(raw,comparing);
+    const active=()=>token===rev&&root.isConnected&&!mgr.hidden;
+    const reply=automatic
+     ?await search85(model,active,n=>out.textContent=n+' mod çözülüyor · X ve Y hedefi %95')
+     :await new Promise(resolve=>sparse63eWorker(model.d,6,resolve));
+    if(!active()||!reply)return;
+    if(reply.error)throw Error(reply.error);
+    let gross116;
+    if(comparing){
+     out.textContent='Brüt kesit çözülüyor…';
+     gross116=await search85(modal84(raw),active,()=>{});
+     if(!active()||!gross116)return;
+     if(gross116.error)throw Error(gross116.error);
+    }
+    if(live65d.template().modelHash!==t.modelHash)throw Error('Model değişti. Formu yeniden açın.');
+    const r=reply.result,shape=automatic?reply.shape:shapes84(model,r);
+    out.replaceChildren();
+    make('strong','Doğal titreşim · Ön inceleme',out);
+    if(wallsRun)make('strong','Deneysel perde sürekliliği · '+model.wallPairs+' eşleşme',out);
+    if(comparing){
+     make('strong','Etkin kesit · Çerçeve deneyi',out);
+     make('p','Kiriş EI ×0,35, kolon EI ×0,70. Döşeme zar ve eğilme ×0,25. Radye brüt. Her çözüm kendi G + ψQ temasını kullanır. Tasarıma ve kuvvet hesabına aktarılmaz.',out);
+     make('p','İlk altı periyot · Brüt → etkin. Sıralama mod biçimi eşleşmesi anlamına gelmez.',out);
+     if(!gross116.complete)make('strong','Brüt modelde %95 hedefi sağlanamadı.',out);
+     r.modes.slice(0,6).forEach((m,i)=>{
+      const t=gross116.result.modes[i].periodS;
+      make('p',(i+1)+'. sıra · '+t.toFixed(5)+' → '+m.periodS.toFixed(5)+' s · %'+((m.periodS/t-1)*100).toFixed(2),out);
+     });
+     make('strong','Etkin kesit sonuçları · Büyütülmüş hareket',out);
+    }else make('p','Brüt kesitler ve radye dahil. G + ψQ altında temas sabit tutulur. Hareket görsel olarak büyütülür. Mod sırası ve yeterliliği garanti edilmez. Spektrum ve deprem tasarımı için kullanmayın.',out);
+    if(automatic){
+     if(!comparing&&reply.complete)panel86(out,model,reply,()=>active()&&live65d.template().modelHash===t.modelHash);
+     if(!comparing&&reply.complete)panel115(out,model,reply,()=>active()&&live65d.template().modelHash===t.modelHash);
+     if(!comparing&&reply.complete)panel114(out,model,reply,()=>active()&&live65d.template().modelHash===t.modelHash);
+     make('strong',reply.complete?'X ve Y için %95 hedefine ulaşıldı.':'Mod sınırında %95 hedefine ulaşılamadı. Sonuçlar eksik.',out);
+     for(const step of reply.history){
+      const shares=step.quality.checks.map(({axis,ratio})=>'XY'[axis]+' '+(ratio===null?'—':'%'+(100*ratio).toFixed(3)));
+      make('p',step.requested+' mod · '+shares.join(' · '),out);
+     }
+    }
+    modes63fCanvas(model.g,shape,out,active);
+    const ratios=a=>a.map(x=>x===null?'—':(100*x).toFixed(2)+'%').join(' / ');
+    make('strong','Toplam etkin kütle payı X / Y / Z · '+ratios(r.cumulativeRatio),out);
+    for(const m of r.modes)make('p',m.mode+'. mod · '+m.periodS.toFixed(5)+' s · '+m.frequencyHz.toFixed(3)+' Hz · '+ratios(m.effectiveRatio),out);
+    return;
+   }
+   if(preview){
+    out.replaceChildren();
+    if(!confirm.checked){
+     make('strong','Alanlar dolduruldu. Ağ kontrolü için girdileri onaylayıp ön kontrolü tekrarlayın.',out);
+    }else{
+     const input=live65d.input(raw);
+     const mesh=live65dMesh(input.h,input);
+     if(!mesh.b61.loads.loadVectors.Q.some(v=>v!==0))throw Error('Q yük vektörü boş.');
+     make('strong','Yükler ve ağ kontrol edildi. Statik çözüm yapılmadı.',out);
+    }
+    const rows=ledger76(raw,(i,k)=>imported.has(loads[i][k]));
+    for(const row of rows)if(row.unit==='kN'&&row.state==='Kayıttan')row.state=confirm.checked?'Ağa aktarıldı':'Seçildi · ağ bekliyor';
+    renderRows77(out,rows,fmt,true);
+    return;
+   }
+   if(trial){
+    const test=wallTrial69(raw),reports=wallReport69(test,raw);
+    out.replaceChildren();
+    report76(out,test.a,raw,(i,k)=>imported.has(loads[i][k]),fmt);
+    make('strong','Deneysel perde sürekliliği · '+test.audit.pairs.length+' birleşim',out);
+    make('p','Yalnız eşleşen yüzlerde bağlantı dengesi. Kesit dayanımı doğrulanmadı. Radye aktarımı kapalı.',out);
+    for(const c of reports){
+     make('h4',c.name,out);
+     c.interfaces.forEach((i,j)=>{
+      const pair=test.audit.pairs[j];
+      make('p',i.lowerId+' ↔ '+i.upperId+' · '+fmt(pair.zM)+' m · alt/üst Fz '+fmt(i.lower.force[2])+' / '+fmt(i.upper.force[2])+' kN',out);
+     });
+    }
+    return;
+   }
+   const test=split?wallTrial69(raw):null;
+   if(test)wallReport69(test,raw);
+   const a=test?test.a:live65d.run(raw,()=>{},true);
+   const current=()=>{if(token===rev&&live65d.current(a,raw))return true;out.textContent='Girdiler değişti. Yeniden çözün.';return false};
+   if(!current())return;
+   out.replaceChildren();
+   report76(out,a,raw,(i,k)=>imported.has(loads[i][k]),fmt);
+   if(event.target===building){
+    panel80(out,a,raw,current,fmt);
+    return;
+   }
+   if(split)try{panel80(out,a,raw,current,fmt)}catch(err){make('p',err.message,out)}
+   if(raw.floor75){
+    const list=make('details',undefined,out);
+    make('summary','Aktarılan kat noktaları · '+floorCount,list);
+    for(const f of M.floors)for(const p of f.vertical30?.points??[])
+     make('p',f.name+' · '+p.kind+' '+fmt(p.P)+' kN · X '+fmt(p.x)+' cm · Y '+fmt(p.y)+' cm',list);
+    make('small','Düğüm dağılımı kuvveti ve momenti korur. Yerel gerilme veya zımbalama kontrolü sağlamaz.',list);
+   }
+   if(warning.textContent)make('strong',warning.textContent,out);
+   if(beamSummary.length){
+    const list=make('details',undefined,out);
+    make('summary','Aktarılan kiriş yükleri · '+beamSummary.length,list);
+    for(const line of beamSummary)make('p',line,list);
+   }
+   if(imported.size)make('p','Kayıtlardan kullanılan alan sayısı '+imported.size+' · Beton öz ağırlığı 3B modelde bir kez hesaplandı.',out);
+   if(split)make('strong','Deneysel perde sürekliliği · '+test.audit.pairs.length+' birleşim · Ortak düğüm tepkileri ayrıştırılıyor. Tasarım için kullanmayın.',out);
+   make('p','Tek yönlü yeniden çözüm · Net kesite N, Mx ve My aktarılır. Fx, Fy ve Mz yalnız dengede izlenir. Radye öz ağırlığı ve ek yükleri bir kez eklenir. Üstyapıya geri besleme yoktur.',out);
+   const comparison=make('section',undefined,out),pairs=[];
+   for(const c of a.solutions){
+    const d=make('details',undefined,out);d.open=c===a.solutions[0];
+    make('summary',c.name,d);
+    try{
+     const {points,result,uniform}=replay68(a,c,raw,split);
+     make('strong','Radye tepkisi '+fmt(result.reaction)+' kN',d);
+     make('p','Radye yayılı yükü '+fmt(uniform)+' kPa · En büyük oturma '+fmt(result.peak)+' mm',d);
+     for(const p of points)if(p.P< -1e-6)make('strong',p.name+' · Eksenel çekme var. Bağlantıyı inceleyin.',d);
+     for(const p of points)make('p',p.name+' · N '+fmt(p.P)+' kN · Mx '+fmt(p.Mx)+' · My '+fmt(p.My)+' kN·m',d);
+     if(result.transfers.some(x=>x.bounds[0]< -1e-7))make('strong','Kesitte çekme var. Ankrajı inceleyin.',d);
+     const map=map63(d,result.foundation,result.pressure,fmt,current);
+     pairs.push({name:c.name,result,map});
+    }catch(err){make('p','Aktarım durdu. '+err.message,d)}
+   }
+   try{panel79(comparison,pairs,current,fmt)}
+   catch(e){comparison.textContent='Karşılaştırma yapılamadı. '+e.message}
+  }catch(err){if(token===rev)out.textContent=err.message}
+  finally{compare116.disabled=walls91.disabled=auto.disabled=modal.disabled=building.disabled=pre.disabled=go.disabled=check.disabled=shared.disabled=false}
+ };
+};
+
+function wallTrial69(raw){
+ if(wallContinuity68cEnabled||wallContinuity68eEnabled||wallContinuity68bEnabled||wallRefinement67q!==null)throw Error('Başka bir perde deneyi açık.');
+ const saved=wallContinuity68cAudit;
+ try{
+  wallContinuity68cAudit=null;
+  wallContinuity68cEnabled=true;
+  const a=live65d.run(raw,()=>{},true),audit=wallContinuity68cAudit;
+  if(!audit?.pairs.length||audit.addedRows!==audit.rankAfter-audit.rankBefore||
+     !Number.isFinite(audit.rigidMotionMaxError)||audit.rigidMotionMaxError>1e-7||
+     !a.liveSolved||a.realDesignAllowed!==false||a.solutions.length!==2||
+     !a.solutions.every(c=>c.status==='EXPERIMENT_SOLVED'&&Number.isFinite(c.result.totalReactionKN)))
+    throw Error('Eşleşmiş perde bağlantısı ve iki geçerli yük çözümü gerekli.');
+  return {a,audit};
+ }finally{
+  wallContinuity68cEnabled=false;
+  wallContinuity68cAudit=saved;
+ }
+}
+function wallReport69({a,audit},raw){
+ if(!live65d.current(a,raw))throw Error('Girdiler değişti.');
+ return reference68d.evaluate(a,audit.pairs).cases.map(c=>{
+  if(!(c.relativeResidual<=1e-6)||!c.interfaces.length||c.interfaces.some(i=>i.status!=='MPC_ACTION_REACTION_OK'))
+   throw Error('Kat birleşim kuvvetleri güvenilir biçimde ayrıştırılamadı.');
+  return {name:c.name,interfaces:c.interfaces};
+ });
+}
+
+function slabs72(t,gamma){
+ if(live65d.template().modelHash!==t.modelHash)throw Error('Proje değişti. Formu yeniden açın.');
+ const byKey=new Map(amBuild().elements.map(e=>[e.key,e]));
+ const rows=[];
+ t.elements.forEach(({key,label},i)=>{
+  const info=byKey.get(key);
+  if(info?.type!=='Döşeme')return;
+  const slab=M.floors[info.floor].e[info.sourceIndex],v=slab.gravity29;
+  if(!v)return;
+  const {g,q}=gravity29(slab);
+  if(q>1000||v.include&&g>1000)throw Error(label+' · Yük aralık dışında.');
+  if(v.include&&(!(gamma>=1&&gamma<=40)||gamma!==v.gamma))
+   throw Error(label+' · Ortak birim ağırlık kayıtla eşleşmeli ('+v.gamma+' kN/m³).');
+  rows.push({i,label,g:v.include?g:null,q});
+ });
+ return rows;
+}
+
+function beams73(t,includePoints=false){
+ if(live65d.template().modelHash!==t.modelHash)throw Error('Proje değişti. Formu yeniden açın.');
+ const a=amBuild(),nodes=new Map(a.nodes.map(n=>[n.id,n.xyz]));
+ const rows=[];
+ for(const e of a.elements){
+  if(e.type!=='Kiriş')continue;
+  const b=M.floors[e.floor].e[e.sourceIndex],v=b.beam54;
+  if(v===undefined)continue;
+  const i=t.elements.findIndex(x=>x.key===e.key&&x.kind==='line');
+  if(i<0)throw Error(e.name+' · Kiriş eşleşmedi.');
+  const label=t.elements[i].label;
+  beamLoads54(M,{e:[b]});
+  if(v.P&&!includePoints)throw Error(label+' · Tekil yük var. Önce tekil kiriş yüklerini dahil edin.');
+  if(!v.q)continue;
+  const L=a.members.filter(m=>m.element===e.key).reduce((s,m)=>{
+   const u=nodes.get(m.from),w=nodes.get(m.to);
+   return s+Math.hypot(...u.map((x,j)=>x-w[j]))/100;
+  },0);
+  const [x,y]=pt(b.a,M),[u,w]=pt(b.b,M);
+  if(!(L>0&&Math.abs(L-Math.hypot(x-u,y-w)/100)<1e-7)||v.q>1000)
+   throw Error(label+' · Açıklık veya yük aralığı uyuşmuyor.');
+  rows.push({i,label,L,g:v.qKind==='G'?v.q:0,q:v.qKind==='Q'?v.q:0});
+ }
+ return rows;
+}
+
+function points74(data){
+ const rows=[],nodes=new Map(data.nodes.map(n=>[n.id,n.xyz]));
+ for(const e of data.elements.filter(e=>e.type==='Kiriş')){
+  const b=M.floors[e.floor].e[e.sourceIndex],v=b.beam54;
+  if(!v)continue;
+  beamLoads54(M,{e:[b]});
+  if(!v.P)continue;
+  const A=pt(b.a,M),B=pt(b.b,M),L=Math.hypot(B[0]-A[0],B[1]-A[1]);
+  const parts=data.members.filter(m=>m.element===e.key);
+  const first=nodes.get(parts[0]?.from),last=nodes.get(parts.at(-1)?.to);
+  if(!first||!last||A.some((x,j)=>Math.abs(last[j]-first[j]-(B[j]-x))>1e-5))
+   throw Error(e.name+' · Analitik açıklık uyuşmuyor.');
+  const xyz=first.map((x,j)=>x+(last[j]-x)*v.d*100/L);
+  const dist=(a,b)=>Math.hypot(...a.map((x,j)=>x-b[j]));
+  if(!parts.some(m=>[m.from,m.to].some(id=>dist(nodes.get(id),xyz)<1e-6))){
+   const hit=parts.filter(m=>{
+    const a=nodes.get(m.from),z=nodes.get(m.to);
+    return Math.abs(dist(a,xyz)+dist(xyz,z)-dist(a,z))<1e-6;
+   });
+   if(hit.length!==1)throw Error(e.name+' · Tekil yük konumu belirsiz.');
+   const m=hit[0],id='N'+(data.nodes.length+1);
+   data.nodes.push({id,xyz,elements:[e.key]});
+   data.members.splice(data.members.indexOf(m)+1,0,{...m,id:'M'+(data.members.length+1),from:id});
+   m.to=id;
+  }
+  rows.push({key:e.key,label:e.floorName+' / '+e.name,xyz,d:v.d,P:v.P,kind:v.pKind});
+ }
+ return rows;
+}
+function station74(data,mesh,points,source){
+ const stations=link49Build(data,mesh,true).stations;
+ return points.map(p=>{
+  const found=stations.filter(n=>n.element===p.key&&p.xyz.every((x,j)=>Math.abs(x/100-n.xyzM[j])<1e-8));
+  if(found.length!==1)throw Error(p.label+' · Tekil yük düğümü eşleşmedi.');
+  return {case:p.kind,kind:'point',nodeType:'frame',node:found[0].id,q:[0,0,-p.P],mass:true,source};
+ });
+}
+
+// Linear triangular nodal distribution, coordinates in cm.
+function distribute75({x,y},faces,nodes){
+ const hits=[];
+ for(const ids of faces){
+  const [[a,b],[u,v],[r,s]]=ids.map(id=>nodes.get(id).xyz);
+  const det=(u-a)*(s-b)-(v-b)*(r-a);
+  if(!(Math.abs(det)>1e-10))throw Error('Geçersiz döşeme üçgeni.');
+  const j=((x-a)*(s-b)-(y-b)*(r-a))/det,k=((u-a)*(y-b)-(v-b)*(x-a))/det;
+  const w=[1-j-k,j,k];
+  if(w.some(t=>t< -1e-10))continue;
+  const parts=ids.map((id,i)=>({id,w:w[i]})).filter(t=>t.w>1e-10).sort((a,b)=>a.id-b.id);
+  hits.push(parts);
+ }
+ if(!hits.length)return null;
+ const parts=hits[0];
+ if(hits.some(h=>h.length!==parts.length||h.some((p,i)=>p.id!==parts[i].id||Math.abs(p.w-parts[i].w)>1e-9)))
+  throw Error('Çakışan döşeme üçgenleri.');
+ if(parts.length<3){
+  const edges=new Map();
+  for(const ids of faces)for(let i=0;i<3;i++){
+   const pair=[ids[i],ids[(i+1)%3]];
+   if(!parts.every(p=>pair.includes(p.id)))continue;
+   const key=pair.sort((a,b)=>a-b).join('/');
+   edges.set(key,(edges.get(key)||0)+1);
+  }
+  if([...edges.values()].some(n=>n!==2))throw Error('Döşeme veya boşluk sınırındaki yükü kontrol edin.');
+ }
+ const sum=parts.reduce((s,p)=>s+p.w,0);
+ for(const p of parts)p.w/=sum;
+ if(![x,y].every((c,j)=>Math.abs(parts.reduce((s,p)=>s+p.w*nodes.get(p.id).xyz[j],0)-c)<1e-6))
+  throw Error('Nokta yükü moment dengesi sağlanmadı.');
+ return parts;
+}
+
+function floor75(data,mesh,source){
+ const nodes=new Map(mesh.nodes.map(n=>[n.id,n])),loads=[];
+ const slabs=new Map(data.elements.filter(e=>e.type==='Döşeme').map(e=>[e.key,e.floor]));
+ M.floors.forEach((f,i)=>{
+  const surfaces=mesh.surfaces.filter(s=>slabs.get(s.element)===i);
+  for(const [j,p] of (f.vertical30?.points??[]).entries()){
+   const label=f.name+' · Nokta '+(j+1)+' · ';
+   if(!p||![p.P,p.x,p.y].every(Number.isFinite)||p.P<=0||!['G','Q'].includes(p.kind))throw Error(label+'Pozitif yük, konum ve G/Q sınıfı gerekli.');
+   const hits=surfaces.map(s=>distribute75(p,s.triangles,nodes)).filter(Boolean);
+   if(hits.length!==1)throw Error(label+'Tek bir döşeme içinde olmalı. Boşlukları ve çakışmaları kontrol edin.');
+   for(const {id,w} of hits[0])loads.push({case:p.kind,kind:'point',nodeType:'shell',node:id,q:[0,0,-p.P*w],mass:true,source});
+  }
+ });
+ if(!loads.length)throw Error('Kat nokta yükü bulunamadı.');
+ return loads;
+}
+
+function ledger76(raw,fromRecord){
+ const byKey=new Map(raw.elements.map((e,i)=>[e.key,i])),rows=[];
+ for(const info of amBuild().elements){
+  const {key,floor,sourceIndex,type}=info,i=byKey.get(key);
+  const e=M.floors[floor].e[sourceIndex],label=info.floorName+' / '+info.name;
+  const add=(kind,value,unit,unclear=false)=>{
+   const k=kind==='G'?0:kind==='Q'?1:-1;
+   const actual=k<0?null:raw.elements[i][k?'q':'g'];
+   const state=unclear||k<0?'Kontrol gerekli':fromRecord(i,k)?'Kayıttan':actual===value?'Elle eşleşti':'Farklı değer';
+   rows.push({label,kind,value,unit,actual,state});
+  };
+  if(type==='Döşeme'&&e.gravity29){
+   const v=e.gravity29;
+   add('G',v.g,'kN/m²',v.include!==true||v.gamma!==raw.elements[i].gamma);
+   add('Q',v.q,'kN/m²');
+  }
+  if(type==='Kiriş'&&e.beam54){
+   const v=e.beam54;
+   if(v.q)add(v.qKind,v.q,'kN/m');
+   if(v.P)rows.push({label:label+' · A+'+v.d+' m',kind:v.pKind,value:v.P,unit:'kN',state:raw.points74?'Kayıttan':'Hariç'});
+  }
+ }
+ for(const f of M.floors)for(const p of f.vertical30?.points??[])
+  rows.push({label:f.name+' · ('+p.x+', '+p.y+') cm',kind:p.kind,value:p.P,unit:'kN',state:raw.floor75?'Kayıttan':'Hariç'});
+ return rows;
+}
+
+function totals76(a){
+ const sum={};
+ for(const kind of ['G','Q']){
+  const total=-a.loadTotals[kind].force[2];
+  const vertical=a.audit.nodes.reduce((s,n)=>s-a.audit[kind][n.dofs[2]-1],0);
+  if(!(Number.isFinite(total)&&Math.abs(total-vertical)<=1e-7*Math.max(1,Math.abs(total))))
+   throw Error(kind+' düşey yük toplamı düğüm kayıtlarıyla uyuşmuyor.');
+  sum[kind]=total;
+ }
+ for(const c of a.solutions){
+  const expected=c.g*sum.G+c.q*sum.Q;
+  if(!(Math.abs(c.result.totalReactionKN-expected)<=1e-6*Math.max(1,Math.abs(expected))))
+   throw Error(c.name+' düşey yük ve temel tepkisi uyuşmuyor.');
+ }
+ return sum;
+}
+
+function report76(out,a,raw,fromRecord,fmt){
+ const totals=totals76(a),rows=ledger76(raw,fromRecord);
+ make('strong','Radye dahil düşey yükler · G '+fmt(totals.G)+' kN · Q '+fmt(totals.Q)+' kN',out);
+ renderRows77(out,rows,fmt,false);
+}
+function renderRows77(out,rows,fmt,preview){
+ if(!rows.length)return;
+ const issue=r=>!['Kayıttan','Elle eşleşti','Ağa aktarıldı'].includes(r.state);
+ const count=rows.filter(issue).length;
+ const list=make('details',undefined,out);
+ list.open=count>0;
+ make('summary','Kayıtlı yüklerin karşılaştırması · '+rows.length+' satır · '+count+' inceleme',list);
+ make('small',preview?'Yalnız kayıtlı ek yükler karşılaştırılır.':'Toplamlar öz ağırlığı ve form girdilerini içerir. Liste yalnız kayıtlı ek yükleri karşılaştırır. Elle eşleşme aynı sayısal değeri belirtir.',list);
+ for(const r of rows.sort((a,b)=>Number(issue(b))-Number(issue(a)))){
+  const saved=Number.isFinite(r.value)?fmt(r.value):'geçersiz';
+  const actual=Number.isFinite(r.actual)?' · Form '+fmt(r.actual)+' '+r.unit:'';
+  const line=make('p',r.state+' · '+r.label+' · '+(r.kind||'Sınıfsız')+' '+saved+' '+r.unit+actual,list);
+  if(issue(r))line.style.color='#ffce83';
+ }
+}
+
+function pointQ77(s){
+ return M.floors.some(f=>
+  (s.floor75===true&&f.vertical30?.points?.some(p=>p?.kind==='Q'&&Number.isFinite(p.P)&&p.P>0))||
+  (s.points74===true&&f.e.some(e=>e.type==='Kiriş'&&e.beam54?.pKind==='Q'&&Number.isFinite(e.beam54.P)&&e.beam54.P>0)));
+}
+
+function issues77(t,source,values,loads,options){
+ const errors=[];
+ if(t.modelHash!==live65d.template().modelHash)throw Error('Proje değişti. Formu yeniden açın.');
+ if(!source||source.length>300)errors.push(['Veri kaynağı 1–300 karakter olmalı.',-1]);
+ const limits=[['E (MPa)',1000,100000],['Poisson',0,.45],['Birim ağırlık',1,40],['Yatak katsayısı',1,1e7],['Kx',1,1e8],['Ky',1,1e8],['Kütle Q katsayısı',0,1],['Ağ aralığı (cm)',60,200]];
+ limits.forEach(([name,min,max],i)=>{
+  if(!(values[i]>=min&&values[i]<=max))errors.push([name+' · '+min+' – '+max,i]);
+ });
+ loads.forEach((pair,i)=>pair.forEach((v,k)=>{
+  if(!(v>=0&&v<=1000))errors.push([t.elements[i].label+' · '+(k?'Q':'G')+' · 0 – 1000 '+(t.elements[i].kind==='line'?'kN/m':'kN/m²'),8+2*i+k]);
+ }));
+ if(!loads.some(a=>a[1]>0)&&!pointQ77(options))errors.push(['Pozitif Q yükü girin veya kayıtlı tekil Q yükünü seçin.',9]);
+ return errors;
+}
+
+function draft78(t){
+ const project=activeId,model=t.modelHash,keys=t.elements.map(e=>e.key);
+ const key='minicad.raft.v1.'+hash65a(JSON.stringify([project,model]));
+ function verify(d){
+  if(activeId!==project||live65d.template().modelHash!==model)throw Error('Proje değişti. Formu yeniden açın.');
+  if(d?.version!==1||d.model!==model||d.project!==project||JSON.stringify(d.keys)!==JSON.stringify(keys)||
+    !Array.isArray(d.values)||d.values.length!==9+2*keys.length||
+    !d.values.every(v=>typeof v==='string'&&v.length<=1000&&!/[\r\n]/.test(v))||
+    !Array.isArray(d.origins)||d.origins.length!==2*keys.length||
+    !d.origins.every(x=>['manual','beam','slab'].includes(x))||
+    typeof d.floor!=='boolean'||typeof d.beam!=='boolean')throw Error('Taslak bu modelle uyumlu değil.');
+  return d;
+ }
+ function read(){
+  const raw=localStorage.getItem(key);
+  if(raw===null)return null;
+  const {data,sum}=JSON.parse(raw);
+  if(hash65a(JSON.stringify(data))!==sum)throw Error('Taslak bütünlüğü doğrulanamadı.');
+  return verify(data);
+ }
+ function save(values,origins,floor,beam){
+  const data=verify({version:1,project,model,keys,values,origins,floor,beam});
+  localStorage.setItem(key,JSON.stringify({data,sum:hash65a(JSON.stringify(data))}));
+ }
+ return {read,save};
+}
+
+function compare79(results){
+ if(results.length!==2)throw Error('İki geçerli radye çözümü gerekli.');
+ const rows=results.map(r=>{
+  const points=r.pressure.points,byId=new Map(points.map(n=>[n.id,n]));
+  if(!points.length||points.length!==byId.size||!Number.isFinite(r.peak)||
+     points.some(n=>![n.q,n.x,n.y,n.area].every(Number.isFinite)||n.area<=0||n.gap&&n.q!==0))
+   throw Error('Basınç düğümleri geçersiz.');
+  const total=points.reduce((s,n)=>s+n.area*n.q,0);
+  if(!(Math.abs(total-r.reaction)<=1e-6*Math.max(1,Math.abs(total))))throw Error('Basınç toplamı uyuşmuyor.');
+  const top=points.reduce((a,b)=>a.q>=b.q?a:b);
+  const open=points.reduce((s,n)=>s+(n.gap?n.area:0),0);
+  return {byId,top,open,peak:r.peak,reaction:r.reaction};
+ });
+ const [a,b]=rows;
+ if(a.byId.size!==b.byId.size||JSON.stringify(results[0].foundation.faces63)!==JSON.stringify(results[1].foundation.faces63)||
+    [...a.byId].some(([id,n])=>['x','y','area'].some(k=>n[k]!==b.byId.get(id)?.[k])))
+  throw Error('İki çözümün radye ağları farklı.');
+ return rows;
+}
+
+function link79(rows,maps,names,current,fmt,update){
+ function pick(id,origin=-1){
+  if(!current())return;
+  const values=rows.map(r=>r.byId.get(id));
+  maps.forEach((map,i)=>{
+   const n=values[1-i];
+   map.mark(id,names[1-i]+' · Aynı düğüm '+fmt(n.q)+' kPa'+(n.gap?' · Ayrıldı':''),origin!==i);
+  });
+  update(values);
+ }
+ maps.forEach((map,i)=>map.listen(id=>pick(id,i)));
+ return pick;
+}
+
+function panel79(box,pairs,current,fmt){
+ const rows=compare79(pairs.map(p=>p.result));
+ const names=pairs.map(p=>p.name);
+ box.style.cssText='display:grid;gap:8px;padding:10px;background:#102333;border-radius:12px;margin:10px 0';
+ make('strong','Radye birleşim karşılaştırması',box);
+ const table=make('table',undefined,box);
+ table.style.cssText='width:100%;table-layout:fixed;font-size:14px;overflow-wrap:anywhere';
+ function line(label,values,header=false){
+  const tr=make('tr',undefined,table);
+  [label,...values].forEach((v,i)=>{
+   const cell=make(header||!i?'th':'td',v,tr);
+   cell.style.cssText='border-bottom:1px solid #375067;padding:6px 2px;text-align:'+(i?'right':'left');
+  });
+ }
+ line('Büyüklük',names.map(s=>'Yük '+s),true);
+ for(const [label,read] of [['Tepki (kN)',r=>r.reaction],['Tepe (kPa)',r=>r.top.q],['Oturma (mm)',r=>r.peak],['Ayrılma¹ (m²)',r=>r.open]])
+  line(label,rows.map(r=>fmt(read(r))));
+ make('small','¹ Ayrılan düğümlerin alan payı. Tepe noktaları farklı olabilir. İki yük durumu ayrı değerlendirilir.',box);
+ const detail=make('div',undefined,box);
+ detail.setAttribute('aria-live','polite');
+ const pick=link79(rows,pairs.map(p=>p.map),names,current,fmt,values=>{
+  const n=values[0];
+  detail.textContent='M'+n.id+' · X '+fmt(n.x)+' m · Y '+fmt(n.y)+' m';
+  values.forEach((v,i)=>make('div',names[i]+' → '+fmt(v.q)+' kPa'+(v.gap?' · Ayrıldı':''),detail));
+ });
+ rows.forEach((r,i)=>make('button',names[i]+' tepesini göster · M'+r.top.id,box).onclick=()=>pick(r.top.id));
+ pick(rows[0].top.id);
+}
+
+const metrics80=['N','Vy','Vz','T','My','Mz'];
+function cut80(f,x){
+ const [n,y,z,t,my,mz]=f.localEndForces,[qx,qy,qz]=f.localUniform;
+ if(!(x>=0&&x<=f.lengthM))throw Error('Kesit parça dışında.');
+ const v=[-n-qx*x,-y-qy*x,-z-qz*x,-t,-my-z*x-qz*x*x/2,-mz+y*x+qy*x*x/2];
+ if(!v.every(Number.isFinite))throw Error('Kesit değerleri geçersiz.');
+ return v;
+}
+function frames80(a,raw){
+ if(!live65d.current(a,raw)||a.realDesignAllowed!==false||!a.liveSolved)throw Error('Güncel deneysel çözüm gerekli.');
+ const elements=new Map(amBuild().elements.filter(e=>['Kolon','Kiriş'].includes(e.type)).map(e=>[e.key,e]));
+ return a.solutions.map(c=>{
+  const data=a.recovery.cases.filter(r=>r.name===c.name);
+  if(c.status!=='EXPERIMENT_SOLVED'||data.length!==1)throw Error('Birleşim eşleşmedi.');
+  const parts=data[0].frame.map(f=>{
+   const element=elements.get(f.element);
+   if(!element||!(f.lengthM>0)||f.localEndForces.length!==12||!f.localEndForces.every(Number.isFinite)||
+    ![f.start80,f.end80].every(v=>v?.length===3&&v.every(Number.isFinite))||
+    cut80(f,f.lengthM).some((v,i)=>Math.abs(v-f.localEndForces[6+i])>1e-7*Math.max(1,...f.localEndForces.map(Math.abs))))
+    throw Error('Çubuk uç dengesi veya kimliği geçersiz.');
+   return {element,f};
+  });
+  if(!parts.length||new Set(parts.map(p=>p.f.element)).size!==elements.size)throw Error('Çubuk kapsamı eksik.');
+  return {name:c.name,parts};
+ });
+}
+
+function chart80(box,f,k,fmt){
+ const key=metrics80[k],unit=k<3?'kN':'kN·m',L=f.lengthM;
+ const {min,max}=f.extrema[key],lo=Math.min(0,min.value),hi=Math.max(0,max.value);
+ const X=x=>12+276*x/L,Y=v=>12+96*(hi-v)/(hi-lo||1);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 300 120');
+ svg.style.cssText='width:100%;background:#0b1b29;border-radius:8px;touch-action:pan-y';
+ svg.setAttribute('aria-label',key+' diyagramı');
+ box.append(svg);
+ function path(d,color){
+  const el=document.createElementNS(svg.namespaceURI,'path');
+  for(const [a,b] of Object.entries({d,stroke:color,'stroke-width':2,fill:'none'}))el.setAttribute(a,b);
+  svg.append(el);return el;
+ }
+ const val=x=>cut80(f,x)[k];
+ path('M12 '+Y(0)+'H288','#718799');
+ path('M12 '+Y(val(0))+' Q150 '+Y(2*val(L/2)-(val(0)+val(L))/2)+' 288 '+Y(val(L)),'#53efd2');
+ const bar=path('M12 6V114','#ffd17a');
+ const cursor=make('input',undefined,box);
+ cursor.type='range';cursor.min=0;cursor.max=L;cursor.step='any';cursor.style.width='100%';
+ cursor.setAttribute('aria-label','Parça üzerinde kesit');
+ const pos=make('strong',undefined,box);
+ const table=make('table',undefined,box);table.style.cssText='width:100%;font-size:14px;text-align:right';
+ const head=make('tr',undefined,table);
+ for(const title of ['Yerel','Baş','Kesit','Son'])make('th',title,head);
+ const cells=metrics80.map((m,i)=>{
+  const tr=make('tr',undefined,table);
+  if(i===k)tr.style.color='#53efd2';
+  make('td',m,tr);make('td',fmt(cut80(f,0)[i]),tr);
+  const cell=make('td',undefined,tr);make('td',fmt(cut80(f,L)[i]),tr);return cell;
+ });
+ function show(x){
+  cursor.value=x;bar.setAttribute('d','M'+X(x)+' 6V114');
+  pos.textContent='x = '+fmt(x)+' m · '+key+' = '+fmt(val(x))+' '+unit;
+  cut80(f,x).forEach((v,i)=>cells[i].textContent=fmt(v));
+ }
+ cursor.oninput=()=>show(Number(cursor.value));
+ svg.onclick=e=>show(L*Math.max(0,Math.min(1,(new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x-12)/276)));
+ for(const [title,p] of [['En küçük',min],['En büyük',max]])
+  make('button',title+' '+fmt(p.value)+' '+unit+' · '+fmt(p.x)+' m',box).onclick=()=>show(p.x);
+ show(L/2);
+}
+
+function panel80(out,a,raw,current,fmt){
+ const cases=frames80(a,raw),box=make('section',undefined,out);
+ box.style.cssText='display:grid;gap:10px;min-width:0;overflow-wrap:anywhere';
+ make('h3','Kiriş ve kolon kesit kuvvetleri',box);
+ make('small','Deneysel düşey çözüm · Yerel +x yüzü, N çekme pozitif. N, Vy, Vz kN olarak, T, My, Mz kN·m olarak gösterilir. Her parçada x baştan ölçülür. Ara bağlantılarda iki tarafı ayrı inceleyin. Tasarım kilitli.',box);
+ function select(label){
+  const el=make('select',undefined,make('label',label,box));
+  el.setAttribute('aria-label',label);
+  el.style.cssText='display:block;width:100%;min-width:0;font-size:16px';return el;
+ }
+ const combo=select('Yük birleşimi'),floor=select('Sonuç katı'),member=select('Taşıyıcı eleman'),segment=select('Analiz parçası'),metric=select('Diyagram bileşeni');
+ const contour=contour83(box,a,current,fmt);
+ const view=viewer81(box,fmt,current,f=>{
+  const all=cases[combo.selectedIndex].parts;
+  const target=all.find(p=>p.f===f).element;
+  floor.selectedIndex=floors.indexOf(target.floor);
+  update({target:floor});
+  member.selectedIndex=[...new Set(all.filter(p=>p.element.floor===target.floor).map(p=>p.element.key))].indexOf(target.key);
+  update({target:member});
+  segment.selectedIndex=all.filter(p=>p.element.key===target.key).findIndex(p=>p.f===f);
+  update({target:segment});
+ });
+ const graph=make('div',undefined,box);graph.style.cssText='display:grid;gap:8px;min-width:0';
+ const floors=[...new Set(cases[0].parts.map(p=>p.element.floor))];
+ const options=(el,labels)=>{el.replaceChildren();labels.forEach(s=>make('option',s,el))};
+ options(combo,cases.map(c=>'Durum '+c.name));
+ options(floor,floors.map(i=>M.floors[i].name));
+ options(metric,metrics80);metric.selectedIndex=4;
+ function update(event){
+  if(!current())return;
+  const parts=cases[combo.selectedIndex].parts.filter(p=>p.element.floor===floors[floor.selectedIndex]);
+  const elements=[...new Map(parts.map(p=>[p.element.key,p.element])).values()];
+  if(!event||event.target===floor)options(member,elements.map(e=>e.type+' · '+e.name));
+  const list=parts.filter(p=>p.element.key===elements[member.selectedIndex].key);
+  if(!event||[floor,member].includes(event.target))options(segment,list.map(({f},i)=>(i+1)+' / '+list.length+' · '+f.id+' · '+fmt(f.lengthM)+' m'));
+  const f=list[segment.selectedIndex].f;
+  graph.replaceChildren();
+  const xyz=v=>v.map(fmt).join(' / ');
+  make('small','Baş → son (X/Y/Z, m) · '+xyz(f.start80)+' → '+xyz(f.end80),graph);
+  const axes=make('details',undefined,graph);
+  make('summary','Yerel eksen yönleri',axes);
+  f.axes.forEach((v,i)=>make('div','xyz'[i]+' · '+xyz(v),axes));
+  const c=a.solutions[combo.selectedIndex],ss=shells82(a,c);
+  view(cases[combo.selectedIndex].parts,f,metric.selectedIndex,ss);
+  contour(ss,c);
+  chart80(graph,f,metric.selectedIndex,fmt);
+ }
+ for(const el of [combo,floor,member,segment,metric])el.onchange=update;
+ update();
+}
+
+function shape81(f,t){
+ const {u}=distributed62cField(f,t,f.u81);
+ const p=f.start80.map((x,i)=>x+t*(f.end80[i]-x));
+ if(![...u,...p].every(Number.isFinite))throw Error('Geçersiz deplasman.');
+ return {p,u,t};
+}
+
+function scene81(parts,k,real,surfaces=[]){
+ const mode=k<0,unit=mode?'mm':k<3?'kN':'kN·m';
+ let peak=0,span=0;
+ const lines=parts.map(({element,f})=>{
+  const ts=new Set(Array.from({length:21},(_,i)=>i/20));
+  if(!mode){
+   const {min,max}=f.extrema[metrics80[k]];
+   for(const e of [min,max])ts.add(Math.max(0,Math.min(1,e.x/f.lengthM)));
+  }
+  const points=[...ts].sort((a,b)=>a-b).map(t=>{
+   const {p,u}=shape81(f,t);
+   const value=mode?Math.hypot(...u)*1000:cut80(f,t*f.lengthM)[k];
+   peak=Math.max(peak,Math.abs(value));
+   return {p,u,value,t};
+  });
+  span=Math.max(span,f.lengthM);
+  return {element,f,points};
+ });
+ const shells=mode?surfaces:[];
+ for(const s of shells)peak=Math.max(peak,s.peak.mm);
+ const factor=peak?(mode&&real?1:span*.12*(mode?1000:1)/peak):1;
+ for(const {f,points} of lines)for(const n of points){
+  const axis=f.axes[k===1||k===5?1:2];
+  n.draw=n.p.map((x,j)=>x+factor*(mode?n.u[j]:axis[j]*n.value));
+ }
+ for(const s of shells)for(const n of s.points)n.draw=n.p.map((x,i)=>x+factor*n.u[i]);
+ return {lines,peak,factor,unit,shells};
+}
+
+function viewer81(box,fmt,current,pick){
+ const label=make('label','3B çerçeve',box);
+ const mode=make('select',undefined,label);
+ mode.style.cssText='width:100%;font-size:16px';
+ for(const title of ['Deplasman · otomatik','Deplasman · gerçek ölçek','Kuvvet · seçili bileşen'])make('option',title,mode);
+ const filter=make('select',undefined,box);
+ filter.setAttribute('aria-label','Kabuk görünümü');
+ filter.style.cssText=mode.style.cssText;
+ const info=make('div',undefined,box);
+ let surfaces=[],topNode;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 340 290');
+ svg.setAttribute('aria-label','3B çubuk modeli');
+ svg.style.cssText='display:block;width:100%;background:#091927;border-radius:12px;touch-action:pan-y';
+ box.append(svg);
+ const text=make('div',undefined,box);
+ const note=make('small',undefined,box);
+ let angle=.65,tilt=.45,scene,chosen,parts,metric,drag;
+ function draw(){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const project=([x,y,z])=>[x*c-y*s,(x*s+y*c)*Math.sin(tilt)-z*Math.cos(tilt)];
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  for(const l of [...scene.lines,...scene.shells])for(const n of l.points)for(const v of [n.p,n.draw]){
+   const [x,y]=project(v);xmin=Math.min(x,xmin);xmax=Math.max(x,xmax);ymin=Math.min(y,ymin);ymax=Math.max(y,ymax);
+  }
+  const scale=Math.min(306/(xmax-xmin||1),254/(ymax-ymin||1));
+  const xy=v=>{const [x,y]=project(v);return [170+scale*(x-(xmin+xmax)/2),145+scale*(y-(ymin+ymax)/2)]};
+  svg.replaceChildren();
+  function path(d,color,width){
+   const p=document.createElementNS(svg.namespaceURI,'path');
+   for(const [k,v] of Object.entries({d,fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'round'}))p.setAttribute(k,v);
+   svg.append(p);return p;
+  }
+  for(const shell of scene.shells){
+   const color=shell.type==='Perde'?'#b4a0ff':'#58baff';
+   const mesh=path(shell.faces.map(face=>'M'+face.map(n=>xy(n.draw)).join('L')+'Z').join(''),color,.65);
+   mesh.dataset.shell=shell.key;
+   mesh.setAttribute('fill',color);
+   mesh.setAttribute('fill-opacity','.17');
+   mesh.setAttribute('stroke-opacity','.52');
+   mesh.onclick=()=>{if(current()){filter.selectedIndex=2+surfaces.indexOf(shell);refresh()}};
+  }
+  const lines=scene.lines.slice().sort((a,b)=>Number(a.f===chosen)-Number(b.f===chosen));
+  for(const {f} of lines)path('M'+xy(f.start80)+'L'+xy(f.end80),'#637c92',2);
+  for(const {f,points} of lines){
+   const active=f===chosen;
+   const curve='M'+points.map(n=>xy(n.draw)).join('L');
+   if(mode.selectedIndex===2)path(points.filter((n,i)=>i%4===0||n.t===1).map(n=>'M'+xy(n.p)+'L'+xy(n.draw)).join(''),'#385871',1);
+   path(curve,active?'#ffcf70':'#4edac4',active?4:2);
+   const hit=path(curve+'M'+xy(f.start80)+'L'+xy(f.end80),'transparent',12);
+   hit.style.cursor='pointer';hit.dataset.member=f.id;
+   hit.onclick=()=>{if(current())pick(f)};
+  }
+  if(topNode){
+   const [x,y]=xy(topNode.draw);
+   const marker=path('M'+x+' '+y+'h.01','#ff7092',9);
+   marker.setAttribute('pointer-events','none');
+  }
+ }
+ function refresh(){
+  if(!current())return;
+  const force=mode.selectedIndex===2;
+  filter.hidden=force||!surfaces.length;
+  const index=filter.selectedIndex;
+  const visible=index===0?surfaces:index===1?[]:surfaces.slice(index-2,index-1);
+  scene=scene81(parts,force?metric:-1,mode.selectedIndex===1,visible);
+  info.replaceChildren();topNode=null;
+  if(scene.shells.length){
+   const top=scene.shells.reduce((a,b)=>a.peak.mm>=b.peak.mm?a:b);
+   topNode=top.peak;
+   make('small','Mavi döşeme · Mor perde · Pembe işaret görünür yüzeylerde en büyük düğüm ötelenmesi',info);
+   make('div',top.floor+' / '+top.name+' · M'+topNode.id+' · |u| '+fmt(topNode.mm)+' mm',info);
+   make('small','Global Ux / Uy / Uz (mm) · '+topNode.u.map(v=>fmt(v*1000)).join(' / '),info);
+  }
+  const line=scene.lines.find(l=>l.f===chosen);
+  const top=line.points.reduce((a,b)=>Math.abs(a.value)>=Math.abs(b.value)?a:b);
+  text.textContent=line.element.name+' · '+(force?metrics80[metric]+' mutlak tepedeki değer':'Örneklenen en büyük ötelenme')+' '+fmt(top.value)+' '+scene.unit+' · x '+fmt(top.t*chosen.lengthM)+' m';
+  note.textContent=(force?'Diyagram ölçeği '+fmt(scene.factor)+' m/'+scene.unit+' · pozitif yön yerel +'+([1,5].includes(metric)?'y':'z'):'Görsel büyütme ×'+fmt(scene.factor)+' · interpolasyon, 21 nokta/parça')+' · Gri başlangıç, sarı seçili parça. Döndürmek için yatay sürükleyin. Çubuk seçmek için dokunun. Yüzeyler yalnız deplasman görünümünde gösterilir.';
+  draw();
+ }
+ filter.onchange=mode.onchange=refresh;
+ svg.onpointerdown=e=>{drag={x:e.clientX,a:angle,id:e.pointerId}};
+ svg.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId||Math.abs(e.clientX-drag.x)<5&&!drag.moved)return;
+  if(!drag.moved){svg.setPointerCapture(e.pointerId);drag.moved=true}
+  angle=drag.a+(e.clientX-drag.x)*.012;draw();
+ };
+ svg.onpointerup=svg.onpointercancel=()=>drag=null;
+ return (list,f,k,shells)=>{
+  const old=filter.value;
+  surfaces=shells;
+  filter.replaceChildren();
+  make('option','Tüm döşeme ve perdeler',filter).value='all';
+  make('option','Yalnız çubuklar',filter).value='none';
+  for(const s of shells)make('option',s.floor+' / '+s.type+' · '+s.name,filter).value=s.key;
+  filter.value=old||'all';
+  if(filter.selectedIndex<0)filter.selectedIndex=0;
+  parts=list;chosen=f;metric=k;refresh();
+ };
+}
+
+function shells82(a,c){
+ if(!a.solutions.includes(c)||c.status!=='EXPERIMENT_SOLVED'||a.realDesignAllowed!==false)throw Error('Kabuk çözümü eksik.');
+ const u=c.result.displacements,byId=new Map();
+ for(const n of a.audit.nodes)if(n.meshNode!=null){
+  if(byId.has(n.meshNode))throw Error('Tekrarlı kabuk düğümü.');
+  byId.set(n.meshNode,n);
+ }
+ const surfaces=new Map(a.audit.shell82.map(s=>[s.element,s]));
+ return a.rows.filter(r=>['Döşeme','Perde'].includes(r.type)).map(r=>{
+  const s=surfaces.get(r.key),nodes=new Map();
+  if(!s?.triangles.length)throw Error(r.name+' ağı eksik.');
+  const faces=s.triangles.map(ids=>{
+   if(ids.length!==3||new Set(ids).size!==3)throw Error('Kabuk üçgeni geçersiz.');
+   return ids.map(id=>{
+    if(!nodes.has(id)){
+     const n=byId.get(id);
+     if(n?.element!==r.key)throw Error('Kabuk düğümü eşleşmedi.');
+     const d=n.dofs.slice(0,3).map(i=>u[i-1]);
+     if(d.length!==3||![...n.xyzM,...d].every(Number.isFinite))throw Error('Kabuk ötelenmesi geçersiz.');
+     nodes.set(id,{id,p:n.xyzM,u:d,mm:1000*Math.hypot(...d)});
+    }
+    return nodes.get(id);
+   });
+  });
+  const points=[...nodes.values()];
+  return {...r,points,faces,peak:points.reduce((a,b)=>a.mm>=b.mm?a:b)};
+ });
+}
+
+function rotate83(r,x,y){
+ const {u,v,normal}=r.axes,n=miCross(x,y),sign=miDot(n,normal);
+ if(!(Math.abs(Math.abs(sign)-1)<1e-8)||r.gauss.length!==3)throw Error('Yüzey eksenleri uyuşmuyor.');
+ const a=miDot(x,u),b=miDot(x,v),c=miDot(y,u),d=miDot(y,v);
+ const tensor=([i,j,h])=>[a*a*i+b*b*j+2*a*b*h,c*c*i+d*d*j+2*c*d*h,a*c*i+b*d*j+(a*d+b*c)*h];
+ return r.gauss.map(g=>{
+  const [q,w]=g.Q;
+  const values=[...tensor(r.N),...tensor(g.M).map(m=>sign*m),sign*(a*q+b*w),sign*(c*q+d*w)];
+  if(!values.every(Number.isFinite))throw Error('Kabuk kuvveti geçersiz.');
+  return values;
+ });
+}
+
+function field83(a,c,s){
+ const cases=a.recovery.cases.filter(r=>r.name===c.name);
+ if(cases.length!==1||!a.solutions.includes(c)||c.status!=='EXPERIMENT_SOLVED'||a.realDesignAllowed!==false)throw Error('Birleşim eksik.');
+ const results=cases[0].shell.filter(r=>r.element===s.key);
+ const index=new Map(results.map(r=>[r.id,r]));
+ if(results.length!==s.faces.length||index.size!==results.length)throw Error('Üçgen kapsamı eksik.');
+ let x=[1,0,0],y=[0,1,0];
+ if(s.type==='Perde'){
+  y=[0,0,1];
+  const [a,b]=miCross(y,results[0].axes.normal),L=Math.hypot(a,b);
+  const sign=(Math.abs(a)>1e-9?a:b)<0?-1:1;
+  x=[sign*a/L,sign*b/L,0];
+ }
+ const faces=s.faces.map(face=>{
+  const r=index.get(s.key+'|'+face.map(n=>n.id).join(','));
+  if(!r)throw Error('Üçgen sonuç kaydı eşleşmedi.');
+  index.delete(r.id);
+  const samples=rotate83(r,x,y);
+  const values=samples[0].map((_,i)=>samples.reduce((v,g)=>v+g[i]/3,0));
+  return {xy:face.map(n=>[miDot(x,n.p),miDot(y,n.p)]),values,samples};
+ });
+ return {faces,x,y};
+}
+
+function contour83(box,a,current,fmt){
+ const panel=make('details',undefined,box);
+ make('summary','Döşeme ve perde kuvvet haritası',panel);
+ const select=label=>{
+  const el=make('select',undefined,panel);
+  el.setAttribute('aria-label',label);
+  el.style.cssText='width:100%;margin:6px 0;font-size:16px';return el;
+ };
+ const surface=select('Harita elemanı'),metric=select('Kabuk bileşeni');
+ const keys=['N11','N22','N12','M11','M22','M12','Q1','Q2'];
+ keys.forEach(k=>make('option',k,metric));
+ const out=make('div',undefined,panel);
+ let shells=[],solution;
+ function paint(){
+  out.replaceChildren();
+  if(!panel.open||!current())return;
+  try{
+   const s=shells[surface.selectedIndex],k=metric.selectedIndex;
+   const {faces,x,y}=field83(a,solution,s),unit=k>=3&&k<=5?'kN·m/m':'kN/m';
+   const show=v=>Math.abs(v)>0&&Math.abs(v)<.00001?v.toExponential(2):fmt(v);
+   make('strong',solution.name+' · '+keys[k]+' ('+unit+')',out);
+   make('p','1 → sağ, 2 → yukarı · XYZ yönleri '+x.map(fmt).join('/')+' ve '+y.map(fmt).join('/')+'. Normal 1 × 2.',out);
+   let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity,min=0,max=0;
+   faces.forEach(({xy,values},i)=>{
+    if(values[k]<faces[min].values[k])min=i;
+    if(values[k]>faces[max].values[k])max=i;
+    for(const [u,v] of xy){left=Math.min(left,u);right=Math.max(right,u);bottom=Math.min(bottom,v);top=Math.max(top,v)}
+   });
+   const scale=Math.min(300/(right-left),225/(top-bottom));
+   const peak=Math.max(Math.abs(faces[min].values[k]),Math.abs(faces[max].values[k]));
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('viewBox','0 0 320 245');svg.style.cssText='width:100%;background:#0b1827';
+   svg.setAttribute('aria-label','Kabuk iç kuvvet haritası');out.append(svg);
+   const legend=make('div','−'+show(peak)+'         0         +'+show(peak)+' '+unit,out);
+   legend.style.cssText='white-space:pre-wrap;text-align:center;border-top:10px solid;border-image:linear-gradient(90deg,#2474dd,#ededed,#de3c30) 1';
+   const info=make('p',undefined,out);
+   let selected;
+   function pick(i){
+    if(!current())return;
+    if(selected)selected.setAttribute('stroke','#42576c');
+    selected=svg.children[i];selected.setAttribute('stroke','#ffdf35');
+    const f=faces[i];
+    info.textContent='Üçgen '+(i+1)+' · Ortalama '+show(f.values[k])+' '+unit+' · Gauss noktaları '+f.samples.map(v=>show(v[k])).join(' / ');
+   }
+   faces.forEach(({xy,values},i)=>{
+    const p=document.createElementNS(svg.namespaceURI,'polygon');
+    const t=peak?values[k]/peak:0,rgb=t<0?[36,116,221]:[222,60,48];
+    p.setAttribute('points',xy.map(([u,v])=>[160+(u-(left+right)/2)*scale,122-(v-(bottom+top)/2)*scale]).join(' '));
+    p.setAttribute('fill','rgb('+rgb.map(v=>Math.round(237+(v-237)*Math.abs(t))).join(',')+')');
+    p.setAttribute('stroke','#42576c');p.onclick=()=>pick(i);svg.append(p);
+   });
+   for(const [title,i] of [['En düşük ortalama',min],['En yüksek ortalama',max]])
+    make('button',title+' · '+show(faces[i].values[k]),out).onclick=()=>pick(i);
+   make('p','Renkler üçgen ortalamasını gösterir. Ölçek seçime göre değişir. Düğümlerde yumuşatma yapılmaz. Donatı tasarımında kullanmayın.',out);
+   pick(Math.abs(faces[min].values[k])>Math.abs(faces[max].values[k])?min:max);
+  }catch(e){out.textContent=e.message}
+ }
+ panel.ontoggle=surface.onchange=metric.onchange=paint;
+ return (ss,c)=>{
+  const key=surface.value;
+  shells=ss;solution=c;surface.replaceChildren();
+  for(const s of ss)make('option',s.floor+' / '+s.type+' · '+s.name,surface).value=s.key;
+  surface.value=key;if(surface.selectedIndex<0)surface.selectedIndex=0;
+  paint();
+ };
+}
+
+function variant116(x,psi){
+ const classes=effective63mExampleClasses(x);
+ if(x.d61.elements.some(e=>e.type==='Perde'))throw Error('Etkin kesit deneyi perdeli modelleri kapsamıyor.');
+ const factors=Object.fromEntries([...new Set(Object.values(classes))].map(c=>[c,c==='raft'?[1,1,1,1]:stiffness63lFactors(c)]));
+ const a=effective63mBuild(x,{confirm:true,psi,classes,excludeRaft:false,source:'Aktif model · çerçeve deneyi'});
+ if(!(a.assemblyError<1e-8))throw Error('Brüt matris karşılaştırması başarısız.');
+ return {trial:a.effective,info:{classes,factors,counts:a.counts,error:a.assemblyError}};
+}
+function modal84(raw,effective=false){
+ const s=live65d.input(raw),x=live65dMesh(s.h,s),v=x.b61;
+ const {massDiagonalT:mass,loadVectors:{G,Q}}=v.loads;
+ const variant=effective?variant116(x,s.psi):null;
+ const {k}=gauge63z.clean(variant?.trial??x.j62.trial,mass,[G,Q]);
+ const preload=validate62lCases(v,{...x.j62,trial:k},x.i62,[{name:'G+ψQ',g:1,q:s.psi}]).results[0];
+ if(preload.status!=='EXPERIMENT_SOLVED')throw Error('Temas ön yükü çözülemedi. '+preload.reason);
+ const contacts=preload.result.contacts;
+ if(contacts.length!==x.i62.vertical.length)throw Error('Temas kapsamı eksik.');
+ const signature=hash65a(center65a.canonical(variant?{s,effective:variant.info}:wallContinuity68cEnabled?{s,wall91:true}:s));
+ const d={...reduce63c(k,mass,contacts),translationAxes:sparse63eAxes(k),signature,name:variant?'Etkin kesit · G+ψQ':'Brüt kesit · G+ψQ'};
+ return {d,variant116:variant?.info,system90:k,contacts90:contacts,mesh89:x,g:modes63fGeometry(k),raftUZ:x.i62.vertical.map(v=>v.dof)};
+}
+
+function shapes84({d,g},r,count=6){
+ const valid=x=>Number.isFinite(x)&&x>=0&&x<1e-6;
+ if(!Number.isInteger(count)||count<1||count>32||r.requested!==count||r.modes.length!==count||!valid(r.massOrthError)||!valid(r.stiffOrthError)||
+    r.modes.some(m=>!valid(m.residual)||!Number.isFinite(m.periodS)||m.periodS<=0))
+  throw Error('İstenen modlar için yakınsama doğrulanamadı.');
+ return modes63fShape(d,r,g);
+}
+
+function assess85(model,reply){
+ if(reply.error)throw Error(reply.error);
+ const r=reply.result,count=reply.history.at(-1).requested;
+ const shape=shapes84(model,r,count);
+ const quality=modes63fQuality(r,.95,[0,1]);
+ if(quality.passed!==reply.complete)throw Error('Mod hedefi uyuşmuyor.');
+ for(const {axis,ratio} of quality.checks){
+  if(ratio===null||r.modes.some(m=>!Number.isFinite(m.effectiveRatio[axis]))||
+     Math.abs(r.modes.reduce((s,m)=>s+m.effectiveRatio[axis],0)-ratio)>1e-8)
+   throw Error('Yatay etkin kütle doğrulanamadı.');
+ }
+ return {shape,quality};
+}
+
+function search85(model,active,progress){
+ return new Promise((resolve,reject)=>{
+  let cancel;
+  const watch=setInterval(()=>{
+   if(!active()){
+    clearInterval(watch);
+    cancel?.();
+    resolve(null);
+   }
+  },100);
+  try{
+   cancel=modes63fAuto(model.d,.95,[0,1],reply=>{
+    clearInterval(watch);
+    if(!active())return resolve(null);
+    try{resolve({...assess85(model,reply),...reply})}catch(error){reject(error)}
+   },n=>{if(active())progress(n)});
+  }catch(error){clearInterval(watch);reject(error)}
+ });
+}
+
+function inputs86(ss,s1,soil){
+ function value(x){
+  x=x.trim().replace(',','.');
+  if(!/^\d+(\.\d+)?$/.test(x))throw Error('Ss ve S1 değerlerini ondalık sayı olarak girin.');
+  return Number(x);
+ }
+ return spectrum63gParameters(value(ss),value(s1),soil);
+}
+
+function horizontal86(model,reply,p){
+ if(!assess85(model,reply).quality.passed)throw Error('X ve Y kütle hedefi eksik.');
+ const result=spectrum63gBuild({...model.d,compare99:reply.result.requested>16,geometry63f:model.g},reply.result,p.ss,p.s1,p.soil);
+ const axes=result.directions.slice(0,2);
+ if(axes.some(a=>!a.target95||!Number.isFinite(a.maxNodalDisplacementM)||
+   !Number.isFinite(a.totalInertiaKN.cqc)||Math.abs(a.massRatio-reply.result.cumulativeRatio[a.axis])>1e-7))
+  throw Error('Yatay spektrum sonucu doğrulanamadı.');
+ return {...result,directions:axes};
+}
+
+function panel86(host,model,reply,current){
+ const box=make('details',undefined,host);
+ make('summary','Yatay elastik spektrum · CQC / SRSS',box);
+ make('p','Harita katsayılarını ve zemin sınıfını girin. %5 sönüm, azaltılmamış elastik ön inceleme. ZF için sahaya özel analiz gerekir.',box);
+ function field(label){
+  const x=make('input',undefined,make('label',label+' ',box));
+  x.inputMode='decimal';x.setAttribute('aria-label',label);
+  return x;
+ }
+ const ss=field('Ss'),s1=field('S1'),soil=make('select',undefined,box);
+ soil.setAttribute('aria-label','Zemin sınıfı');
+ soil.add(new Option('Zemin sınıfı seçin',''));
+ for(const z of ['ZA','ZB','ZC','ZD','ZE'])soil.add(new Option(z,z));
+ const run=make('button','Spektrumu hesapla',box),out=make('div',undefined,box);
+ box.oninput=box.onchange=e=>{if(!out.contains(e.target))out.replaceChildren()};
+ const fmt=x=>x.toFixed(4);
+ run.onclick=()=>{
+  out.replaceChildren();
+  try{
+   if(!current())throw Error('Model değişti. Modal analizi yenileyin.');
+   const p=inputs86(ss.value,s1.value,soil.value),r=horizontal86(model,reply,p);
+   make('strong',p.soil+' · SDS '+fmt(p.SDS)+' · SD1 '+fmt(p.SD1),out);
+   make('p','TA '+fmt(p.TA)+' s · TB '+fmt(p.TB)+' s · TL '+p.TL+' s',out);
+   make('p','Radye dahil toplam atalet gösterilir. Tasarım taban kesmesi ve göreli kat ötelemesi hesaplanmaz. Yönler ayrı değerlendirilir.',out);
+   if(!r.srssAllowed)make('p','Yakın modlar nedeniyle SRSS gösterilmiyor.',out);
+   panel87(out,r,current,model,reply);
+   for(const a of r.directions){
+    const v=a.totalInertiaKN;
+    make('strong','XY'[a.axis]+' · CQC '+fmt(v.cqc)+' kN'+(r.srssAllowed?' · SRSS '+fmt(v.srss)+' kN':''),out);
+    make('p','En büyük düğüm ötelemesi (CQC) '+fmt(1000*a.maxNodalDisplacementM)+' mm',out);
+    for(const m of a.modes)make('p',m.mode+'. mod · '+fmt(m.periodS)+' s · Sa '+fmt(m.saG)+' g · '+fmt(m.inertiaKN)+' kN',out);
+   }
+  }catch(e){out.textContent=e.message}
+ };
+}
+
+function reduce87(result,axis,c){
+ const a=result.directions[axis],p=result.parameters;
+ if(![0,1].includes(axis)||a?.axis!==axis||!a.target95||result.realDesignAllowed!==false||result.dynamicDesignAllowed!==false)
+  throw Error('Yatay ön inceleme koşulları eksik.');
+ const modes=a.modes.map(m=>{
+  const ra=reduced63hRa(p,m.periodS,c.R,c.D,c.I);
+  if(!Number.isFinite(ra))throw Error('Ra geçersiz.');
+  return {mode:m.mode,ra,saG:m.saG/ra,inertiaKN:m.inertiaKN/ra};
+ });
+ const total=spectrum63gCombine(modes.map(m=>m.inertiaKN),result.correlation);
+ return {modes,cqc:total.cqc,realDesignAllowed:false,dynamicDesignAllowed:false};
+}
+
+function reference87(p,c,massT,periodS,modalBaseKN,irregular){
+ const v=reduced63hBase(p,c,{massT,periodS,modalBaseKN,irregular});
+ if(![v.minKN,v.equivalentKN,v.factor].every(x=>Number.isFinite(x)&&x>0))
+  throw Error('Referans hesabı geçersiz.');
+ const targetKN=v.gamma*v.equivalentKN,scaledKN=modalBaseKN*v.factor;
+ if(![targetKN,scaledKN].every(x=>Number.isFinite(x)&&x>0))throw Error('Ölçek sonucu geçersiz.');
+ return {...v,targetKN,scaledKN,realDesignAllowed:false,dynamicDesignAllowed:false};
+}
+
+function panel87(host,r,current,model,reply){
+ const box=make('details',undefined,host);
+ make('summary','Azaltılmış spektrum ve taban kesmesi · Ön inceleme',box);
+ make('p','Her yönü ayrı inceleyin. R, D ve I seçimi doğrulanmaz. R/I ≥ D ≥ 1 ve I ≥ 1 gerekir.',box);
+ function input(label){
+  const x=make('input',undefined,make('label',label+' ',box));
+  x.inputMode='decimal';x.setAttribute('aria-label',label);
+  const read=()=>{
+   const s=x.value.trim().replace(',','.');
+   if(!/^\d+(\.\d+)?$/.test(s)||!(+s>0)||!Number.isFinite(+s))throw Error(label+' için pozitif sayı girin.');
+   return +s;
+  };
+  read.node=x;return read;
+ }
+ function select(label,items){
+  const x=make('select',undefined,box);
+  x.setAttribute('aria-label',label);
+  items.forEach(t=>x.add(new Option(t,t)));
+  return x;
+ }
+ const axis=select('Deprem yönü',['X','Y']);
+ const mode=select('Katsayı kullanımı',['X ve Y ortak','X ve Y ayrı']);
+ const caption=make('strong','X ve Y ortak katsayıları',box);
+ const R=input('Davranış katsayısı R'),D=input('Dayanım fazlalığı D'),I=input('Önem katsayısı I');
+ const Ry=input('Y davranış katsayısı R'),Dy=input('Y dayanım fazlalığı D');
+ function toggle104(){
+  caption.textContent=mode.selectedIndex?'X yönü R ve D · I iki yönde ortak':'X ve Y ortak katsayıları';
+  for(const field of [Ry,Dy])field.node.parentElement.hidden=!mode.selectedIndex;
+ }
+ mode.onchange=toggle104;
+ toggle104();
+ const run=make('button','Azaltılmış spektrumu hesapla',box),out=make('div',undefined,box);
+ make('p','İsteğe bağlı referans hesabı için aynı yön ve modelden doğrulanmış verileri girin. Radye dahil ataleti taban kesmesi olarak kullanmayın. Ölçek modele uygulanmaz.',box);
+ const mass=input('Referans kütle (t)'),period=input('Referans periyot (s)'),base=input('Modal taban kesmesi (kN)');
+ const irregular=select('Düzensizlik kararı',['A1, B2 veya B3 seçimi','En az biri var','Hiçbiri yok']);
+ axis.onchange=()=>{
+  for(const field of [mass,period,base])field.node.value='';
+  irregular.selectedIndex=0;
+ };
+ make('small','Yön değişince referans verileri ve düzensizlik seçimi temizlenir.',box);
+ const check=make('button','Referans ölçeğini hesapla',box),ref=make('div',undefined,box);
+ box.oninput=box.onchange=()=>{out.replaceChildren();ref.replaceChildren()};
+ make('small','Aşağıdaki deney için seçili yönde aynı kesite ait referans kütle, periyot ve düzensizlik kararını girin. Modal taban kesmesi alanı kullanılmaz.',box);
+ const compare=make('button','Radye üstü kesmeyi hedefle karşılaştır',box);
+ const preview=make('div',undefined,box);
+ box.addEventListener('input',()=>preview.replaceChildren());
+ box.addEventListener('change',()=>preview.replaceChildren());
+ run.onclick=check.onclick=compare.onclick=e=>{
+  preview.replaceChildren();
+  let snapshot;
+  out.replaceChildren();ref.replaceChildren();
+  try{
+   if(!current())throw Error('Model değişti. Analizi yenileyin.');
+   const c=factors104(r.parameters,axis.selectedIndex,{R:R(),D:D()},mode.selectedIndex?{R:Ry(),D:Dy()}:null,I());
+   const a=reduce87(r,axis.selectedIndex,c);
+   make('strong',axis.value+' · R '+c.R+' · D '+c.D+' · I '+c.I,out);
+   make('strong',axis.value+' · Radye dahil azaltılmış atalet (CQC) '+a.cqc.toFixed(3)+' kN',out);
+   for(const m of a.modes)make('p',m.mode+'. mod · Ra '+m.ra.toFixed(3)+' · SaR '+m.saG.toFixed(4)+' g',out);
+   try{
+    const cut=cut88(model,reply,r,axis.selectedIndex,c);
+    make('strong',axis.value+' · Radye kotu üstü kesme (CQC) '+cut.cqc.toFixed(3)+' kN',out);
+    make('p','Kesit kotu '+cut.z.toFixed(3)+' m · Üst düğümler '+cut.upperT.toFixed(3)+' t · Hariç tutulan taban kotu '+cut.baseT.toFixed(3)+' t',out);
+    make('small','Taban kotundaki kolon ve perde düğüm kütleleri de dışarıda kalır. Bu ön sonuç yönetmelik taban kesmesi olarak kullanılmaz.',out);
+    const detail=make('details',undefined,out);
+    make('summary','İşaretli mod katkıları',detail);
+    cut.forces.forEach((f,i)=>make('p',(i+1)+'. mod · '+f.toFixed(4)+' kN',detail));
+    try{
+     const b=balance89(model,reply,r,axis.selectedIndex,c,cut);
+     make('strong',b.ok?'Yay tepkisi ile kesme dengesi sağlandı':'Kesme dengesi sağlanamadı. Sonucu kullanmayın.',out);
+     const line=(label,v)=>make('p',label+' · '+v.toFixed(4)+' kN',out);
+     line('Yay tepkisi eksi taban ataleti (CQC)',b.total);
+     line('Eleman uçları · '+b.count+' parça · '+b.foot.toFixed(3)+' m',b.element);
+     line('Ara kot düğüm ataleti',b.extra);
+     line('Bağlantı kısıtlarının net katkısı (CQC)',b.constraint);
+     make('p','Kalan fark (CQC) · '+b.remainder.toExponential(3)+' kN',out);
+     make('strong',b.ok&&b.matched?'Kısıtlar dahil kesit dengesi sağlandı.':'Kesit dengesi doğrulanmadı. Sonucu kullanmayın.',out);
+     make('small','Her modun işaretli kuvvetleri ayrı denetlenir. CQC büyüklükleri doğrudan toplanamaz. Tekil bağlantı dayanımı denetlenmez.',out);
+     const rows=make('details',undefined,out);
+     make('summary','Mod bazında kısıt ve denge farkı',rows);
+     b.rows.forEach((v,i)=>make('p',(i+1)+'. mod · Kısıt '+v.constraint.toFixed(4)+' kN · Fark '+v.remainder.toExponential(3)+' kN',rows));
+     if(b.ok&&b.matched){
+      snapshot={cut,b};
+      panel106(out,model,reply,r,axis.selectedIndex,c,cut);
+      panel108(out,model,reply,r,axis.selectedIndex,c,current);
+      panel109(out,model,reply,r,c,current);
+      panel110(out,model,reply,r,c,current);
+      for(const name of ['A','B'])panel110(out,model,reply,r,c,current,name);
+      panel92(out,model,reply,r,axis.selectedIndex,c);
+      try{
+       const drifts=drift91(model,reply,r,axis.selectedIndex,c);
+       panel93(out,drifts,model,reply,r,axis.selectedIndex,c,current);
+       make('strong',axis.value+' · Kolon uçlarında göreli öteleme',out);
+       make('small','Azaltılmış ve ölçeklenmemiş CQC. Her katta en büyük Δ/h ilk sırada. Etkin ötelenme ve yönetmelik sınırı kapsam dışı.',out);
+       for(const floor of new Set(drifts.map(x=>x.floor))){
+        const list=drifts.filter(x=>x.floor===floor),group=make('details',undefined,out);
+        const describe=x=>x.name+' · '+x.mm.toFixed(4)+' mm · Δ/h ‰'+(1000*x.ratio).toFixed(4);
+        make('summary',list[0].label+' · '+describe(list[0]),group);
+        for(const row of list)make('p',describe(row)+' · h '+row.h.toFixed(3)+' m',group);
+       }
+      }catch(err){make('p','Öteleme hesaplanamadı. '+err.message,out)}
+     }
+    }catch(error){make('p','Denge denetlenemedi. '+error.message,out)}
+   }catch(err){make('p','Kesit hesaplanamadı. '+err.message,out)}
+   if(e.currentTarget===compare){
+    if(!snapshot)throw Error('Güncel ve dengesi doğrulanmış kesit gerekli.');
+    if(!irregular.selectedIndex)throw Error('Düzensizlik kararını seçin.');
+    const {cut,b}=snapshot;
+    const v=modes105(r.parameters,c,mass(),period(),irregular.selectedIndex===1,cut,b,r.correlation);
+    panel105(preview,axis.value,cut,v);
+    panel106(preview,model,reply,r,axis.selectedIndex,c,cut,v.factor);
+    return;
+   }
+   if(e.currentTarget!==check)return;
+   if(!irregular.selectedIndex)throw Error('Düzensizlik kararını seçin.');
+   const v=reference87(r.parameters,c,mass(),period(),base(),irregular.selectedIndex===1);
+   make('strong',axis.value+' · Referans taban kesmesi önizlemesi',ref);
+   make('p','Minimum '+v.minKN.toFixed(3)+' kN · Eşdeğer '+v.equivalentKN.toFixed(3)+' kN · γE '+v.gamma+' · Ölçek '+v.factor.toFixed(4),ref);
+   make('p','Hedef γE × Ve '+v.targetKN.toFixed(3)+' kN · Girilen '+v.modalBaseKN.toFixed(3)+' kN · Ölçek sonrası '+v.scaledKN.toFixed(3)+' kN',ref);
+   make('small','Yalnız girilen referans için hesaplandı. Model ve kat ötelemeleri değişmedi.',ref);
+  }catch(error){(e.currentTarget===compare?preview:ref).textContent=error.message}
+ };
+}
+
+function partition88({d,g,raftUZ},axis){
+ const ids=new Set(raftUZ),eps=1e-6;
+ const supports=g.nodes.filter(n=>ids.has(n.dofs[2]));
+ if(![0,1].includes(axis)||!ids.size||supports.length!==ids.size||ids.size!==raftUZ.length)
+  throw Error('Radye düğümleri doğrulanamadı.');
+ const z=supports[0].xyz[2];
+ if(supports.some(n=>Math.abs(n.xyz[2]-z)>eps))throw Error('Tek radye kotu gerekli.');
+ const upper=[],base=[];
+ for(const n of g.nodes){
+  const dz=n.xyz[2]-z,i=n.dofs[axis]-1;
+  if(!Number.isFinite(dz)||dz < -eps||d.translationAxes[i]!==axis)throw Error('Kesit kotu veya yön hatalı.');
+  (dz>eps?upper:base).push(i);
+ }
+ const mass=arr=>arr.reduce((s,i)=>s+d.fullMassDiagonal[i],0);
+ const upperT=mass(upper),baseT=mass(base);
+ if(!(upperT>0&&baseT>=0))throw Error('Üst düğüm kütlesi eksik.');
+ return {upper,base,upperT,baseT,z};
+}
+
+function cut88(model,reply,r,axis,c){
+ if(r.signature!==model.d.signature||reply.result.signature!==r.signature||!reply.complete)
+  throw Error('Kesit için güncel modal çözüm gerekli.');
+ const {upper,base,upperT,baseT,z}=partition88(model,axis);
+ const a=r.directions[axis],m=model.d.fullMassDiagonal;
+ if(Math.abs(upperT+baseT-a.totalMassT)>1e-7*a.totalMassT)throw Error('Kütle dengesi sağlanamadı.');
+ const forces=reduce87(r,axis,c).modes.map((q,k)=>{
+  const mode=reply.result.modes[k],v=mode.fullVector;
+  const scale=mode.participation[axis]*q.saG*r.parameters.g;
+  const sum=ids=>ids.reduce((s,i)=>s+m[i]*v[i],0)*scale;
+  const f=sum(upper),b=sum(base);
+  if(!Number.isFinite(b)||Math.abs(f+b-q.inertiaKN)>1e-7*Math.max(1,Math.abs(f),Math.abs(b)))
+   throw Error('Modal kuvvet dengesi sağlanamadı.');
+  return f;
+ });
+ return {z,upperT,baseT,forces,cqc:spectrum63gCombine(forces,r.correlation).cqc,
+  realDesignAllowed:false,dynamicDesignAllowed:false};
+}
+
+function crossing89(model,axis,plane){
+ const {upper,z}=partition88(model,axis);
+ const x=model.mesh89,k=x.j62.trial;
+ const foot=plane??k.stations.reduce((h,n)=>Math.min(h,n.xyzM[2]),Infinity);
+ if(!Number.isFinite(foot)||foot<z-1e-6)throw Error("Çerçeve tabanı belirlenemedi.");
+ const above=new Set(model.g.nodes.filter(n=>n.xyz[2]>foot+1e-6).map(n=>n.dofs[axis]));
+ const offset=plane===undefined?upper.filter(i=>!above.has(i+1)):[];
+ const mat=new Map(x.b61.stiffness.material.byElement.map(a=>[a.element,a]));
+ const frames=frame48Build(x.d61,1,.2,'timoshenko',M,mat);
+ const geo=new Map(x.d61.surfaces.map(a=>[a.element,a]));
+ const nodes=new Map(k.shellNodes.map(a=>[a.meshNode,a]));
+ const stations=new Map(k.stations.map(a=>[a.id,a]));
+ const members=new Map(k.frameMembers.map(a=>[a.id,a]));
+ if(frames.issues.length||frames.members.length!==members.size)throw Error('Çubuk kapsamı eksik.');
+ const parts=[];
+ function add(kind,id,dofs,ns,getK){
+  if(dofs.join()!==ns.flatMap(n=>n.dofs).join())throw Error('Eleman serbestlikleri uyuşmuyor.');
+  const top=ns.filter(n=>above.has(n.dofs[axis]));
+  if(!top.length||top.length===ns.length)return;
+  const K=getK();
+  const row=top.reduce((s,n)=>K[dofs.indexOf(n.dofs[axis])].map((v,j)=>v+s[j]),dofs.map(()=>0));
+  parts.push({kind,id,dofs,row});
+ }
+ for(const f of frames.members){
+  const m=members.get(f.id);
+  add('Çubuk',f.element,f.dofs,[stations.get(m.from),stations.get(m.to)],()=>f.Kglobal);
+ }
+ for(const t of k.shellElements){
+  const ns=t.nodes.map(i=>nodes.get(i)),mm=mat.get(t.element);
+  add('Kabuk',t.element,t.dofs,ns,()=>dkmtShellTri(ns.map(n=>n.xyzM.map(v=>100*v)),geo.get(t.element).thickness,mm.eMPa,mm.nu).Kglobal);
+ }
+ if(!parts.length)throw Error('Kesiti geçen eleman bulunamadı.');
+ return {parts,foot,offset};
+}
+
+function balance89(model,reply,r,axis,c,cut){
+ const {parts,foot,offset}=crossing89(model,axis);
+ const top=model.g.nodes.filter(n=>n.xyz[2]>foot+1e-6).map(n=>n.dofs[axis]-1);
+ const modes=reduce87(r,axis,c).modes;
+ const {base}=partition88(model,axis),ids=new Set(base.map(i=>i+1));
+ const springs=model.mesh89.j62.trial.springs.filter(s=>model.d.translationAxes[s.dof-1]===axis);
+ if(!springs.length||springs.some(s=>!ids.has(s.dof)))throw Error('Radye yatay yayları doğrulanamadı.');
+ const rows=modes.map((q,k)=>{
+  const m=reply.result.modes[k],u=m.fullVector;
+  const scale=m.participation[axis]*q.saG*r.parameters.g;
+  const extra=offset.reduce((s,i)=>s+model.d.fullMassDiagonal[i]*u[i],0)*scale;
+  const element=parts.reduce((sum,p)=>sum+p.row.reduce((s,v,j)=>s+v*u[p.dofs[j]-1],0),0)*scale/m.lambda;
+  const reaction=springs.reduce((s,t)=>s+(t.kKNperM??t.k)*u[t.dof-1],0)*scale/m.lambda;
+  const basal=base.reduce((s,i)=>s+model.d.fullMassDiagonal[i]*u[i],0)*scale;
+  const total=reaction-basal,unresolved=total-element-extra,gap=Math.abs(total-cut.forces[k]);
+  if(!Number.isFinite(gap))throw Error('Geçersiz denge sonucu.');
+  const action=reactions90(model,m);
+  const constraint=top.reduce((s,i)=>s+action[i],0)*scale/m.lambda;
+  const remainder=unresolved-constraint;
+  return {element,extra,total,unresolved,constraint,remainder,gap,ok:gap<=1e-5*Math.max(1,Math.abs(total),Math.abs(cut.forces[k]))};
+ });
+ const combine=key=>spectrum63gCombine(rows.map(v=>v[key]),r.correlation).cqc;
+ return {foot,rows,constraint:combine("constraint"),remainder:combine("remainder"),matched:rows.every(v=>Math.abs(v.remainder)<=1e-5*Math.max(1,Math.abs(v.total))),ok:rows.every(v=>v.ok),count:parts.length,element:combine('element'),extra:combine('extra'),unresolved:combine('unresolved'),total:combine('total')};
+}
+
+// Recover constraint actions from dependent equations. Free equations are an independent check.
+function reactions90(model,mode){
+ const {d,system90:k,contacts90}=model,u=mode.fullVector;
+ const residual=u.map((x,i)=>mode.lambda*d.fullMassDiagonal[i]*x);
+ for(const [a,b,v] of k.upper){
+  residual[a-1]-=v*u[b-1];
+  if(a!==b)residual[b-1]-=v*u[a-1];
+ }
+ for(const s of contacts90)if(s.state==='COMPRESSION')residual[s.dof-1]-=s.k*u[s.dof-1];
+ const free=new Set(d.free),action=residual.slice();
+ for(const i of free)action[i]=0;
+ for(let i=0;i<u.length;i++)if(!free.has(i)){
+  for(const [j,c] of d.T[i])action[d.free[j]]-=c*residual[i];
+ }
+ let err=0,norm=0;
+ for(let i=0;i<u.length;i++){
+  err=Math.max(err,Math.abs(residual[i]-action[i]));
+  norm=Math.max(norm,Math.abs(action[i]),Math.abs(mode.lambda*d.fullMassDiagonal[i]*u[i]));
+ }
+ if(!Number.isFinite(norm)||!(err<=1e-5*norm))throw Error('Kısıt tepkileri serbest denklemleri sağlamıyor.');
+ return action;
+}
+
+function wall91(raw){
+ if(wallContinuity68cEnabled||wallContinuity68eEnabled||wallContinuity68bEnabled||wallRefinement67q!==null)
+  throw Error('Başka perde deneyi etkin.');
+ const saved=wallContinuity68cAudit;
+ try{
+  wallContinuity68cAudit=null;
+  wallContinuity68cEnabled=true;
+  const model=modal84(raw),a=wallContinuity68cAudit;
+  if(!a?.pairs.length||!a.addedRows||a.rankAfter-a.rankBefore!==a.addedRows||!(a.rigidMotionMaxError<=1e-7))
+   throw Error('Uyumlu katlar arası perde bağlantısı doğrulanamadı.');
+  return {...model,wallPairs:a.pairs.length};
+ }finally{
+  wallContinuity68cEnabled=false;
+  wallContinuity68cAudit=saved;
+ }
+}
+
+function driftPair92(model,reply,r,axis,c){
+ if(!reply.complete||r.signature!==model.d.signature||reply.result.signature!==r.signature)
+  throw Error('Güncel modal analiz gerekli.');
+ const scales=reduce87(r,axis,c).modes.map((q,i)=>{
+  const m=reply.result.modes[i];
+  return m.participation[axis]*q.saG*r.parameters.g/m.lambda;
+ });
+ return (lo,hi)=>{
+  const signed=reply.result.modes.map((m,i)=>scales[i]*(m.fullVector[hi.dofs[axis]-1]-m.fullVector[lo.dofs[axis]-1]));
+  const delta=spectrum63gCombine(signed,r.correlation).cqc;
+  const h=hi.xyzM[2]-lo.xyzM[2];
+  return {signed,z:lo.xyzM[2],h,mm:1000*delta,ratio:delta/h};
+ };
+}
+
+function wallDrift92(model,reply,r,axis,c){
+ const measure=driftPair92(model,reply,r,axis,c);
+ return wallEnds92(model).map(({e,lo,hi,x,y,end})=>({
+  floor:e.floor,label:e.floorName,name:e.name,key:e.key,x,y,end,...measure(lo,hi)
+ })).sort((a,b)=>a.floor-b.floor||b.ratio-a.ratio);
+}
+
+function drift91(model,reply,r,axis,c){
+ const measure=driftPair92(model,reply,r,axis,c);
+ const byKey=new Map();
+ for(const s of model.system90.stations){
+  if(!byKey.has(s.element))byKey.set(s.element,[]);
+  byKey.get(s.element).push(s);
+ }
+ const rows=[];
+ for(const e of model.mesh89.d61.elements.filter(e=>e.type==='Kolon')){
+  const ends=e.z.map(z=>(byKey.get(e.key)||[]).filter(s=>Math.abs(s.xyzM[2]-z/100)<1e-6));
+  if(ends.length!==2||ends.some(a=>a.length!==1))throw Error(e.name+' kolon uçları belirsiz.');
+  const [[lo],[hi]]=ends,h=hi.xyzM[2]-lo.xyzM[2];
+  if(!(h>0)||Math.hypot(hi.xyzM[0]-lo.xyzM[0],hi.xyzM[1]-lo.xyzM[1])>1e-6)
+   throw Error('Düşey kolon uçları gerekli.');
+  rows.push({floor:e.floor,label:e.floorName,name:e.name,key:e.key,x:lo.xyzM[0],y:lo.xyzM[1],...measure(lo,hi)});
+ }
+ if(!rows.length)throw Error('Düşey kolon bulunamadı.');
+ return rows.sort((a,b)=>a.floor-b.floor||b.ratio-a.ratio);
+}
+
+function wallEnds92(model){
+ const {d61}=model.mesh89,byKey=new Map(),pairs=[],eps=1e-6;
+ for(const n of model.system90.shellNodes){
+  if(!byKey.has(n.element))byKey.set(n.element,[]);
+  byKey.get(n.element).push(n);
+ }
+ const surfaces=new Map(d61.surfaces.filter(s=>s.kind==='wall-midplane').map(s=>[s.element,s.ring]));
+ for(const e of d61.elements.filter(e=>e.type==='Perde')){
+  const ring=surfaces.get(e.key),nodes=byKey.get(e.key)||[];
+  const [z0,z1]=e.z.map(v=>v/100);
+  const bottom=ring?.filter(p=>Math.abs(p[2]/100-z0)<=eps);
+  if(ring?.length!==4||bottom.length!==2||!(z1-z0>eps)||
+    Math.hypot(bottom[0][0]-bottom[1][0],bottom[0][1]-bottom[1][1])<=100*eps)
+   throw Error(e.name+' perde sınırı belirsiz.');
+  for(const [i,p] of bottom.entries()){
+   const x=p[0]/100,y=p[1]/100;
+   const [lo,hi]=[z0,z1].map(z=>{
+    const at=q=>Math.hypot(q[0]-x,q[1]-y,q[2]-z)<=eps;
+    const found=nodes.filter(n=>at(n.xyzM));
+    if(found.length!==1||ring.filter(q=>at(q.map(v=>v/100))).length!==1)
+     throw Error(e.name+' perde uç düğümü eksik veya tekrarlı.');
+    return found[0];
+   });
+   pairs.push({e,lo,hi,x,y,end:i?'B':'A'});
+  }
+ }
+ return pairs;
+}
+
+function panel92(out,model,reply,r,axis,c){
+ try{
+  const rows=wallDrift92(model,reply,r,axis,c);
+  if(!rows.length)return;
+  make('strong','XY'[axis]+' · Perde uçlarında göreli öteleme',out);
+  make('small','A ve B perde orta yüzeyinin uçlarıdır. Her katta en yüksek Δ/h başlıkta görünür. Azaltılmış, ölçeklenmemiş CQC değerleri. Etkin ötelenme ve sınır kontrolü yapılmadı.',out);
+  const describe=v=>v.name+' · '+v.end+' ucu · '+v.mm.toFixed(4)+' mm · Δ/h ‰'+(v.ratio*1000).toFixed(4);
+  const groups=new Map();
+  for(const v of rows){
+   if(!groups.has(v.floor)){
+    const group=make('details',undefined,out);
+    make('summary',v.label+' · '+describe(v),group);
+    groups.set(v.floor,group);
+   }
+   make('p',describe(v)+' · X '+v.x.toFixed(3)+' m · Y '+v.y.toFixed(3)+' m · h '+v.h.toFixed(3)+' m',groups.get(v.floor));
+  }
+ }catch(error){make('p','Perde ötelemesi hesaplanamadı. '+error.message,out)}
+}
+
+function edges93(rows,axis){
+ if(![0,1].includes(axis)||!rows.length)throw Error('Kat veya yön eksik.');
+ const key=axis===0?'y':'x',eps=1e-6,first=rows[0];
+ let low=Infinity,high=-Infinity;
+ for(const v of rows){
+  if(v.floor!==first.floor||![v.x,v.y,v.z,v.h,v.mm].every(Number.isFinite)||
+     v.mm<0||v.h<=0||Math.abs(v.z-first.z)>eps||Math.abs(v.h-first.h)>eps)
+   throw Error('Ortak kat kotları doğrulanamadı.');
+  low=Math.min(low,v[key]);high=Math.max(high,v[key]);
+ }
+ if(high-low<=2*eps)throw Error('İki ayrı enine uç bulunamadı.');
+ const peak=list=>list.reduce((a,b)=>b.mm>a.mm?b:a);
+ const ends=[low,high].map(q=>peak(rows.filter(v=>Math.abs(v[key]-q)<=eps)));
+ return {key,ends,width:high-low,peak:peak(rows)};
+}
+
+function torsion93(rows,axis,C){
+ const edges=edges93(rows,axis),[a,b]=edges.ends;
+ if(!C.length||[a,b].some(x=>x.signed.length!==C.length||!x.signed.every(Number.isFinite)))
+  throw Error('İşaretli mod bileşenleri eksik.');
+ const combine=v=>1000*spectrum63gCombine(v,C).cqc;
+ const diff=combine(a.signed.map((v,i)=>v-b.signed[i]));
+ const mean=combine(a.signed.map((v,i)=>(v+b.signed[i])/2));
+ const average=(a.mm+b.mm)/2;
+ return {...edges,diff,mean,ratio:average>1e-9?Math.max(a.mm,b.mm)/average:null,
+  realDesignAllowed:false,dynamicDesignAllowed:false};
+}
+
+function panel93(host,columns,model,reply,r,axis,c,current){
+ const box=make('details',undefined,host);
+ make('summary','XY'[axis]+' · Burulma ön incelemesi',box);
+ make('p','Her enine kenarda en büyük ötelemeli taşıyıcı seçilir. Uç tepe oranı yalnız genlikleri karşılaştırır. Tepeler eşzamanlı olmayabilir. Bu bölüm merkezî yük içindir. A1 kararı verilmez.',box);
+ panel94(box,model,reply,r,axis,c);
+ panel95(box,model,reply,r,axis,c,current);
+ const id=v=>v.name+(v.end?' ('+v.end+')':'');
+ let walls;
+ try{walls=wallDrift92(model,reply,r,axis,c)}
+ catch(e){make('p','Perde kapsamı eksik. '+e.message,box);return}
+ const groups=new Map();
+ for(const row of [...columns,...walls]){
+  if(!groups.has(row.floor))groups.set(row.floor,[]);
+  groups.get(row.floor).push(row);
+ }
+ for(const [,rows] of [...groups].sort(([a],[b])=>a-b)){
+  make('strong',rows[0].label,box);
+  try{
+   const v=torsion93(rows,axis,r.correlation);
+   for(const end of v.ends)make('p',id(end)+' · '+v.key.toUpperCase()+' '+end[v.key].toFixed(3)+' m · '+end.mm.toFixed(5)+' mm',box);
+   make('p','Uç tepe oranı (maksimum / iki tepenin ortalaması) · '+(v.ratio===null?'Hareket çok küçük':v.ratio.toFixed(4)),box);
+   make('p','Mod bazında CQC · Uç farkı '+v.diff.toFixed(5)+' mm · Ortalama hareket '+v.mean.toFixed(5)+' mm',box);
+   if(v.peak.mm>Math.max(...v.ends.map(t=>t.mm)))make('p','İç noktada daha büyük öteleme · '+id(v.peak)+' · '+v.peak.mm.toFixed(5)+' mm',box);
+  }catch(e){make('p','Değerlendirilemedi. '+e.message,box)}
+ }
+}
+
+// Unit horizontal acceleration. Positive offset follows the positive transverse coordinate.
+function couple94(points,width,axis){
+ if(![0,1].includes(axis)||!Number.isFinite(width)||width<=0||
+    points.some(p=>!Number.isFinite(p.q)||!Number.isFinite(p.m)||p.m<0))
+  throw Error('Geçersiz genişlik veya kütle.');
+ const sum=f=>points.reduce((s,p)=>s+f(p),0);
+ const mass=sum(p=>p.m),center=sum(p=>p.m*p.q)/mass;
+ const J=sum(p=>p.m*(p.q-center)**2),e=.05*width;
+ if(!(J>1e-12*mass*width*width))throw Error('Döşeme kütlesi enine yayılmıyor.');
+ const loads=points.map(p=>({...p,df:p.m*(p.q-center)*mass*e/J}));
+ const force=loads.reduce((s,p)=>s+p.df,0);
+ const moment=loads.reduce((s,p)=>s+(p.q-center)*p.df,0);
+ if(!(Math.abs(force)<=1e-8*mass&&Math.abs(moment-mass*e)<=1e-8*mass*e&&Number.isFinite(moment)))
+  throw Error('Ek kuvvet çifti dengesi sağlanamadı.');
+ return {mass,center,width,e,loads,mz:axis===0?-moment:moment};
+}
+
+function eccentric94(model,reply,r,axis,c){
+ const {d61}=model.mesh89,slabs=new Map(),used=new Set();
+ for(const e of d61.elements.filter(e=>e.type==='Döşeme'))slabs.set(e.key,{e,points:[]});
+ for(const s of d61.surfaces.filter(s=>s.kind==='slab-midplane')){
+  const a=slabs.get(s.element);
+  if(!a||a.width!==undefined||!s.referenceRing?.length)throw Error('Döşeme referans sınırı belirsiz.');
+  const q=s.referenceRing.map(p=>p[1-axis]/100);
+  a.width=Math.max(...q)-Math.min(...q);
+ }
+ for(const n of model.system90.shellNodes){
+  const a=slabs.get(n.element);
+  if(!a)continue;
+  const i=n.dofs[axis]-1;
+  if(used.has(i)||model.d.translationAxes[i]!==axis)throw Error('Döşeme düğümü eşleşmedi.');
+  used.add(i);
+  a.points.push({i,q:n.xyzM[1-axis],m:model.d.fullMassDiagonal[i]});
+ }
+ if(!slabs.size)throw Error('Döşeme bulunamadı.');
+ const panels=Array.from(slabs.values(),a=>({...couple94(a.points,a.width,axis),floor:a.e.floor,label:a.e.floorName,name:a.e.name}));
+ return response95(model,reply,r,axis,c,panels);
+}
+
+function response95(model,reply,r,axis,c,panels){
+ const increments=reply.result.modes.map(m=>panels.reduce((sum,p)=>
+  sum+p.loads.reduce((s,v)=>s+v.df*m.fullVector[v.i],0),0));
+ const cases=[-1,1].map(sign=>{
+  const modes=reply.result.modes.map((m,j)=>{
+   const participation=m.participation.slice();
+   participation[axis]+=sign*increments[j];
+   return {...m,participation};
+  });
+  const shifted={...reply,result:{...reply.result,modes}};
+  const rows=[...drift91(model,shifted,r,axis,c),...wallDrift92(model,shifted,r,axis,c)];
+  return {sign,rows};
+ });
+ return {panels,cases,realDesignAllowed:false,dynamicDesignAllowed:false};
+}
+
+function panel94(host,model,reply,r,axis,c){
+ const box=make('details',undefined,host);
+ make('summary','±%5 döşeme dışmerkezliği · Deney',box);
+ make('p','Yalnız döşeme düğümlerinin yatay yükü, her döşemenin kendi referans genişliğine göre aynı işaretle kaydırılır. Diğer kütleler ve mod şekilleri sabittir. Tüm katın kütle merkezi kaydırılmadı. Yeni yük için mod yeterliliği ve A1 doğrulanmadı.',box);
+ const out=make('div',undefined,box);
+ box.ontoggle=()=>{
+  if(!box.open||out.childNodes.length)return;
+  try{
+   const a=eccentric94(model,reply,r,axis,c);
+   make('small','Kaydırma doğrultusu '+(axis===0?'Y':'X')+' · Mz, pozitif kaydırmada 1 m/s² yatay ivme içindir.',out);
+   for(const p of a.panels)make('p',p.label+' · '+p.name+' · B '+p.width.toFixed(3)+' m · e ±'+(100*p.e).toFixed(2)+' cm · Mz '+p.mz.toFixed(3)+' kN·m',out);
+   for(const {sign,rows} of a.cases){
+    make('strong',sign>0?'+%5 kaydırma':'−%5 kaydırma',out);
+    for(const floor of new Set(rows.map(x=>x.floor))){
+     const group=rows.filter(x=>x.floor===floor);
+     try{
+      const v=torsion93(group,axis,r.correlation);
+      make('p',group[0].label+' · Uç farkı '+v.diff.toFixed(5)+' mm · Tepe oranı '+(v.ratio===null?'—':v.ratio.toFixed(4))+' · En büyük öteleme '+v.peak.name+(v.peak.end?' '+v.peak.end:'')+' '+v.peak.mm.toFixed(5)+' mm',out);
+     }catch(err){make('p',group[0].label+' · '+err.message,out)}
+    }
+   }
+  }catch(err){out.textContent='Deney hesaplanamadı. '+err.message}
+ };
+}
+
+// Geometric candidates only. A shared reference edge does not prove diaphragm rigidity.
+function plans95(d){
+ const es=new Map(d.elements.map(e=>[e.key,e])),groups=new Map();
+ for(const s of d.surfaces.filter(v=>v.kind==='slab-midplane')){
+  const e=es.get(s.element),r=s.referenceRing;
+  if(!e||!Number.isInteger(e.floor)||!r||r.length<3||r.some(p=>!p.slice(0,2).every(Number.isFinite)))
+   throw Error('Kat sınırı eksik.');
+  if(!groups.has(e.floor))groups.set(e.floor,{floor:e.floor,label:e.floorName,z:e.z[1]/100,rings:[]});
+  const a=groups.get(e.floor);
+  if(!(Math.abs(e.z[1]/100-a.z)<1e-6))throw Error('Farklı döşeme üst kotları.');
+  a.rings.push(r);
+ }
+ const floors=[...groups.values()].sort((a,b)=>a.floor-b.floor);
+ if(!floors.length)throw Error('Döşeme yok.');
+ for(const a of floors){
+  const edges=new Map(),links=a.rings.map(()=>[]);
+  a.rings.forEach((r,j)=>{
+   const area=r.reduce((v,p,i)=>v+p[0]*r[(i+1)%r.length][1]-p[1]*r[(i+1)%r.length][0],0);
+   if(!area)throw Error('Sıfır döşeme alanı.');
+   const ids=r.map(p=>p.slice(0,2).map(x=>Math.round(x*1e4)).join(','));
+   if(area<0)ids.reverse();
+   ids.forEach((u,i)=>{
+    const v=ids[(i+1)%ids.length],key=u+'|'+v,other=edges.get(v+'|'+u);
+    if(u===v||edges.has(key))throw Error('Tekrarlı veya çakışan sınır.');
+    if(other!==undefined){links[j].push(other);links[other].push(j)}
+    edges.set(key,j);
+   });
+  });
+  const seen=new Set([0]);
+  for(const j of seen)for(const k of links[j])seen.add(k);
+  if(seen.size!==links.length)throw Error(a.label+' · Ortak tam kenarlarla tek döşeme grubu doğrulanamadı.');
+  a.widths=[1,0].map(i=>{
+   const q=a.rings.flat().map(p=>p[i]/100);
+   return Math.max(...q)-Math.min(...q);
+  });
+ }
+ return floors;
+}
+
+function mass95(model,axis){
+ const {d61}=model.mesh89,floors=plans95(d61),es=new Map(d61.elements.map(e=>[e.key,e]));
+ const raft=new Set(d61.foundations.map(e=>e.element)),seen=new Set();
+ let excluded=0,base=0;
+ for(const [j,f] of floors.entries()){
+  if(f.floor!==j||j&&f.z<=floors[j-1].z)throw Error('Kat sırası veya kotu eksik.');
+  Object.assign(f,{points:[],mass:0,first:0});
+ }
+ const add=(f,m,q)=>{f.mass+=m;f.first+=m*q};
+ for(const n of [...model.system90.stations,...model.system90.shellNodes]){
+  const i=n.dofs[axis]-1,m=model.d.fullMassDiagonal[i],q=n.xyzM[1-axis];
+  if(seen.has(i)||model.d.translationAxes[i]!==axis||!Number.isFinite(m)||m<0)throw Error('Düğüm kütlesi belirsiz.');
+  seen.add(i);
+  if(raft.has(n.element)){excluded+=m;continue}
+  const e=es.get(n.element),f=floors[e?.floor];
+  if(!f)throw Error('Kat ataması eksik.');
+  if(e.type==='Döşeme')f.points.push({i,m,q});
+  if(['Kolon','Perde'].includes(e.type)){
+   const prev=floors[e.floor-1],z0=e.z[0]/100;
+   if(!(f.z>z0)||Math.abs(e.z[1]/100-f.z)>1e-6||prev&&Math.abs(prev.z-z0)>1e-6)
+    throw Error('Düşey eleman tam kat boyunca olmalı.');
+   const t=(n.xyzM[2]-z0)/(f.z-z0);
+   if(!(t>=-1e-7&&t<=1+1e-7))throw Error('Düğüm kat dışında.');
+   const top=m*Math.max(0,Math.min(1,t));
+   add(f,top,q);
+   if(prev)add(prev,m-top,q);else base+=m-top;
+  }else if(['Kiriş','Döşeme'].includes(e.type))add(f,m,q);
+  else throw Error('Kütle sınıfı desteklenmiyor.');
+ }
+ const total=model.d.fullMassDiagonal.reduce((s,m,i)=>s+(model.d.translationAxes[i]===axis?m:0),0);
+ if(!(Math.abs(total-excluded-base-floors.reduce((s,f)=>s+f.mass,0))<=1e-8*total))throw Error('Kat kütle dengesi sağlanamadı.');
+ const panels=floors.map(f=>{
+  const p=couple94(f.points,f.widths[axis],axis),scale=f.mass/p.mass;
+  if(!Number.isFinite(scale)||scale<1-1e-8)throw Error('Kütle oranı geçersiz.');
+  return {floor:f.floor,label:f.label,mass:f.mass,center:f.first/f.mass,width:p.width,e:p.e,mz:p.mz*scale,
+   loads:p.loads.map(v=>({...v,df:v.df*scale}))};
+ });
+ return {panels,total,excluded,base};
+}
+
+function panel95(host,model,reply,r,axis,c,current){
+ const box=make('details',undefined,host);
+ make('summary','Kat kütlesiyle ±%5 dışmerkezlik · Deney',box);
+ make('p','Ortak kenar yalnız geometrik bağlantı gösterir. Kiriş ve döşeme kendi katına, düşey düğümler kot oranıyla alt ve üst kata dağıtılır. Ek moment döşeme düğümlerine kuvvet çiftiyle uygulanır. Mod şekilleri sabit. Rijit diyafram, yeni yükte mod yeterliliği ve A1 doğrulanmadı.',box);
+ const out=make('div',undefined,box);
+ box.ontoggle=()=>{
+  if(!box.open||out.childNodes.length)return;
+  try{
+   const a=mass95(model,axis);
+   make('strong','Kat içi bağlantı taraması',out);
+   let connected=true;
+   for(const p of a.panels){
+    const checks=[0,1].map(i=>links96(model,p.floor,i));
+    make('p',p.label+' · '+checks.map((t,i)=>'XY'[i]+' · '+t.nodes+' düğüm · '+t.ties+' bağ · '+(t.connected?'bağlı':'bağ doğrulanamadı')).join(' / '),out);
+    connected=connected&&checks.every(t=>t.connected);
+   }
+   if(!connected){
+    make('p','Döşeme ve kiriş ağı doğrulanamadı. Kat yükü kaydırılmadı.',out);
+    return;
+   }
+   const coverage=coverage96(model,reply,axis,a.panels);
+   make('strong','Modal yük temsili · '+reply.result.modes.length+' mod',out);
+   make('small','Çubuk sırası · Temsil edilen, kısıtların dışladığı ve kalan mod payı. İlk üç yüzde tam yük normuna göredir. Son oran yalnız izin verilen payı kullanır.',out);
+   for(const q of coverage){
+    const label=q.sign===0?'Yalnız ek moment':q.sign>0?'+%5 toplam yük':'−%5 toplam yük';
+    make('p',label+' · %'+(100*q.ratio).toFixed(2),out);
+    if(!q.split){
+     make('p','Paylar ayrıştırılamadı. '+q.unavailable,out);
+     continue;
+    }
+    const {blocked,missing,relative}=q.split;
+    const pct=x=>'%'+(100*x).toFixed(2);
+    const bar=make('div',undefined,out);
+    bar.setAttribute('aria-hidden','true');
+    bar.style.cssText='display:flex;height:9px;border-radius:4px;overflow:hidden;margin:4px 0';
+    for(const [share,color] of [[q.ratio,'#31cfb2'],[blocked,'#90a5bd'],[missing,'#ffbd66']]){
+     const piece=make('span',undefined,bar);
+     piece.style.cssText='width:'+100*share+'%;background:'+color;
+    }
+    make('p','Kısıtların dışladığı '+pct(blocked)+' · Modların dışında '+pct(missing),out);
+    make('p',relative===null?'İzin verilen pay çok küçük. Oran hesaplanmadı.':'İzin verilen yük içinde temsil '+pct(relative),out);
+   }
+   make('p','Payda tüm yatay düğümlerdeki kütle ağırlıklı yük normunun karesidir. Kısıtlar ve sınırlı mod sayısı oranı etkiler. Bağlı ağ rijitlik kanıtı değildir.',out);
+   if(coverage.some(q=>q.ratio<.95))
+    make('strong','En az bir yük için temsil %95 inceleme hedefinin altında. Burulma sonuçlarını tasarımda kullanmayın.',out);
+   const v=response95(model,reply,r,axis,c,a.panels);
+   compare98(out,model,reply,r.parameters,axis,c,a.panels,current);
+   panel100(out,model.d,axis,a.panels,current);
+   panel101(out,model,axis,a.panels,r.parameters,c,current);
+   panel101(out,model,axis,a.panels,r.parameters,c,current,true);
+   make('p','Model '+a.total.toFixed(3)+' t · Kaydırma dışında kalan radye '+a.excluded.toFixed(3)+' t ve taban payı '+a.base.toFixed(3)+' t',out);
+   for(const p of a.panels){
+    make('strong',p.label+' · '+p.mass.toFixed(3)+' t',out);
+    make('p','Merkez '+'YX'[axis]+' '+p.center.toFixed(3)+' m · B '+p.width.toFixed(3)+' m · e ±'+(100*p.e).toFixed(2)+' cm · +%5 için Mz '+p.mz.toFixed(3)+' kN·m (1 m/s²)',out);
+    for(const scenario of v.cases){
+     const t=torsion93(scenario.rows.filter(x=>x.floor===p.floor),axis,r.correlation);
+     make('p',(scenario.sign>0?'+%5':'−%5')+' · Kat uç farkı '+t.diff.toFixed(5)+' mm · Tepe oranı '+(t.ratio===null?'—':t.ratio.toFixed(4))+' · '+t.peak.name+(t.peak.end?' '+t.peak.end:'')+' '+t.peak.mm.toFixed(5)+' mm',out);
+    }
+   }
+  }catch(e){make('p','Kat deneyi hesaplanamadı. '+e.message,out)}
+ };
+}
+
+// In-plane connectivity through slab triangles, beam segments and two-sided translation constraints.
+function links96(model,floor,axis){
+ const k=model.system90,es=model.mesh89.d61.elements.filter(e=>e.floor===floor);
+ const slabs=new Set(es.filter(e=>e.type==='Döşeme').map(e=>e.key));
+ const beams=new Set(es.filter(e=>e.type==='Kiriş').map(e=>e.key));
+ const owners=new Map(),graph=new Map(),points=[];
+ for(const n of [...k.shellNodes,...k.stations]){
+  const id=n.dofs[axis];
+  owners.set(id,n.element);
+  if(slabs.has(n.element)||beams.has(n.element))graph.set(id,new Set());
+  if(slabs.has(n.element))points.push(id);
+ }
+ function join(a,b){
+  if(graph.has(a)&&graph.has(b)){graph.get(a).add(b);graph.get(b).add(a)}
+ }
+ for(const t of [...k.shellElements,...k.frameMembers]){
+  if(!slabs.has(t.element)&&!beams.has(t.element))continue;
+  const ids=t.dofs?.filter(id=>owners.get(id)===t.element);
+  if(ids)for(const id of ids)join(ids[0],id);
+ }
+ const stations=new Map(k.stations.map(n=>[n.id,n.dofs[axis]]));
+ for(const f of k.frameMembers)if(beams.has(f.element))join(stations.get(f.from),stations.get(f.to));
+ let ties=0;
+ for(const c of k.constraints){
+  const terms=c.terms.filter(t=>owners.has(t.dof)&&Math.abs(t.coef)>1e-10);
+  if(terms.length<2||terms.some(t=>!graph.has(t.dof)))continue;
+  const groups=new Map();
+  for(const t of terms){
+   const id=owners.get(t.dof);
+   groups.set(id,(groups.get(id)||0)+t.coef);
+  }
+  if(groups.size!==2||[...groups.values()].some(x=>Math.abs(x)<1e-8)||
+    Math.abs(terms.reduce((s,t)=>s+t.coef,0))>1e-7)continue;
+  for(const t of terms)join(terms[0].dof,t.dof);
+  ties++;
+ }
+ const seen=new Set(points.slice(0,1));
+ for(const id of seen)for(const next of graph.get(id))seen.add(next);
+ const covered=new Set(points.map(id=>owners.get(id)));
+ return {ties,connected:ties>0&&slabs.size>0&&covered.size===slabs.size&&points.every(id=>seen.has(id)),nodes:points.length};
+}
+
+function coverage96(model,reply,axis,panels){
+ const d=model.d;
+ if(!reply.complete||reply.result.signature!==d.signature||reply.result.realDesignAllowed!==false||
+    ![0,1].includes(axis)||!reply.result.modes.length)throw Error('Güncel temel modlar gerekli.');
+ const extra=new Float64Array(d.fullDofs);
+ for(const p of panels)for(const {i,df} of p.loads){
+  if(!Number.isInteger(i)||d.translationAxes[i]!==axis||!Number.isFinite(df))throw Error('Ek yük yönü geçersiz.');
+  extra[i]+=df;
+ }
+ return [-1,1,0].map(sign=>{
+  const force=new Float64Array(d.fullDofs);
+  const gamma=reply.result.modes.map(()=>0);
+  let norm=0;
+  for(let i=0;i<d.fullDofs;i++){
+   if(d.translationAxes[i]!==axis)continue;
+   const m=d.fullMassDiagonal[i],f=sign?m+sign*extra[i]:extra[i];
+   if(f===0)continue;
+   if(!(m>0))throw Error('Kütlesiz düğümde yatay yük.');
+   force[i]=f;
+   norm+=f*f/m;
+   for(let j=0;j<gamma.length;j++)gamma[j]+=f*reply.result.modes[j].fullVector[i];
+  }
+  if(!Number.isFinite(norm)||norm<=0)throw Error('Yük normu tanımsız.');
+  const ratio=gamma.reduce((s,g)=>s+g*g,0)/norm;
+  if(!Number.isFinite(ratio)||ratio>1.00001)throw Error('Modal izdüşüm üst sınırı aşıldı.');
+  const result={sign,ratio:Math.min(1,ratio),gamma};
+  try{
+   const blocked=projection97(d,force),allowed=1-blocked;
+   if(ratio>allowed+1e-6)throw Error("Mod payı izin verilen yükü aşıyor.");
+   result.split={blocked,missing:Math.max(0,allowed-ratio),relative:allowed>1e-6?Math.min(1,ratio/allowed):null};
+  }catch(e){result.unavailable=e.message}
+  return result;
+ });
+}
+
+// Project M^(-1/2) f onto range(M^(1/2) T) without inverting a singular mass matrix.
+function projection97(d,force){
+ const n=d.reducedDofs,m=d.fullMassDiagonal;
+ if(force.length!==m.length||d.T.length!==m.length||!Number.isInteger(n)||n<1||n>12000)
+  throw Error('İzdüşüm boyutu geçersiz.');
+ const norms=new Float64Array(n),A=[],b=[];
+ let entries=0;
+ for(let i=0;i<m.length;i++){
+  if(!Number.isFinite(force[i])||!Number.isFinite(m[i])||m[i]<0||(!m[i]&&force[i]))
+   throw Error('Kütle ve yük uyuşmuyor.');
+  if(!m[i])continue;
+  const w=Math.sqrt(m[i]);
+  b.push(force[i]/w);
+  A.push(d.T[i].map(([j,t])=>{
+   if(!Number.isInteger(j)||j<0||j>=n||!Number.isFinite(t))throw Error('Kısıt dönüşümü geçersiz.');
+   const v=t*w;
+   norms[j]+=v*v;
+   entries++;
+   return [j,v];
+  }));
+ }
+ for(const row of A)for(const pair of row)if(pair[1])pair[1]/=Math.sqrt(norms[pair[0]]);
+ function transpose(v){
+  const y=new Float64Array(n);
+  A.forEach((row,i)=>{for(const [j,a] of row)y[j]+=a*v[i]});
+  return y;
+ }
+ const dot=(v,w)=>v.reduce((s,x,i)=>s+x*w[i],0);
+ const total=dot(b,b);
+ if(!(total>0&&Number.isFinite(total)))throw Error('Yük normu geçersiz.');
+ let residual=b.slice(),p=transpose(b),g=dot(p,p),iter=0;
+ while(g>1e-20*total){
+  if(++iter>1500||iter*(entries+n+A.length)>12000000)throw Error('İzdüşüm yakınsamadı.');
+  const q=A.map(row=>row.reduce((s,[j,a])=>s+a*p[j],0));
+  const step=g/dot(q,q);
+  for(let i=0;i<q.length;i++)residual[i]-=step*q[i];
+  const z=transpose(residual),next=dot(z,z);
+  for(let j=0;j<n;j++)p[j]=z[j]+next/g*p[j];
+  g=next;
+ }
+ const loss=dot(residual,residual)/total;
+ if(!(loss>=0&&loss<=1+1e-8&&Math.abs(dot(b,residual)/total-loss)<1e-7))
+  throw Error('İzdüşüm diklik denetimi başarısız.');
+ return Math.min(1,loss);
+}
+
+function solve98(model,count,active){
+ return new Promise((resolve,reject)=>{
+  if(!active())return resolve(null);
+  let cancel;
+  const watch=setInterval(()=>{
+   if(!active()){
+    clearInterval(watch);
+    cancel?.();
+    resolve(null);
+   }
+  },100);
+  try{
+   cancel=sparse63eWorker({...model.d,compare99:true},count,msg=>{
+    clearInterval(watch);
+    if(!active())return resolve(null);
+    try{
+     if(msg.error)throw Error(msg.error);
+     const complete=modes63fQuality(msg.result,.95,[0,1]).passed;
+     const reply={result:msg.result,history:[{requested:count}],complete};
+     assess85(model,reply);
+     if(!complete)throw Error('X/Y etkin kütle hedefi eksik.');
+     resolve(reply);
+    }catch(e){reject(e)}
+   });
+  }catch(e){clearInterval(watch);reject(e)}
+ });
+}
+
+function sample98(model,reply,p,axis,c,panels){
+ const r=horizontal86(model,reply,p);
+ const check=balance89(model,reply,r,axis,c,cut88(model,reply,r,axis,c));
+ if(!check.ok||!check.matched)throw Error('Kesit dengesi sağlanamadı.');
+ const coverage=coverage96(model,reply,axis,panels);
+ const values=new Map(),edges=new Map();
+ let peak=0;
+ for(const {sign,rows} of response95(model,reply,r,axis,c,panels).cases){
+  for(const floor of new Set(rows.map(x=>x.floor))){
+   const group=rows.filter(x=>x.floor===floor),v=torsion93(group,axis,r.correlation);
+   edges.set(JSON.stringify([sign,floor]),{mm:v.diff,label:group[0].label+(sign>0?' +%5':' −%5'),
+    pair:JSON.stringify(v.ends.map(x=>[x.key,x.end]))});
+  }
+  for(const row of rows){
+   const key=JSON.stringify([sign,row.floor,row.key,row.end]);
+   if(values.has(key)||!Number.isFinite(row.mm))throw Error('Öteleme eşleşmesi geçersiz.');
+   values.set(key,{mm:row.mm,label:row.label+' · '+row.name+' '+(row.end||'')+(sign>0?' +%5':' −%5')});
+   peak=Math.max(peak,row.mm);
+  }
+ }
+ return {count:reply.result.modes.length,values,edges,peak,coverage};
+}
+
+function change98(a,b){
+ if(!a.values.size||a.values.size!==b.values.size)throw Error('Yanıt sayısı değişti.');
+ let worst=null;
+ for(const [key,x] of a.values){
+  const y=b.values.get(key);
+  if(!y)throw Error('Aynı kat ve uç karşılaştırılamadı.');
+  const delta=Math.abs(y.mm-x.mm),base=Math.max(x.mm,y.mm);
+  const ratio=base>0?delta/base:0;
+  if(!worst||ratio>worst.ratio)worst={label:y.label,delta,ratio};
+ }
+ return worst;
+}
+
+function compare98(host,model,initial,p,axis,c,panels,current){
+ const run=make('button','Burulma için mod sayısını karşılaştır',host);
+ const log=make('div',undefined,host);
+ log.setAttribute('aria-live','polite');
+ run.onclick=async()=>{
+  run.disabled=true;
+  log.replaceChildren();
+  const active=()=>log.isConnected&&!mgr.hidden&&!log.closest('details:not([open])');
+  const pct=x=>x==null?'belirsiz':'%'+(100*x).toFixed(3);
+  let prev=null,change=null,edge=null;
+  try{
+   for(const n of [4,8,16,24,32].filter(k=>k>=initial.result.modes.length&&k<=model.d.reducedDofs)){
+    if(!active()||!current())throw Error('Model veya görünüm değişti.');
+    const line=make('p',n+' mod çözülüyor…',log);
+    const reply=n===initial.result.modes.length?initial:await solve98(model,n,active);
+    if(!reply||!active()||!current())throw Error('Karşılaştırma durdu.');
+    const sample=sample98(model,reply,p,axis,c,panels);
+    const relative=sample.coverage.map(v=>v.split?.relative);
+    line.textContent=n+' mod · En büyük göreli öteleme '+sample.peak.toFixed(6)+' mm';
+    make('p','İzin verilen yükte temsil · −%5 '+pct(relative[0])+' · +%5 '+pct(relative[1])+' · Ek moment '+pct(relative[2]),log);
+    if(prev){
+     change=change98(prev,sample);
+     edge=edgeChange99(prev,sample);
+     make('p',edge.switched?'Kritik uç çifti değişti. Uç farkları aynı noktalarda karşılaştırılamadı.':'Karşılıklı uç farkındaki en büyük değişim '+pct(edge.ratio)+' · '+edge.label+' · '+edge.delta.toFixed(7)+' mm',log);
+     make('p',prev.count+' → '+n+' mod · En büyük oransal değişim '+pct(change.ratio)+' · '+change.label+' · '+change.delta.toFixed(6)+' mm',log);
+    }
+    prev=sample;
+    if(change&&change.ratio<=.01&&!edge.switched&&edge.ratio<=.01&&relative.every(x=>x!=null&&x>=.95))break;
+   }
+   const met=change&&change.ratio<=.01&&!edge.switched&&edge.ratio<=.01&&prev.coverage.every(v=>v.split?.relative>=.95);
+   make('strong',met?'İnceleme hedefleri sağlandı.':'Mod sınırında yakınsama doğrulanamadı.',log);
+   make('p','Deney hedefleri her yükte en az %95 temsil ve hem tekil noktalarda hem aynı karşılıklı uç farklarında en çok %1 değişimdir. Fark iki ölçümün büyüğüne bölünür. Ana analiz değişmedi. A1 kararı verilmez.',log);
+  }catch(e){log.replaceChildren();make('p','Karşılaştırma tamamlanamadı. '+e.message,log)}
+  finally{run.disabled=false}
+ };
+}
+
+function edgeChange99(a,b){
+ const change=change98({values:a.edges},{values:b.edges});
+ return {...change,switched:[...a.edges].some(([key,x])=>b.edges.get(key).pair!==x.pair)};
+}
+
+function force100(d,panels,axis){
+ const force=new Float64Array(d.fullDofs);
+ if(![0,1].includes(axis))throw Error('Yatay yön gerekli.');
+ for(const panel of panels)for(const {i,df} of panel.loads){
+  if(!Number.isInteger(i)||d.translationAxes[i]!==axis||!Number.isFinite(df))throw Error('Ek moment yükü geçersiz.');
+  force[i]+=df;
+ }
+ return force;
+}
+
+// Scalar harmonic compliance for the extra couple, with mass-proportional damping.
+function study100(d,force){
+ const allowed=1-projection97(d,force);
+ if(!(allowed>1e-6))throw Error('Kısıtlı yük payı çok küçük.');
+ const steps=[];
+ for(const count of [8,16,32]){
+  const r=signedRitz100(d,force,count);
+  const fraction=r.capturedMassT/(r.upperBoundT*allowed);
+  if(!Number.isFinite(fraction)||fraction>1.00001)throw Error('İzdüşüm sınırı aşıldı.');
+  const staticValue=r.modes.reduce((s,v)=>s+v.gamma**2/v.lambda,0);
+  const response=[.5,1,2,4,8].map(hz=>{
+   const w=2*Math.PI*hz;
+   let re=0,im=0;
+   for(const v of r.modes){
+    const a=v.lambda-w*w,b=w; // C = (1/s) M
+    const k=v.gamma**2/(a*a+b*b);
+    re+=k*a;im-=k*b;
+   }
+   return Math.hypot(re,im)/staticValue;
+  });
+  if(!response.every(Number.isFinite))throw Error('Frekans yanıtı geçersiz.');
+  const prev=steps.at(-1);
+  const change=prev?Math.max(...response.map((x,i)=>Math.abs(x-prev.response[i])/Math.max(x,prev.response[i],1e-12))):null;
+  steps.push({count:r.modes.length,fraction:Math.min(1,fraction),response,change,
+   converged:r.modes.filter(v=>v.converged).length,breakdown:r.breakdown});
+  if(r.breakdown||r.modes.length<count)break;
+ }
+ return {steps,realDesignAllowed:false,dynamicDesignAllowed:false};
+}
+
+function panel100(host,d,axis,panels,current){
+ const run=make('button','Ek moment için Ritz analizi',host);
+ const out=make('div',undefined,host);
+ run.onclick=()=>{
+  let worker,url,watch,timeout;
+  const stop=()=>{
+   clearInterval(watch);clearTimeout(timeout);
+   worker?.terminate();
+   if(url)URL.revokeObjectURL(url);
+   run.disabled=false;
+  };
+  const fail=msg=>{stop();out.textContent=msg};
+  const open=()=>out.isConnected&&!mgr.hidden&&!out.closest('details:not([open])');
+  try{
+   if(!current())throw Error('Model değişti.');
+   run.disabled=true;out.textContent='Yüke bağlı Ritz vektörleri hesaplanıyor…';
+   const src=[contact61rFactor,contact61rBack,modal63dMax,modal63dEigen,sparse63eRows,sparse63eDot,sparse63eMV,
+    projection97,signedRitz100,study100].map(f=>f.toString()).join('\n')+
+    '\nonmessage=e=>{try{postMessage(study100(e.data.d,e.data.force))}catch(err){postMessage({error:err.message})}}';
+   url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+   worker=new Worker(url);
+   worker.onerror=e=>fail(e.message||'Ritz çözümü kesildi.');
+   watch=setInterval(()=>{if(!open())fail('Ritz analizi durduruldu.')},150);
+   timeout=setTimeout(()=>fail('Ritz analizi süre sınırını aştı.'),60000);
+   worker.onmessage=({data})=>{
+    stop();
+    try{
+     if(!open()||!current())throw Error('Görünüm veya model değişti.');
+     if(data.error)throw Error(data.error);
+     out.replaceChildren();
+     make('strong','XY'[axis]+' · Ek momentin Ritz uzayında temsili',out);
+     make('p','İzin verilen yük içindeki pay, yakınsamamış Ritz vektörlerini de içerir. Ana modal çözüm ve A1 kararı değişmez.',out);
+     for(const s of data.steps){
+      make('strong',s.count+' vektör · %'+(100*s.fraction).toFixed(3)+' temsil',out);
+      make('p','Özçift artık sınırını geçen '+s.converged+'/'+s.count+
+       (s.change===null?'':' · En büyük yanıt değişimi %'+(100*s.change).toFixed(6)),out);
+      if(s.breakdown)make('p','Yeni bağımsız vektör oluşmadı.',out);
+     }
+     const last=data.steps.at(-1);
+     if(last.fraction<.95)make('strong','Ritz temsili %95 inceleme hedefinin altında.',out);
+     const detail=make('details',undefined,out);
+     make('summary','Harmonik yanıt / statik yanıt',detail);
+     make('p','Yalnız ek kuvvet çiftine ait skaler esneklik genliği. Deney sönümü C = (1/s) M. Deprem spektrumu ve eleman kuvvetleri kapsam dışı.',detail);
+     last.response.forEach((v,i)=>make('p',[.5,1,2,4,8][i]+' Hz · '+v.toFixed(6),detail));
+    }catch(e){out.textContent=e.message}
+   };
+   worker.postMessage({d,force:force100(d,panels,axis)});
+  }catch(e){fail(e.message)}
+ };
+}
+
+// Each sign uses its own total load basis. Never add modal envelopes.
+function targets101(model,axis){
+ const d=model.mesh89.d61,targets=[];
+ for(const e of d.elements.filter(e=>e.type==='Kolon')){
+  const nodes=model.system90.stations.filter(s=>s.element===e.key);
+  const ends=e.z.map(z=>nodes.filter(n=>Math.abs(n.xyzM[2]-z/100)<1e-6));
+  if(ends.some(a=>a.length!==1))throw Error('Kolon uçları eksik.');
+  const [[lo],[hi]]=ends;
+  if(Math.hypot(lo.xyzM[0]-hi.xyzM[0],lo.xyzM[1]-hi.xyzM[1])>1e-6)throw Error('Düşey kolon gerekli.');
+  targets.push({x:lo.xyzM[0],y:lo.xyzM[1],z:lo.xyzM[2],h:hi.xyzM[2]-lo.xyzM[2],floor:e.floor,label:e.floorName,name:e.name,lo:lo.dofs[axis]-1,hi:hi.dofs[axis]-1});
+ }
+ for(const {e,lo,hi,end} of wallEnds92(model))
+  targets.push({x:lo.xyzM[0],y:lo.xyzM[1],z:lo.xyzM[2],h:hi.xyzM[2]-lo.xyzM[2],floor:e.floor,label:e.floorName,name:e.name+' '+end,lo:lo.dofs[axis]-1,hi:hi.dofs[axis]-1});
+ if(!targets.length)throw Error('Kat uçları eksik.');
+ return targets;
+}
+
+function spectral101(d,force,count,setup){
+ const {p,c,axis,targets}=setup;
+ const r=signedRitz100(d,force,count);
+ const C=r.modes.map(a=>r.modes.map(b=>spectrum63gRho(a.periodS,b.periodS)));
+ const scales=r.modes.map(m=>m.gamma*p.g*spectrum63gSa(p,m.periodS,axis)/
+  (reduced63hRa(p,m.periodS,c.R,c.D,c.I)*m.lambda));
+ const rows=targets.map(t=>{
+  const at=(v,i)=>d.T[i].reduce((s,[j,x])=>s+x*v[j],0);
+  const signed=r.vectors.map((v,j)=>(at(v,t.hi)-at(v,t.lo))*scales[j]);
+  return {...t,mm:1000*spectrum63gCombine(signed,C).cqc};
+ });
+ return {rows,count:r.modes.length,breakdown:r.breakdown,captured:r.capturedMassT,
+  converged:r.modes.filter(m=>m.converged).length,realDesignAllowed:false,dynamicDesignAllowed:false};
+}
+
+function cases101(d,extra,setup){
+ const results=[];
+ for(const sign of [-1,1]){
+  const force=Float64Array.from(extra,(v,i)=>sign*v+(d.translationAxes[i]===setup.axis?d.fullMassDiagonal[i]:0));
+  const norm=force.reduce((s,f,i)=>s+(f?f*f/d.fullMassDiagonal[i]:0),0)*(1-projection97(d,force));
+  if(!(norm>0&&Number.isFinite(norm)))throw Error('Yük izdüşümü belirsiz.');
+  const history=[];
+  for(const count of [8,16,32,42]){
+   const step=spectral101(d,force,count,setup),prev=history.at(-1);
+   if(step.captured>norm*(1+1e-5))throw Error('Temsil oranı geçersiz.');
+   step.share=Math.min(1,step.captured/norm);
+   step.change=prev?step.rows.reduce((max,v,j)=>{
+    const x=prev.rows[j].mm;
+    return Math.max(max,Math.abs(x-v.mm)/Math.max(1e-9,x,v.mm));
+   },0):null;
+   step.stable=!!prev&&prev.count<step.count&&step.share>=.95&&step.change<=.01;
+   history.push(step);
+   if(step.breakdown||step.count<count||step.stable&&prev?.stable)break;
+  }
+  results.push({sign,history,stable:history.at(-1).stable&&!!history.at(-2)?.stable});
+ }
+ return results;
+}
+
+function panel101(host,model,axis,panels,p,c,current,both=false){
+ if(both)make('p',(c.pair||[c,c]).map((v,i)=>'XY'[i]+' · R '+v.R+' · D '+v.D).join(' / ')+' · Ortak I '+c.I,host);
+ const button=make('button',both?'X ve Y kat ötelemelerini özetle':'Ritz ile kat ötelemelerini karşılaştır',host);
+ const out=make('div',undefined,host);
+ button.onclick=()=>{
+  const active=()=>out.isConnected&&!mgr.hidden&&!out.closest('details:not([open])');
+  let w,url,timer,watch;
+  function stop(){
+   clearInterval(watch);clearTimeout(timer);w?.terminate();
+   if(url)URL.revokeObjectURL(url);
+   button.disabled=false;
+  }
+  function fail(message){stop();out.textContent=message}
+  try{
+   if(!current())throw Error('Analizi yenileyin.');
+   button.disabled=true;out.textContent=both?'Dört durum çözülüyor…':'İki dışmerkezlik durumu çözülüyor…';
+   const src=[contact61rFactor,contact61rBack,modal63dMax,modal63dEigen,sparse63eRows,sparse63eDot,sparse63eMV,
+    projection97,signedRitz100,spectrum63gRho,spectrum63gSa,reduced63hRa,spectrum63gCombine,spectral101,cases101]
+    .map(f=>f.toString()).join('\n')+'\nonmessage=e=>{try{const [d,jobs]=e.data;postMessage(jobs.map(args=>cases101(d,...args)))}catch(e){postMessage({error:e.message})}}';
+   url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));w=new Worker(url);
+   w.onerror=e=>fail(e.message||'Ritz çözümü kesildi.');
+   timer=setTimeout(()=>fail('Ritz süre sınırı aşıldı.'),60000);
+   watch=setInterval(()=>{if(!active())fail('Karşılaştırma durduruldu.')},150);
+   w.onmessage=({data:result})=>{
+    stop();
+    try{
+     if(!active()||!current())throw Error('Model veya görünüm değişti.');
+     if(result.error)throw Error(result.error);
+     if(both)return panel103(out,compare103(result));
+     const [data]=result;
+     out.replaceChildren();
+     make('strong','XY'[axis]+' · Ritz kat ötelemeleri',out);
+     make('p','Azaltılmış spektrum · %5 sönüm · Ölçeklenmemiş CQC. Toplam yük temsili saf moment yeterliliğini göstermez. Kütle matrisi sabittir. A1 ve tasarım aktarımı kapalı.',out);
+     for(const item of data){
+      const last=item.history.at(-1);
+      make('strong',(item.sign>0?'+%5':'−%5')+' · '+(item.stable?'İki adımda kararlı':'Kararlılık doğrulanamadı'),out);
+      panel102(out,item,axis);
+      for(const f of new Set(last.rows.map(t=>t.floor))){
+       const rows=last.rows.filter(t=>t.floor===f).sort((a,b)=>b.mm-a.mm);
+       const details=make('details',undefined,out),v=rows[0];
+       make('summary',v.label+' · '+v.name+' · '+v.mm.toFixed(5)+' mm',details);
+       for(const t of rows)make('p',t.name+' · '+t.mm.toFixed(5)+' mm',details);
+      }
+      const log=make('details',undefined,out);
+      make('summary',last.count+' vektör · Toplam yük %'+(100*last.share).toFixed(3),log);
+      make('p','Deney hedefi iki ardışık artışta en az %95 temsil ve her uçta en çok %1 değişim. Yakınsamamış Ritz vektörleri de dahildir.',log);
+      for(const s of item.history)make('p',s.count+' vektör · Özçift denetimini geçen '+s.converged+(s.change===null?'':' · En büyük değişim %'+(100*s.change).toFixed(5)),log);
+     }
+    }catch(e){out.textContent=e.message}
+   };
+   const jobs=both?jobs103(model,p,c):[[force100(model.d,panels,axis),{p,c,axis,targets:targets101(model,axis)}]];
+   w.postMessage([model.d,jobs]);
+  }catch(e){fail(e.message)}
+ };
+}
+
+function stories102(rows,axis){
+ return [...new Set(rows.map(t=>t.floor))].sort((a,b)=>a-b).map(floor=>{
+  const group=rows.filter(t=>t.floor===floor),label=group[0].label;
+  try{
+   const {ends,peak}=edges93(group,axis),[a,b]=ends;
+   const avg=(a.mm+b.mm)/2,max=Math.max(a.mm,b.mm);
+   return {floor,label,ends,avg,z:a.z,h:a.h,perM:avg/a.h,
+    ratio:avg>1e-9?max/avg:null,interior:peak.mm>max+1e-9};
+  }catch(e){return {floor,label,error:e.message}}
+ });
+}
+
+function neighbors102(stories){
+ return stories.map((s,i)=>{
+  function compare(j){
+   const t=stories[j];
+   if(!t||s.error||t.error||Math.abs(s.floor-t.floor)!==1)return null;
+   const [low,high]=i<j?[s,t]:[t,s];
+   if(Math.abs(low.z+low.h-high.z)>1e-6||low.z< -1e-6&&high.z>= -1e-6||
+      !(t.perM>1e-9))return null;
+   return s.perM/t.perM;
+  }
+  return {...s,below:compare(i-1),above:compare(i+1)};
+ });
+}
+
+function panel102(out,item,axis){
+ const box=make('details',undefined,out);
+ make('summary','Kat uçları ve komşu katlar · '+(item.sign>0?'+%5':'−%5'),box);
+ if(!item.stable){
+  make('p','Ritz sonuçları kararlı olmadığı için oranlar gösterilmiyor.',box);
+  return;
+ }
+ make('p','Taşıyıcı uçlarının CQC tepeleri eşzamanlı olmayabilir. Diyafram sınırı doğrulanmadı. A1/B2 uygunluk kararı verilmez.',box);
+ const fmt=x=>x===null?'—':x.toFixed(4);
+ for(const s of neighbors102(stories102(item.history.at(-1).rows,axis))){
+  make('strong',s.label,box);
+  if(s.error){make('p',s.error,box);continue}
+  make('p',s.ends.map(t=>t.name+' '+fmt(t.mm)+' mm').join(' · '),box);
+  make('p','Uç maksimumu / ortalama '+fmt(s.ratio)+' · Ortalama / kat yüksekliği '+fmt(s.perM)+' ‰',box);
+  make('p','Öteleme oranı / alt kat '+fmt(s.below)+' · / üst kat '+fmt(s.above),box);
+  if(s.interior)make('strong','İç noktada daha büyük öteleme var.',box);
+ }
+ make('p','— İki komşu kot arasında süreklilik yok, sıfır kot geçiliyor, veri eksik veya payda sıfıra yakın.',box);
+}
+
+// Compare individual drift amplitudes. Never sum separate spectral peaks.
+function peaks103(cases,axis){
+ if(![0,1].includes(axis)||cases.length!==2||![-1,1].every(sign=>cases.some(c=>c.sign===sign)))
+  throw Error('İki dışmerkezlik işareti gerekli.');
+ const peaks=new Map();
+ let keys;
+ for(const item of cases){
+  if(!item.stable)throw Error('XY'[axis]+' yönünde kararlılık doğrulanamadı.');
+  const rows=item.history.at(-1).rows;
+  const ids=JSON.stringify(rows.map(({floor,lo,hi,x,y,z,h})=>[floor,lo,hi,x,y,z,h]));
+  if(!rows.length||keys&&ids!==keys)throw Error('Uç listeleri uyuşmuyor.');
+  keys=ids;
+  for(const story of stories102(rows,axis)){
+   if(story.error)throw Error(story.label+' · '+story.error);
+   const {peak}=edges93(rows.filter(t=>t.floor===story.floor),axis);
+   const value=peak.mm/story.h;
+   if(!Number.isFinite(value))throw Error('Öteleme oranı geçersiz.');
+   const old=peaks.get(story.floor);
+   if(!old||value>old.value)peaks.set(story.floor,{...peak,value,axis,sign:item.sign});
+   else if(value===old.value){old.sign=0;old.other=peak.name}
+  }
+ }
+ return [...peaks.values()];
+}
+
+function compare103(data){
+ const x=peaks103(data[0],0),y=peaks103(data[1],1);
+ if(x.length!==y.length)throw Error('Kat sayıları farklı.');
+ return x.map((a,i)=>{
+  const b=y[i];
+  if(a.floor!==b.floor||a.z!==b.z||a.h!==b.h)throw Error('Kat kotları farklı.');
+  return {label:a.label,x:a,y:b,max:Math.max(a.value,b.value)};
+ }).sort((a,b)=>b.max-a.max);
+}
+
+function jobs103(model,p,c){
+ return [0,1].map(axis=>{
+  const {panels}=mass95(model,axis);
+  return [force100(model.d,panels,axis),{p,c:c.pair?.[axis]??c,axis,targets:targets101(model,axis)}];
+ });
+}
+
+function panel103(out,stories){
+ out.replaceChildren();
+ make('strong','X ve Y · Kat öteleme özeti',out);
+ make('p','Katlar en büyük uç ötelemesi / kat yüksekliğine göre sıralı. Çubuklar en yüksek orana göre çizilir. Ölçeklenmemiş CQC tepeleri ayrı değerlendirilir. Tasarım ve uygunluk kararı verilmez.',out);
+ for(const s of stories){
+  make('strong',s.label+' · '+(s.max===0?'Öteleme yok':s.x.value===s.y.value?'X ve Y eşit':s.x.value>s.y.value?'X daha büyük':'Y daha büyük'),out);
+  for(const t of [s.x,s.y]){
+   const who=t.sign===0?t.name+' / '+t.other+' (eşit)':(t.sign>0?'+%5 ':'−%5 ')+t.name;
+   make('p','XY'[t.axis]+' · '+who+' · '+t.mm.toFixed(5)+' mm · '+t.value.toFixed(5)+' ‰',out);
+   const bar=make('div',undefined,out);
+   bar.setAttribute('aria-hidden','true');
+   bar.style.cssText='height:6px;border-radius:3px;background:'+(t.axis?'#ffbd66':'#31cfb2')+';width:'+(stories[0].max?100*t.value/stories[0].max:0)+'%';
+  }
+ }
+}
+
+function factors104(p,axis,x,y,I){
+ const pair=[x,y??x].map(({R,D},i)=>{
+  try{reduced63hRa(p,0,R,D,I)}
+  catch(e){throw Error('XY'[i]+' yönü · '+e.message)}
+  return {R,D,I};
+ });
+ return {...pair[axis],pair};
+}
+
+// Experimental cut comparison only. Keep the model and design results unchanged.
+function compare105(p,c,mass,period,irregular,cut,balance){
+ if(!balance?.ok||!balance.matched||cut?.realDesignAllowed!==false||
+    cut.dynamicDesignAllowed!==false||!(cut.cqc>1e-8)||!Number.isFinite(balance.total)||
+    Math.abs(balance.total-cut.cqc)>1e-5*cut.cqc)
+  throw Error('Kesit ve yay tepkisi dengesi doğrulanamadı.');
+ const v=reference87(p,c,mass,period,cut.cqc,irregular);
+ return {...v,differenceKN:v.targetKN-cut.cqc};
+}
+
+function modes105(p,c,mass,period,irregular,cut,balance,correlation){
+ const v=compare105(p,c,mass,period,irregular,cut,balance);
+ const forces=cut.forces.map(f=>f*v.factor);
+ const combined=spectrum63gCombine(forces,correlation).cqc;
+ if(!Number.isFinite(combined)||Math.abs(combined-v.scaledKN)>1e-7*v.scaledKN)
+  throw Error('Ölçekli mod bileşkesi doğrulanamadı.');
+ return {...v,forces,combined};
+}
+
+function panel105(out,axis,cut,v){
+ const kn=x=>x.toFixed(3)+' kN';
+ make('strong',axis+' · Radye üstü kesme karşılaştırması · Deney',out);
+ make('p','Kesit kotu '+cut.z.toFixed(3)+' m · Üst düğümler '+cut.upperT.toFixed(3)+' t · Radye kotundaki düğüm kütleleri hariç.',out);
+ make('p','Model CQC '+kn(cut.cqc)+' · Hedef '+kn(v.targetKN)+' · Hedef eksi model '+kn(v.differenceKN),out);
+ make('p','Önizleme katsayısı '+v.factor.toFixed(4)+' · Yeniden birleştirilen kesme '+kn(v.combined),out);
+ make('small','Tasarım taban kesmesi değildir. Referansın kesitle uyumunu kontrol edin. Modele ve ötelemelere uygulanmadı.',out);
+ const rows=make('details',undefined,out);
+ make('summary','İşaretli modlar · Model → Önizleme',rows);
+ v.forces.forEach((f,i)=>make('p',(i+1)+'. mod · '+kn(cut.forces[i])+' → '+kn(f),rows));
+}
+
+// Inertial resultant above each horizontal plane, not member end forces.
+function profile106(levels,nodes,C,factor=1){
+ if(!levels.length||!C.length||!Number.isFinite(factor)||factor<1)
+  throw Error('Kot, mod veya ölçek eksik.');
+ return levels.map(({z,label},i)=>{
+  if(!Number.isFinite(z)||i&&z-levels[i-1].z<=1e-6)throw Error('Kesit kotları sıralı değil.');
+  const forces=C.map(()=>0);
+  let mass=0;
+  for(const n of nodes){
+   if(!Number.isFinite(n.z)||!Number.isFinite(n.mass)||n.mass<0||n.forces.length!==C.length)
+    throw Error('Düğüm verisi eksik.');
+   if(n.z-z<=1e-6)continue;
+   mass+=n.mass;
+   n.forces.forEach((f,k)=>forces[k]+=f);
+  }
+  if(!(mass>0))throw Error('Kesit üzerinde kütle yok.');
+  const cqc=spectrum63gCombine(forces,C).cqc;
+  const scaled=spectrum63gCombine(forces.map(f=>f*factor),C).cqc;
+  return {label,z,mass,forces,cqc,scaled,realDesignAllowed:false,dynamicDesignAllowed:false};
+ });
+}
+
+function cuts106(model,reply,r,axis,c,cut,factor=1){
+ const d=model.mesh89.d61,floors=plans95(d);
+ const levels=floors.map((f,i)=>{
+  const z=i?floors[i-1].z:cut.z;
+  if(f.floor!==i||!(f.z>z+1e-6))throw Error('Kat sırası veya kotu eksik.');
+  return {z,label:f.label};
+ });
+ if(d.elements.some(e=>Number.isInteger(e.floor)&&e.floor>=floors.length))
+  throw Error('Üst kat döşemesi eksik.');
+ const modes=reduce87(r,axis,c).modes;
+ const nodes=model.g.nodes.map(n=>{
+  const j=n.dofs[axis]-1,mass=model.d.fullMassDiagonal[j];
+  const forces=modes.map((q,k)=>{
+   const m=reply.result.modes[k];
+   return mass*m.fullVector[j]*m.participation[axis]*q.saG*r.parameters.g;
+  });
+  return {z:n.xyz[2],mass,forces};
+ });
+ const rows=profile106(levels,nodes,r.correlation,factor);
+ const base=rows[0];
+ if(cut.forces.length!==base.forces.length||base.forces.some((f,k)=>
+   !(Math.abs(f-cut.forces[k])<=1e-7*Math.max(1,Math.abs(f))))||
+   Math.abs(base.mass-cut.upperT)>1e-7*base.mass)
+  throw Error('Radye üstü modal toplam uyuşmuyor.');
+ return rows;
+}
+
+function panel106(host,model,reply,r,axis,c,cut,factor){
+ const box=make('details',undefined,host);
+ const scaled=factor!==undefined;
+ make('summary','XY'[axis]+(scaled?' · Ölçekli kat kesmeleri':' · Kat kesmeleri')+' · Ön inceleme',box);
+ try{
+  const rows=cuts106(model,reply,r,axis,c,cut,factor);
+  make('p','Kesit düzlemi hariç üst düğümlerin işaretli ataletleri her modda toplanıp CQC ile birleştirildi. Ölçeksiz denge için kat ayrıntısını açın. Tasarımda kullanmayın.',box);
+  if(scaled)make('p','Tüm kesitlerde radye üstü önizleme katsayısı '+factor.toFixed(4)+' kullanıldı. Model değişmedi.',box);
+  const peak=Math.max(...rows.map(t=>t.scaled));
+  for(const t of rows.reverse()){
+   const detail=make('details',undefined,box);
+   make('summary',t.label+' · '+t.z.toFixed(3)+' m · '+t.scaled.toFixed(3)+' kN',detail);
+   make('p','Üst kütle '+t.mass.toFixed(3)+' t · Ölçeksiz CQC '+t.cqc.toFixed(3)+' kN',detail);
+   panel107(detail,model,reply,r,axis,c,t);
+   t.forces.forEach((f,i)=>make('p',(i+1)+'. mod · '+f.toFixed(4)+(scaled?' → '+(f*factor).toFixed(4):'')+' kN',detail));
+   const bar=make('div',undefined,box);
+   bar.setAttribute('aria-hidden','true');
+   bar.style.cssText='height:6px;border-radius:3px;background:#31cfb2;width:'+(peak?100*t.scaled/peak:0)+'%';
+  }
+ }catch(e){make('p','Kat kesmeleri hesaplanamadı. '+e.message,box)}
+}
+
+function section107(model,axis,z){
+ const base=partition88(model,axis).z;
+ if(!Number.isFinite(z)||z<base-1e-6)throw Error('Kesit kotu geçersiz.');
+ const section=crossing89(model,axis,Math.abs(z-base)<=1e-6?undefined:z);
+ const types=new Map(model.mesh89.d61.elements.map(e=>[e.key,e.type]));
+ const top=model.g.nodes.filter(n=>n.xyz[2]>section.foot+1e-6).map(n=>n.dofs[axis]-1);
+ const parts=section.parts.map(p=>({...p,type:types.get(p.id)??'Diğer'}));
+ return {...section,parts,top};
+}
+
+function balance107(model,reply,r,axis,c,t){
+ const {parts,top,offset,foot}=section107(model,axis,t.z);
+ const modes=reduce87(r,axis,c).modes;
+ if(!modes.length||modes.length!==t.forces.length||r.signature!==model.d.signature||
+    reply.result.signature!==r.signature||!reply.complete)throw Error('Güncel modal çözüm gerekli.');
+ const rows=modes.map((q,k)=>{
+  const m=reply.result.modes[k],u=m.fullVector;
+  const acc=m.participation[axis]*q.saG*r.parameters.g,disp=acc/m.lambda;
+  const action=reactions90(model,m);
+  const constraint=top.reduce((s,i)=>s+action[i],0)*disp;
+  const extra=offset.reduce((s,i)=>s+model.d.fullMassDiagonal[i]*u[i],0)*acc;
+  let column=0,wall=0,other=0;
+  for(const p of parts){
+   const force=p.row.reduce((s,v,j)=>s+v*u[p.dofs[j]-1],0)*disp;
+   if(p.type==='Kolon')column+=force;
+   else if(p.type==='Perde')wall+=force;
+   else other+=force;
+  }
+  const demand=t.forces[k],sum=column+wall+other+constraint+extra;
+  const gap=demand-sum;
+  if(!Number.isFinite(gap))throw Error('Sonlu modal kuvvet gerekli.');
+  return {column,wall,other,constraint,extra,demand,sum,gap,ok:Math.abs(gap)<=1e-5*Math.max(1,Math.abs(demand))};
+ });
+ const combine=key=>spectrum63gCombine(rows.map(v=>v[key]),r.correlation).cqc;
+ return {rows,foot,ok:rows.every(v=>v.ok),column:combine('column'),wall:combine('wall'),
+  sum:combine('sum'),gap:combine('gap'),realDesignAllowed:false,dynamicDesignAllowed:false};
+}
+
+function panel107(detail,model,reply,r,axis,c,t){
+ const box=make('div',undefined,detail);
+ detail.ontoggle=()=>{
+  if(!detail.open||box.childNodes.length)return;
+  try{
+   const v=balance107(model,reply,r,axis,c,t);
+   make('strong',v.ok?'Ölçeksiz modal denge sağlandı':'Denge hatası · Sonucu kullanmayın',box);
+   const kn=f=>f.toFixed(4)+' kN';
+   make('p','Eleman kesiti '+v.foot.toFixed(3)+' m · Kolon '+kn(v.column)+' · Perde '+kn(v.wall),box);
+   make('p','Katkıların bileşkesi '+kn(v.sum)+' · Fark '+v.gap.toExponential(3)+' kN',box);
+   make('small','Grup CQC değerleri toplanmaz. Denge her modda işaretli kuvvetlerle kontrol edilir. Bu kontrol dayanım onayı vermez.',box);
+   const log=make('details',undefined,box);
+   make('summary','Modal denge ayrıntıları',log);
+   v.rows.forEach((a,i)=>make('p',(i+1)+'. mod · '+(a.ok?'Dengede':'Hata')+' · Atalet '+kn(a.demand)+
+    ' · Kolon '+kn(a.column)+' · Perde '+kn(a.wall)+' · Diğer '+kn(a.other)+
+    ' · Kısıt '+kn(a.constraint)+' · Ara kot '+kn(a.extra)+' · Fark '+a.gap.toExponential(3)+' kN',log));
+  }catch(e){make('p','Denge doğrulanamadı. '+e.message,box)}
+ };
+}
+
+// Local elastic nodal actions, in the member's i → j coordinate system.
+function ends108(f,u){
+ if(u.length!==12||!u.every(Number.isFinite))throw Error('Uç hareketleri eksik.');
+ const mul=(A,x)=>A.map(row=>row.reduce((s,a,j)=>s+a*x[j],0));
+ const rotate=x=>[0,3,6,9].flatMap(i=>mul(f.axes,x.slice(i,i+3)));
+ const local=mul(f.Klocal,rotate(u)),global=mul(f.Kglobal,u);
+ const check=rotate(global);
+ if(!local.every((v,i)=>Math.abs(v-check[i])<=1e-7*Math.max(1,Math.abs(v))))
+  throw Error('Yerel ve global uç kuvvetleri uyuşmuyor.');
+ return local;
+}
+
+function frames108(model,reply,r,axis,c){
+ if(!reply.complete||model.d.signature!==r.signature||reply.result.signature!==r.signature)
+  throw Error('Güncel modal çözüm gerekli.');
+ const x=model.mesh89,k=x.j62.trial;
+ const mat=new Map(x.b61.stiffness.material.byElement.map(a=>[a.element,a]));
+ const frames=frame48Build(x.d61,1,.2,'timoshenko',M,mat);
+ const nodes=new Map(k.stations.map(n=>[n.id,n]));
+ const es=new Map(x.d61.elements.map(e=>[e.key,e]));
+ const modes=reduce87(r,axis,c).modes;
+ if(frames.issues.length||frames.members.length!==k.frameMembers.length||!modes.length)
+  throw Error('Çubuk kapsamı eksik.');
+ return frames.members.map(f=>{
+  const e=es.get(f.element),a=nodes.get(f.from),b=nodes.get(f.to);
+  if(f.dofs.join()!==[...a.dofs,...b.dofs].join())throw Error('Uç sırası uyuşmuyor.');
+  const signed=modes.map((q,i)=>{
+   const m=reply.result.modes[i],scale=m.participation[axis]*q.saG*r.parameters.g/m.lambda;
+   const forces=ends108(f,f.dofs.map(d=>m.fullVector[d-1]*scale));
+   const [N,Y,Z,T,My,Mz,n,y,z,t,my,mz]=forces,L=f.lengthM;
+   const err=Math.max(...[N+n,Y+y,Z+z,T+t,My+my+Z*L,Mz+mz-Y*L].map(Math.abs));
+   if(!(err<=1e-7*Math.max(1,...forces.map(Math.abs))))throw Error('Çubuk uç dengesi sağlanamadı.');
+   return forces.map((v,j)=>j<6?-v:v);
+  });
+  const cqc=signed[0].map((_,j)=>spectrum63gCombine(signed.map(v=>v[j]),r.correlation).cqc);
+  return {floor:e.floor,name:e.name,label:e.floorName,type:e.type,id:f.id,axes:f.axes,a:a.xyzM,b:b.xyzM,signed,cqc,
+   realDesignAllowed:false,dynamicDesignAllowed:false};
+ });
+}
+
+function panel108(host,model,reply,r,axis,c,current){
+ const box=make('details',undefined,host);
+ make('summary','XY'[axis]+' · Kiriş ve kolon uç kuvvetleri',box);
+ const out=make('div',undefined,box);
+ box.ontoggle=()=>{
+  if(!box.open)return;
+  if(!current()){out.textContent='Analizi yenileyin.';return}
+  if(out.childNodes.length)return;
+  try{
+   const frames=frames108(model,reply,r,axis,c);
+   make('p','Azaltılmış spektrum · Ölçek ve ek dışmerkezlik uygulanmadı. CQC genlikleri eşzamanlı değildir. Yük birleşiminde veya tasarımda kullanmayın.',out);
+   make('small','Yerel kesit işareti başlangıçta düğüm kuvvetinin tersi, bitişte aynıdır. Kuvvetler kN, momentler kN·m.',out);
+   const keys=['N','Vy','Vz','T','My','Mz'];
+   const xyz=v=>v.map(x=>x.toFixed(3)).join(', ');
+   for(const f of frames){
+    const row=make('details',undefined,out);
+    make('summary',[f.label,f.type,f.name,f.id].join(' · '),row);
+    row.ontoggle=()=>{
+     if(!row.open||row.childNodes.length>1)return;
+     make('p','Başlangıç → Bitiş (m) · ('+xyz(f.a)+') → ('+xyz(f.b)+')',row);
+     make('small',f.axes.map((v,i)=>'xyz'[i]+' ('+xyz(v)+')').join(' · '),row);
+     const show=(el,values)=>keys.forEach((key,j)=>make('p',key+' · '+values[j].toFixed(4)+' → '+values[j+6].toFixed(4)+' '+(j<3?'kN':'kN·m'),el));
+     make('strong','CQC · Başlangıç → Bitiş',row);
+     show(row,f.cqc);
+     f.signed.forEach((v,i)=>{
+      const log=make('details',undefined,row);
+      make('summary',(i+1)+'. mod · İşaretli kesit kuvvetleri',log);
+      show(log,v);
+     });
+    };
+   }
+  }catch(e){out.textContent='Uç kuvvetleri hesaplanamadı. '+e.message}
+ };
+}
+
+// Scalar envelopes only. Never assemble peak components into a load vector.
+function envelope109(x,y){
+ const {min,max,values}=reduced63hEnvelope(x,y);
+ if(!values.every(Number.isFinite))throw Error('Zarf değeri sonlu değil.');
+ const primary=x===y?'Eşit':x>y?'X':'Y';
+ return {x,y,min,max,primary,values,realDesignAllowed:false,dynamicDesignAllowed:false};
+}
+
+function pair109(xs,ys){
+ const byId=new Map(ys.map(f=>[f.id,f]));
+ if(!xs.length||xs.length!==ys.length||byId.size!==ys.length)throw Error('Parça sayıları uyuşmuyor.');
+ const signature=f=>JSON.stringify([f.floor,f.type,f.label,f.name,f.a,f.b,f.axes]);
+ return xs.map(f=>{
+  const g=byId.get(f.id);
+  if(!g||signature(f)!==signature(g)||f.cqc.length!==12||g.cqc.length!==12)
+   throw Error('Parça, uç sırası veya yerel eksen uyuşmuyor.');
+  byId.delete(f.id);
+  const {id,name,floor,label,type,a,b,axes}=f;
+  return {id,name,floor,label,type,a,b,axes,ends:f.cqc.map((x,j)=>envelope109(x,g.cqc[j])),
+   realDesignAllowed:false,dynamicDesignAllowed:false};
+ });
+}
+
+function results109(model,reply,r,c){
+ const both=[0,1].map(i=>{
+  const coeff=c.pair[i],cut=cut88(model,reply,r,i,coeff);
+  const balance=balance89(model,reply,r,i,coeff,cut);
+  if(!balance.ok||!balance.matched)throw Error('XY'[i]+' radye kesiti dengesi doğrulanamadı.');
+  return frames108(model,reply,r,i,coeff);
+ });
+ return pair109(...both);
+}
+
+function panel109(host,model,reply,r,c,current){
+ const box=make('details',undefined,host);
+ make('summary','X ve Y · Uç kuvveti zarfları',box);
+ const out=make('div',undefined,box);
+ box.ontoggle=()=>{
+  if(!box.open)return;
+  if(!current()){out.textContent='Analizi yenileyin.';return}
+  if(out.childNodes.length)return;
+  try{
+   const frames=results109(model,reply,r,c);
+   make('p','±X ±0,30Y ve ±0,30X ±Y · Azaltılmış CQC genlikleri. Her sınır tek bileşene aittir. Eşzamanlı kuvvet takımı değildir. Ölçek, ek dışmerkezlik ve düşey yükler hariç. Tasarımda kullanmayın.',out);
+   make('small',c.pair.map((v,i)=>'XY'[i]+' · R '+v.R+' · D '+v.D).join(' / ')+' · I '+c.I,out);
+   const name=f=>[f.label,f.type,f.name,f.id].join(' · ');
+   const keys=['N','Vy','Vz','T','My','Mz'];
+   const end=j=>j<6?'Başlangıç':'Bitiş';
+   const unit=j=>j%6<3?' kN':' kN·m';
+   const range=(v,j)=>v.min.toFixed(4)+' … '+v.max.toFixed(4)+unit(j)+' · '+(v.primary==='Eşit'?'Eşit':v.primary+' ağırlıklı');
+   const top=make('details',undefined,out);
+   make('summary','Bileşen bazında en büyük genlikler',top);
+   keys.forEach((key,i)=>{
+    let best;
+    for(const f of frames)for(const j of [i,i+6]){
+     const v=f.ends[j];
+     if(!best||v.max>best.v.max)best={f,j,v,count:1};
+     else if(v.max===best.v.max)best.count++;
+    }
+    const {f,j,v,count}=best;
+    make('p',key+' · '+name(f)+' · '+end(j)+' · '+range(v,j)+(count>1?' · '+count+' eşit uç':' '),top);
+   });
+   for(const f of frames){
+    const row=make('details',undefined,out);
+    make('summary',name(f),row);
+    row.ontoggle=()=>{
+     if(!row.open||row.childNodes.length>1)return;
+     make('small','Yerel eksenler · Başlangıç → Bitiş (m) · '+[f.a,f.b].map(a=>a.map(x=>x.toFixed(3)).join(', ')).join(' → '),row);
+     f.ends.forEach((v,j)=>{
+      const d=make('details',undefined,row);
+      make('summary',end(j)+' · '+keys[j%6]+' · '+range(v,j),d);
+      make('p','X '+v.x.toFixed(4)+' · Y '+v.y.toFixed(4)+unit(j),d);
+      let k=0;
+      for(const sx of ['−','+'])for(const sy of ['−','+']){
+       make('p',sx+'X '+sy+'0,30Y = '+v.values[k++].toFixed(4)+unit(j),d);
+       make('p',sx+'0,30X '+sy+'Y = '+v.values[k++].toFixed(4)+unit(j),d);
+      }
+     });
+    };
+   }
+  }catch(e){out.textContent='Zarf hesaplanamadı. '+e.message}
+ };
+}
+
+function gravity110(model,load={name:'G+Q',g:1,q:1}){
+ const x=model.mesh89;
+ const solved=validate62lCases(x.b61,{...x.j62,trial:model.system90},x.i62,[load]);
+ const s=solved.results[0];
+ if(s.status!=='EXPERIMENT_SOLVED')throw Error(load.name+' çözülemedi. '+s.reason);
+ const expected=new Map(model.contacts90.map(t=>[t.dof,t]));
+ const actual=s.result.contacts;
+ if(!expected.size||expected.size!==actual.length||actual.some(t=>{
+  const ref=expected.get(t.dof);
+  return !expected.delete(t.dof)||t.state!==ref.state||t.k!==ref.k;
+ }))throw Error(load.name+' ile modal ön yükün temel temasları farklı.');
+ return {contacts:actual,frames:recovery62mBuild(x.b61,x.d61,x.m61,solved).cases[0].frame};
+}
+
+function contact110(model,reply,r,c,contacts){
+ const scales=c.pair.map((coef,i)=>reduce87(r,i,coef).modes.map((q,k)=>{
+  const m=reply.result.modes[k];
+  return m.participation[i]*q.saG*r.parameters.g/m.lambda;
+ }));
+ return contacts.map(t=>{
+  const j=t.dof-1;
+  if(model.d.translationAxes[j]!==2||!Number.isFinite(t.downM)||!['COMPRESSION','OPEN'].includes(t.state))
+   throw Error('Temas verisi eksik.');
+  const amp=scales.map(s=>spectrum63gCombine(s.map((a,k)=>a*reply.result.modes[k].fullVector[j]),r.correlation).cqc);
+  const margin=(t.state==='COMPRESSION'?t.downM:-t.downM)-envelope109(...amp).max;
+  return {dof:t.dof,margin,risk:margin<=1e-8};
+ });
+}
+
+function combined110(model,reply,r,c,name){
+ const load=name===undefined?undefined:load113(r.parameters.SDS,name);
+ const seismic=results109(model,reply,r,c),gravity=gravity110(model,load);
+ const contacts=contact110(model,reply,r,c,gravity.contacts);
+ const risk=contacts.filter(t=>t.risk).length;
+ if(risk)throw Error(risk+' temel düğümünde temas değişebilir. Birleşim gösterilmedi.');
+ const byId=new Map(gravity.frames.map(f=>[f.id,f]));
+ if(byId.size!==gravity.frames.length||byId.size!==seismic.length)throw Error('Çubuk kapsamı farklı.');
+ return seismic.map(f=>{
+  const g=byId.get(f.id);
+  if(!g||g.type!==f.type||JSON.stringify([g.axes,g.start80,g.end80])!==JSON.stringify([f.axes,f.a,f.b]))
+   throw Error('Statik ve modal kesitler uyuşmuyor.');
+  const ends=f.ends.map((v,j)=>{
+   const base=g.localEndForces[j]*(j<6?-1:1);
+   const z=combo63jInterval(base,v.x,v.y);
+   if(![z.min,z.max].every(Number.isFinite))throw Error('Birleşim sınırı geçersiz.');
+   return {...z,primary:v.primary};
+  });
+  return {...f,ends};
+ });
+}
+
+function panel110(host,model,reply,r,c,current,name){
+ const label=name?name+' durumu':'G + Q';
+ const box=make('details',undefined,host);
+ make('summary',label+' ve yatay deprem · Uç sınırları',box);
+ const out=make('div',undefined,box);
+ box.ontoggle=()=>{
+  if(!box.open)return;
+  if(!current()){out.textContent='Analizi yenileyin.';return}
+  if(out.childNodes.length)return;
+  try{
+   const load=name?load113(r.parameters.SDS,name):null;
+   const frames=combined110(model,reply,r,c,name);
+   if(load)make('p','SDS '+r.parameters.SDS.toFixed(4)+' · '+(name==='A'?'(1 + 0,2 SDS) G + Q':'(0,9 − 0,2 SDS) G')+' = '+load.g.toFixed(4)+' G + '+load.q+' Q',out);
+   make('p',label+' doğrudan çözüldü. Her bileşene ±X ±0,30Y ve ±0,30X ±Y genlik sınırları ayrı eklendi. Temas taramasında durum değişimi görülmedi.',out);
+   make('small','Ön inceleme · Düşey spektrum çözümü, ek dışmerkezlik ve ölçek hariç. Sınırlar eşzamanlı değildir. Tasarımda kullanmayın.',out);
+   make('p',c.pair.map((v,i)=>'XY'[i]+' · R '+v.R+' · D '+v.D).join(' / ')+' · I '+c.I,out);
+   const links=new Map();
+   panel111(out,frames,links,label);
+   for(const f of frames){
+    const row=make('details',undefined,out);
+    links.set(f,row);
+    make('summary',[f.label,f.type,f.name,f.id].join(' · '),row);
+    row.ontoggle=()=>{
+     if(!row.open||row.childNodes.length>1)return;
+     f.ends.forEach((v,j)=>{
+      const unit=j%6<3?' kN':' kN·m';
+      if(j%6===0)make('strong',j?'Bitiş':'Başlangıç',row);
+      const d=make('details',undefined,row);
+      make('summary',recovery62mKeys[j%6]+' · '+v.min.toFixed(4)+' … '+v.max.toFixed(4)+unit,d);
+      make('p',label+' '+v.gravity.toFixed(4)+' · X '+v.ex.toFixed(4)+' · Y '+v.ey.toFixed(4)+unit,d);
+      make('small',v.primary==='Eşit'?'İki yön eşit':v.primary+' ağırlıklı',d);
+     });
+    };
+   }
+  }catch(e){out.textContent='Birleşim hesaplanamadı. '+e.message}
+ };
+}
+
+function critical111(frames){
+ if(!frames.length)throw Error('Çubuk bulunamadı.');
+ return recovery62mKeys.flatMap((key,j)=>{
+  const ends=frames.flatMap(f=>[j,j+6].map(i=>({f,i,v:f.ends[i]})));
+  if(ends.some(({v})=>!Number.isFinite(v?.min)||!Number.isFinite(v.max)||v.min>v.max))
+   throw Error('Geçersiz uç sınırı.');
+  return ['min','max'].map(k=>{
+   const pick=k==='min'?Math.min:Math.max;
+   const value=ends.map(e=>e.v[k]).reduce((a,b)=>pick(a,b));
+   return {key,k,value,unit:j<3?'kN':'kN·m',hits:ends.filter(e=>e.v[k]===value)};
+  });
+ });
+}
+
+function groups111(frames){
+ const groups=[{title:'Tüm çubuklar',frames}];
+ for(const type of ['Kolon','Kiriş']){
+  const members=frames.filter(f=>f.type===type);
+  if(members.length)groups.push({title:type,frames:members});
+ }
+ return groups.map(g=>({title:g.title,limits:critical111(g.frames)}));
+}
+
+function panel111(out,frames,links,label){
+ const top=make('details',undefined,out);
+ make('summary','Kritik uçlar · '+label+' ve yatay deprem',top);
+ make('small','Sınırlar yuvarlamadan önce karşılaştırılır. Uç adını seçerek kesit ayrıntısını açın. Her bileşen ayrı değerlendirilir.',top);
+ const floors=floors112(frames);
+ chart112(top,floors);
+ const scope=select112(top,"Kritik uç katı",["Tüm katlar",...floors.map(g=>g.label+" · sıra "+(g.floor+1))]);
+ const list=make("div",undefined,top);
+ scope.onchange=()=>{
+  list.replaceChildren();
+  list112(list,scope.selectedIndex?floors[scope.selectedIndex-1].frames:frames,links);
+ };
+ scope.onchange();
+}
+
+function list112(top,frames,links){
+ for(const group of groups111(frames)){
+  const section=make('details',undefined,top);
+  make('summary',group.title,section);
+  for(const {key,k,value,unit,hits} of group.limits){
+   const row=make('details',undefined,section);
+   make('summary',key+(k==='min'?' alt ':' üst ')+value.toFixed(4)+' '+unit+' · '+hits.length+' uç',row);
+   row.ontoggle=()=>{
+    if(!row.open||row.childNodes.length>1)return;
+    for(const {f,i} of hits){
+     const button=make('button',[f.label,f.type,f.name,f.id,i<6?'Başlangıç':'Bitiş'].join(' · '),row);
+     button.type='button';
+     button.onclick=()=>{
+      const member=links.get(f);
+      const reveal=()=>{
+       const d=member.querySelectorAll('details')[i];
+       if(!d)return;
+       d.open=true;
+       d.querySelector('summary').focus({preventScroll:true});
+       d.scrollIntoView({block:'center'});
+      };
+      if(member.childNodes.length>1){member.open=true;reveal()}
+      else{member.addEventListener('toggle',reveal,{once:true});member.open=true}
+     };
+    }
+   };
+  }
+ }
+}
+
+function floors112(frames){
+ const floors=new Map();
+ for(const f of frames){
+  if(!Number.isInteger(f.floor)||f.floor<0)throw Error('Kat kimliği eksik.');
+  if(!floors.has(f.floor))floors.set(f.floor,{floor:f.floor,label:f.label,frames:[]});
+  const group=floors.get(f.floor);
+  if(group.label!==f.label)throw Error('Kat adları tutarsız.');
+  group.frames.push(f);
+ }
+ return [...floors.values()].sort((a,b)=>a.floor-b.floor);
+}
+
+function ranges112(floors,j,type){
+ if(!Number.isInteger(j)||j<0||j>=6)throw Error('Bileşen eksik.');
+ return floors.map(({floor,label,frames})=>{
+  const selected=type?frames.filter(f=>f.type===type):frames;
+  if(!selected.length)return {floor,label,missing:true};
+  const limits=critical111(selected);
+  return {floor,label,low:limits[2*j].value,high:limits[2*j+1].value};
+ });
+}
+
+function select112(host,label,options){
+ const s=make('select',undefined,make('label',label+' ',host));
+ s.setAttribute('aria-label',label);
+ options.forEach(t=>s.add(new Option(t,t)));
+ for(const event of ['input','change'])s.addEventListener(event,e=>e.stopPropagation());
+ return s;
+}
+
+function chart112(host,floors){
+ const box=make('details',undefined,host);
+ make('summary','Katları karşılaştır',box);
+ const type=select112(box,'Grafikteki eleman',['Tüm elemanlar','Kolonlar','Kirişler']);
+ const component=select112(box,'Grafikteki bileşen',recovery62mKeys);
+ const out=make('div',undefined,box);
+ function draw(){
+  out.replaceChildren();
+  const j=component.selectedIndex,unit=j<3?' kN':' kN·m';
+  const rows=ranges112(floors,j,[null,'Kolon','Kiriş'][type.selectedIndex]);
+  const scale=rows.reduce((s,t)=>t.missing?s:Math.max(s,Math.abs(t.low),Math.abs(t.high)),0)||1;
+  make('small','Orta çizgi sıfırdır. Her katın alt ve üst sınırları aynı ölçekte gösterilir.',out);
+  for(const t of rows.reverse()){
+   const title=t.label+' · sıra '+(t.floor+1);
+   make('p',title+(t.missing?' · Bu türde eleman yok':' · '+t.low.toFixed(4)+' … '+t.high.toFixed(4)+unit),out);
+   if(t.missing)continue;
+   const bar=make('div',undefined,out);
+   bar.style.cssText='position:relative;height:12px;background:#4564;border-radius:4px';
+   bar.setAttribute('aria-hidden','true');
+   make('div',undefined,bar).style.cssText='position:absolute;top:2px;height:8px;background:#31cfb2;min-width:1px;left:'+
+    (50+50*t.low/scale)+'%;width:'+(50*(t.high-t.low)/scale)+'%';
+   make('div',undefined,bar).style.cssText='position:absolute;left:50%;height:100%;width:1px;background:currentColor';
+  }
+ }
+ box.ontoggle=()=>{if(box.open)draw()};
+ component.onchange=type.onchange=draw;
+}
+
+function load113(sds,name){
+ const load=combo63jCases(sds).find(t=>t.name===name);
+ if(!load)throw Error('Yük durumu bilinmiyor.');
+ return load;
+}
+
+function parse114(text){
+ const seen=new Set(),mapped=new Set();
+ return text.trim().split(/\r?\n/).map((line,i)=>{
+  const cells=line.trim().split(/\s+/);
+  const [id,ref,t,x,y]=cells.map(s=>Number(s.replace(',','.')));
+  if(cells.length!==5||cells.some(s=>!/^\d+([.,]\d+)?$/.test(s))||
+     ![id,ref].every(n=>Number.isSafeInteger(n)&&n>0)||seen.has(id)||mapped.has(ref)||
+     !(t>0&&Number.isFinite(t))||x>1||y>1)throw Error((i+1)+'. satırda biçim, değer veya tekrarlı mod hatası.');
+  seen.add(id);mapped.add(ref);
+  return {id,ref,t,x,y};
+ });
+}
+
+function compare114(model,reply,text){
+ const r=reply.result;
+ if(!reply.complete||!model.d.signature||r.signature!==model.d.signature)
+  throw Error('Güncel ve tamamlanmış otomatik çözüm gerekli.');
+ return parse114(text).map(v=>{
+  const m=r.modes.find(m=>m.mode===v.id);
+  if(!m||!(m.periodS>0)||![0,1].every(i=>Number.isFinite(m.effectiveRatio[i])&&m.effectiveRatio[i]>=0&&m.effectiveRatio[i]<=1))
+   throw Error(v.id+'. MiniCad modu veya katılımı eksik.');
+  const delta=100*(m.periodS-v.t)/v.t;
+  if(!Number.isFinite(delta))throw Error('Periyot farkı hesaplanamadı.');
+  return {...v,period:m.periodS,delta,dx:100*(m.effectiveRatio[0]-v.x),dy:100*(m.effectiveRatio[1]-v.y),
+   realDesignAllowed:false,dynamicDesignAllowed:false};
+ });
+}
+
+function panel114(host,model,reply,current){
+ const box=make('details',undefined,host);
+ make('summary','ideCAD raporuyla modal karşılaştırma',box);
+ make('p','Tek rapor ve tek analiz durumu kullanın. MiniCad brüt kesit, radye dahil kütle ve G + ψQ temasını kullanır. Yakın modlar sıra değiştirebilir.',box);
+ make('p','Her satıra boşlukla ayırarak MiniCad mod no, rapor mod no, rapor periyodu (s), Ux ve Uy yazın. Modal Kütle Katılım Oranları tablosundaki 0–1 arası tek mod oranlarını kullanın. Top Ux ve Top Uy toplamdır.',box);
+ const ref=make('input',undefined,make('label','Rapor, sayfa ve analiz durumu ',box));
+ const lines=make('textarea',undefined,box);
+ lines.rows=5;lines.style.width='100%';lines.placeholder='MiniCad   Rapor   T(s)   Ux   Uy';
+ lines.setAttribute('aria-label','Eşleştirilen modlar');
+ const label=make('label',undefined,box),ok=make('input',undefined,label);
+ ok.type='checkbox';
+ label.append(' Geometri, rijitlik, kütle, mesnet, diyafram, eksen ve mod şekli eşleşmesini kontrol ettim.');
+ const run=make('button','Mod farklarını hesapla',box),out=make('div',undefined,box);
+ run.type='button';
+ box.oninput=box.onchange=e=>{out.replaceChildren();if(e.target!==ok)ok.checked=false};
+ run.onclick=()=>{
+  out.replaceChildren();
+  try{
+   if(!current())throw Error('Model değişti. Analizi yenileyin.');
+   if(!ref.value.trim()||!ok.checked)throw Error('Rapor kaynağını ve model eşleşmesini doğrulayın.');
+   const data=compare114(model,reply,lines.value);
+   make('strong',ref.value.trim(),out);
+   make('p','MiniCad eksi rapor · Periyot farkı rapora göre yüzde, kütle payı farkları yüzde puandır. Eşleşme kullanıcı beyanıdır. Uygunluk kararı verilmez.',out);
+   for(const t of data){
+    make('strong','MiniCad '+t.id+' ↔ Rapor '+t.ref,out);
+    make('p','T '+t.period.toFixed(5)+' / '+t.t+' s · Fark %'+t.delta.toFixed(3),out);
+    make('p','Ux farkı '+t.dx.toFixed(3)+' · Uy farkı '+t.dy.toFixed(3)+' yüzde puan',out);
+   }
+  }catch(e){out.textContent=e.message}
+ };
+}
+
+function scope115(model){
+ const levels=plans95(model.mesh89.d61),x=mass95(model,0),y=mass95(model,1);
+ const rows=x.panels.map((p,i)=>{
+  const q=y.panels[i],z=levels[i].z;
+  if(p.floor!==i||q?.floor!==i||!Number.isFinite(z)||!(p.mass>0)||
+    !(Math.abs(p.mass-q.mass)<=1e-7*p.mass))throw Error('Kat veya yön kütleleri uyuşmuyor.');
+  return {id:i+1,label:p.label,z,mass:p.mass};
+ });
+ return {rows,raft:x.excluded,base:x.base,total:x.total};
+}
+
+function compare115(scope,skip,datum,text){
+ function number(s){
+  const n=Number(s.replace(',','.'));
+  if(!/^-?\d+([.,]\d+)?$/.test(s)||!Number.isFinite(n))throw Error('Sayısal girişleri kontrol edin.');
+  return n;
+ }
+ const origin=number(datum.trim()),ref=new Map();
+ if(!Number.isInteger(skip)||skip<0||skip>=scope.rows.length||
+    skip&&Math.abs(origin-scope.rows[skip-1].z)>0.0050001)
+  throw Error('Başlangıç kotu son hariç katın üst kotuyla eşleşmeli.');
+ for(const line of text.trim().split(/\r?\n/)){
+  const cells=line.trim().split(/\s+/).map(number);
+  const [id,h,w]=cells;
+  if(cells.length!==3||!Number.isInteger(id)||id<=skip||id>scope.rows.length||
+     ref.has(id)||h<=0||w<=0)throw Error('Kat sırası, yükseklik veya ağırlık geçersiz.');
+  ref.set(id,{h,w});
+ }
+ const rows=scope.rows.slice(skip).map(t=>{
+  const a=ref.get(t.id);
+  if(!a||Math.abs(t.z-origin-a.h)>0.0050001)throw Error(t.label+' için rapor satırı eksik veya kot farkı 5 mm üzerinde.');
+  return {...t,...a,diff:t.mass-a.w};
+ });
+ const mass=rows.reduce((s,t)=>s+t.mass,0),report=rows.reduce((s,t)=>s+t.w,0);
+ const delta=100*(mass-report)/report;
+ if(!Number.isFinite(delta)||!Number.isFinite(report))throw Error('Toplam geçersiz.');
+ return {rows,mass,report,delta,excluded:scope.rows.slice(0,skip).reduce((s,t)=>s+t.mass,0),realDesignAllowed:false};
+}
+
+function panel115(host,model,reply,current){
+ const box=make('details',undefined,host);
+ make('summary','ideCAD · Kat kütlesi ön kontrolü',box);
+ const body=make('div',undefined,box);
+ box.ontoggle=()=>{
+  if(!box.open||body.childNodes.length)return;
+  try{
+   const scope=scope115(model),fmt=x=>x.toFixed(4);
+   make('p','MiniCad G + ψQ · Toplam '+fmt(scope.total)+' t · Radye '+fmt(scope.raft)+' t · Taban payı '+fmt(scope.base)+' t',body);
+   make('small','Radye ve taban payı karşılaştırma dışında. Kolon ve perde kütleleri kot oranında dağıtılır. Seçim modal çözümü değiştirmez.',body);
+   for(const t of scope.rows)make('p',t.id+' · '+t.label+' · üst kot '+fmt(t.z)+' m · '+fmt(t.mass)+' t',body);
+   const skip=select112(body,'Alttan hariç kat sayısı',scope.rows.map((_,i)=>String(i)));
+   const datum=make('input',undefined,make('label','Rapor sıfırının model kotu (m) ',body));
+   make('p','Kat Genel Bilgileri tablosundan her dahil kat için MiniCad sıra no, Hi (m), wi (tf) girin. Boşlukla ayırın. Standart yerçekiminde 1 tf ağırlık 1 t kütleye karşılık gelir.',body);
+   const lines=make('textarea',undefined,body);
+   lines.rows=4;lines.style.width='100%';lines.setAttribute('aria-label','Kat ağırlığı satırları');
+   const run=make('button','Kat kütlelerini karşılaştır',body),out=make('div',undefined,body);
+   run.type='button';
+   body.oninput=body.onchange=()=>out.replaceChildren();
+   skip.onchange=()=>{out.replaceChildren();datum.value='';lines.value=''};
+   run.onclick=()=>{
+    out.replaceChildren();
+    try{
+     if(!current()||!reply.complete||model.d.signature!==reply.result.signature)throw Error('Analizi yenileyin.');
+     const v=compare115(scope,skip.selectedIndex,datum.value,lines.value);
+     make('strong','MiniCad '+fmt(v.mass)+' t · Rapor '+fmt(v.report)+' t · Fark %'+v.delta.toFixed(3),out);
+     make('p','Hariç katlar '+fmt(v.excluded)+' t · MiniCad eksi rapor',out);
+     for(const t of v.rows)make('p',t.id+' · '+t.label+' · '+fmt(t.diff)+' t',out);
+     make('small','Yük, kat ve diyafram kabullerini ayrıca doğrulayın. Kütle benzerliği model eşdeğerliği sağlamaz.',out);
+    }catch(e){out.textContent=e.message}
+   };
+  }catch(e){body.textContent=e.message}
+ };
+}
