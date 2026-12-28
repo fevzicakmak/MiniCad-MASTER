@@ -1,3 +1,31 @@
+# MiniCad-MASTER | Madde 1 — Tek proje, tek geliştirme yönergesi
+
+> **DUR. Hesap, sohbet veya ajan değiştiğinde kod yazmadan önce bu dosyayı ve güncel devri oku.**
+> Projenin ortak kuralları [development dalındaki kök AGENTS.md](https://github.com/fevzicakmak/MiniCad-MASTER/blob/development/AGENTS.md) içinde tutulur. Bu madde, aşağıdaki tarihsel kayıtlar arasındaki çelişkileri çözer. Hesap değişikliği çalışma yöntemini, doğrulama ölçütlerini veya yayın iznini değiştirmez.
+
+## 1. Başlangıç ve aynı anda çalışma
+
+- Özel depo `fevzicakmak/MiniCad-MASTER`. Uzak `development` başının tam SHA değerini kaydet. Kök README, MASTER_PLAN.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md, Son_Teknik_Surum_Kaydi.md, mevcut manifesto ve güncel sürümün test kayıtlarını karşılaştır. En son doğrulanan uygulama klasörü **MiniCad-v116/**. Sürüm değiştiğinde bu işaretçiyi ve devir kaydını birlikte güncelle.
+- Yerel farkları, kaydedilmemiş işleri ve SHA256SUMS dosyasını kontrol et. Eski sürüm klasörleri, ZIP ve sohbet belleği tek başına güncellik kanıtı sayılmaz. Erişim veya geçmiş eksikse bunu bildir. Ortak taban doğrulanmadan revizyonları birleştirme.
+- İlk çalışma mesajında doğrulanan dalı, kısa SHA değerini, aktif klasörü, plan kimliğini, son kanıtı ve sıradaki işi belirt. Örtüşen işleri ayır. Her ajana ayrı dosya kapsamı ver. Başka hesaptaki yerel işler GitHub'a kaydedilene kadar görünmeyebilir.
+- Ortak kuralları yalnız proje sahibinin açık kararıyla değiştir. Kararı ve gerekçesini devir kaydına ekle. Alt klasörler yalnız kendi teknik ayrıntılarını ekleyebilir. Çelişki halinde etkilenen işi beklet ve çelişkiyi bildir.
+
+## 2. Mimari ve mühendislik kanıtı
+
+- Mevcut projelerin okunmasını, arayüzü, birimleri ve hesap motorunu koru. Kaynakta değişiklik yap, build.py ile minicad/index.html üret. Aktif model → veri doğrulama → çözüm → sonuç inceleme → rapor zincirini izle. Girdi değişince geçersiz sonuçları tasarıma ve rapora taşıma.
+- Aktif sürümün plan/README.md, plan/DIZIN.md, plan/AYARLAR.md ve plan/ISLER.md dosyalarını birlikte oku. ideCAD Statik incelemesindeki 177 sayfa, 154 başlık ve 34 birleşim için ilgili BA/G/Ç/R işini seç. Her rapor satırını girdi kaynağına, birime, eleman ve kat kimliğine, hesap yöntemine, yöneten birleşime ve gerekiyorsa pafta detayına bağla. Sıra, tablo ve grafik kapsamını dizinle denetle.
+- Örnekte görülen ayarı, belgelenmiş varsayılanı ve kullanıcı girdisini ayır. PDF'den kapalı çözücü algoritması çıkarma. Farklı revizyonlardaki rapor, DWG ve paftayı otomatik birleştirme. Özel proje dosyalarını ve kişisel verileri depoya ekleme.
+- Yöntem ve yönetmelik için birincil kaynak, baskı, madde ve geçerlilik kapsamını kaydet. Farklı sentetik modellerde bağımsız hesap, tolerans ve sapmayı göster. Aynı matrisin ikinci çözücüyle sınanması model doğrulamasının yalnız bir parçasıdır. Eksik, başarısız, uygulanmaz ve çalıştırılmadı durumlarını ayır. Normatif kabul ve bağımsız mühendis onayı olmadan kesin tasarım kilitlerini açma.
+
+## 3. Devir ve yayın
+
+- Geliştirme oturumunda üç anlamlı aşamayı sırayla yürüt. Her aşamada ilgili testi ve kısa kaydı, sonunda ilgili regresyonu, derlemeyi ve bütünlük kontrolünü tamamla. plan/G01.md ve devir belgelerine şu alanları yaz.
+  - Başlangıç SHA değeri, sürüm, iş kimliği, değişen dosyalar ve karar gerekçesi
+  - Çalıştırılan testler, sonuç ve sapmalar, çalıştırılmayanlar, açık riskler ve kilitler
+  - Kalan yerel farklar, sonraki somut adım ve kabul ölçütü
+- **Otomatik GitHub aktarımı kaldırılmıştır.** Yerelde çalış. Önceki oturumun iznini kullanma. “GitHub'da güncelleyelim mi?” diye sor. Açık güncel onaydan sonra uzak başı tekrar doğrula. Değişmişse farkları incele ve etkilenen testleri yenile. development dalına tek atomik commit ile aktar, uzak SHA değerini doğrula. Force push yapma, main üzerine anlık görüntü yazma.
+- Yeni sürüm oluştururken kök yönergeyi taşınabilir pakete eşleştir. Ajan giriş dosyalarını aynı kaynağa yönlendir. Eski tarihli kayıtlar aşağıda geçmişi korumak için tutulmuştur.
+
 # MiniCad kalıcı geliştirme talimatları
 - Ana özel depo fevzicakmak/MiniCad-MASTER. Önce doğrulanmış en yeni MASTER, plan, manifesto, açık konular, devir, sürüm ve test kayıtlarını karşılaştır. Eksik geçmişi saklama. ZIP anlık görüntüsünü özgün geçmiş yerine uzak main üzerine yazma.
 - Uygulamayı baştan yazma. Kullanıcı projelerini, arayüzü ve çalışan hesap motorunu koru. Genel geometriler ve farklı taşıyıcı sistemler için geliştir. Bağımsız modüllerde paralel ajanlar kullan.

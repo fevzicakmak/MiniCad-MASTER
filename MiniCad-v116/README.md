@@ -1,3 +1,5 @@
+> **DUR · MiniCad-MASTER’a başka hesap veya ajanla devam ediyorsan önce [Madde 1 ve ortak geliştirme yönergesini](https://github.com/fevzicakmak/MiniCad-MASTER/blob/development/AGENTS.md) oku.** Uzak development başını, aktif sürümü, açık plan işini ve son testi doğrula. İlk mesajında bunları ve sıradaki adımı bildir. İnternetsiz çalışmada paket içindeki AGENTS.md dosyasını oku ve güncelliğin doğrulanamadığını belirt.
+
 # MiniCad v116 • Geometri önizlemesi
 
 Bu klasör development dalındaki 50fea05a2b966c793e08b596b6dd9e899b0ff13c tabanından üretilen yerel uygulamayı içerir. Diğer dağıtımların derleme akışı değişmedi.

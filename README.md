@@ -1,3 +1,5 @@
+> **DUR · MiniCad-MASTER’a başka hesap veya ajanla devam ediyorsan önce [Madde 1 ve ortak geliştirme yönergesini](https://github.com/fevzicakmak/MiniCad-MASTER/blob/development/AGENTS.md) oku.** Uzak development başını, aktif sürümü, açık plan işini ve son testi doğrula. İlk mesajında bunları ve sıradaki adımı bildir. İnternetsiz çalışmada paket içindeki AGENTS.md dosyasını oku ve güncelliğin doğrulanamadığını belirt.
+
 # MiniCad MASTER — 15.12.2026
 
 Doğrulama sürümü v0.69j-vertical-gravity. Uygulama sürümü v0.69j-vertical-review. Tasarım ve App Store yayını kilitli.

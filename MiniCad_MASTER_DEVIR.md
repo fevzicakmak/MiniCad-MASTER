@@ -901,3 +901,6 @@ Azaltılmış spektrumu hesapla → G + Q ve yatay deprem → Parça → Bileşe
 Kritik sonuçlar, katlar ve yük durumları için incelemeler, modal rapor ve kat kütlesi karşılaştırmaları, perdesiz çerçevelerde brüt ve etkin kesit periyotları eklendi. v116 için 41 test dosyası geçti, 26 dosya çalıştırılmadı. Etkin kesitle kuvvet geri hesabı, bağımsız model doğrulaması ve tasarım kabulü açık.
 
 [Uygulama](MiniCad-v116/minicad/index.html) · [Kaynaklar](MiniCad-v116/README.md) · [Ayrıntılar](MiniCad-v116/MiniCad_MASTER_DEVIR.md) · [Test kayıtları](MiniCad-v116/plan/G01.md)
+
+## Hesaplar arası devir · Madde 1
+Kullanıcı kararıyla hesaplar arasında yöntem farkını önlemek için ortak yönerge kök AGENTS.md içinde toplandı. Taban c44cc23817b2ab2aaa700fd9d20d1fb6de5a3cf3. Uygulama v116. BA07 açık. Son kanıt effective116-test.py ile R1 ve R2 için aynı matrislerde bağımsız özdeğer çözümü. Sıradaki iş etkin rijitlikle eleman kuvvetlerinin geri hesabı. Bağımsız örnekte uç kuvvetlerini ve kesit dengesini önceden belirlenen toleransla doğrula. Brüt ve etkin sonuçları karıştırma. Tasarım kilidi sürüyor.

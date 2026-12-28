@@ -907,3 +907,6 @@ Otomatik modal analiz → ideCAD · Kat kütlesi ön kontrolü. Alttan hariç ka
 ## v116 · BA07 açık
 
 Analiz → aktif model formu → Brüt ve etkin kesitleri karşılaştır · Deney. Perdesiz çerçevede ilk altı periyot sıra bazında karşılaştırılır. Mod biçimleri otomatik eşleştirilmez. Her modelde G + ψQ temas çözümü ayrıdır. Deney katsayıları kiriş EI 0,35, kolon EI 0,70, döşeme zar ve eğilme 0,25, radye 1. Etkin sonuçlar kuvvet, spektrum, donatı ve kesin rapora aktarılmaz. Sırada aynı rijitlikle kuvvet geri hesabı ve bağımsız model doğrulaması var. Normatif kabul ve ideCAD eşdeğerliği açık.
+
+## Hesaplar arası devir · Madde 1
+Kullanıcı kararıyla hesaplar arasında yöntem farkını önlemek için ortak yönerge kök AGENTS.md içinde toplandı. Taban c44cc23817b2ab2aaa700fd9d20d1fb6de5a3cf3. Uygulama v116. BA07 açık. Son kanıt effective116-test.py ile R1 ve R2 için aynı matrislerde bağımsız özdeğer çözümü. Sıradaki iş etkin rijitlikle eleman kuvvetlerinin geri hesabı. Bağımsız örnekte uç kuvvetlerini ve kesit dengesini önceden belirlenen toleransla doğrula. Brüt ve etkin sonuçları karıştırma. Tasarım kilidi sürüyor.
