@@ -1,5 +1,5 @@
-> **Güncel sürüm [MiniCad-v144](MiniCad-v144/) · [Uygulama](MiniCad-v144/minicad/index.html) · [Devir](MiniCad-v144/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v144/plan/G01.md)**
-> G02 açık. Etkin kesit uç kuvvetleri ve radye temas karşılaştırmaları ön inceleme içindir. Kesin tasarım kilitli. Aşağıdaki eski sürüm işaretçileri tarihsel kayıttır.
+> **Güncel sürüm [MiniCad-v146](MiniCad-v146/) · [Uygulama](MiniCad-v146/minicad/index.html) · [Devir](MiniCad-v146/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v146/plan/G01.md)**
+> G02 açık. Kalıp planında çubuk uçlarına ait yerel kuvvet ve momentler ön inceleme içindir. Kesin tasarım kilitli.
 
 # Devir ve kaldığımız nokta — 15.12.2026
 **Aktif kaynak:** `v69j-vertical-review/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
@@ -914,3 +914,10 @@ Kullanıcı kararıyla hesaplar arasında yöntem farkını önlemek için ortak
 [Bu belgenin güncel sürümü](MiniCad-v144/MiniCad_MASTER_DEVIR.md) · [Ortak yönerge](AGENTS.md) · [Bütünlük](MiniCad-v144/SHA256SUMS)
 
 G ve G+Q için iki modelde 24 çubuk sınandı. Sonraki adım çubuk uçlarını kalıp planında doğrulamak. Taban ad98bc39f95e464ac04a70925140e3a41673f212.
+
+
+## MiniCad v146 · G02
+
+[Güncel belge](MiniCad-v146/MiniCad_MASTER_DEVIR.md) · [Bütünlük](MiniCad-v146/SHA256SUMS)
+
+A ve B uçları için 144 değer raporla eşleşti. Sonraki hedef kiriş kritik kesitlerinin planda gösterimi. Taban 104c491fad942aa3bea185d5482678217cb295b6.
