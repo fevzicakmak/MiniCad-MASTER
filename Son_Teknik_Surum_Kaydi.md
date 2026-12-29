@@ -1,3 +1,6 @@
+> **Güncel sürüm [MiniCad-v144](MiniCad-v144/) · [Uygulama](MiniCad-v144/minicad/index.html) · [Devir](MiniCad-v144/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v144/plan/G01.md)**
+> G02 açık. Etkin kesit uç kuvvetleri ve radye temas karşılaştırmaları ön inceleme içindir. Kesin tasarım kilitli. Aşağıdaki eski sürüm işaretçileri tarihsel kayıttır.
+
 ## MiniCad 8 · v0.69j-vertical-gravity
 
 G, Q ve G+Q için tek yönlü düşey yaylarla ayrı statik çözümler eklendi. Altı modelde 18 çözüm ikinci sayısal yöntemle karşılaştırıldı. Her durumda 144 çubuğun toplam 288 özgün uç kesiti için işaretli kuvvet ve momentler denetlendi.
@@ -904,3 +907,10 @@ Azaltılmış spektrumu hesapla → G + Q ve yatay deprem → Parça → Bileşe
 Kritik sonuçlar, katlar ve yük durumları için incelemeler, modal rapor ve kat kütlesi karşılaştırmaları, perdesiz çerçevelerde brüt ve etkin kesit periyotları eklendi. v116 için 41 test dosyası geçti, 26 dosya çalıştırılmadı. Etkin kesitle kuvvet geri hesabı, bağımsız model doğrulaması ve tasarım kabulü açık.
 
 [Uygulama](MiniCad-v116/minicad/index.html) · [Kaynaklar](MiniCad-v116/README.md) · [Ayrıntılar](MiniCad-v116/Son_Teknik_Surum_Kaydi.md) · [Test kayıtları](MiniCad-v116/plan/G01.md)
+
+
+## MiniCad v144 · G02
+
+[Bu belgenin güncel sürümü](MiniCad-v144/Son_Teknik_Surum_Kaydi.md) · [Ortak yönerge](AGENTS.md) · [Bütünlük](MiniCad-v144/SHA256SUMS)
+
+G ve G+Q için iki modelde 24 çubuk sınandı. Sonraki adım çubuk uçlarını kalıp planında doğrulamak. Taban ad98bc39f95e464ac04a70925140e3a41673f212.

@@ -1,3 +1,6 @@
+> **Güncel sürüm [MiniCad-v144](MiniCad-v144/) · [Uygulama](MiniCad-v144/minicad/index.html) · [Devir](MiniCad-v144/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v144/plan/G01.md)**
+> G02 açık. Etkin kesit uç kuvvetleri ve radye temas karşılaştırmaları ön inceleme içindir. Kesin tasarım kilitli. Aşağıdaki eski sürüm işaretçileri tarihsel kayıttır.
+
 > **DUR · MiniCad-MASTER’a başka hesap veya ajanla devam ediyorsan önce [Madde 1 ve ortak geliştirme yönergesini](https://github.com/fevzicakmak/MiniCad-MASTER/blob/development/AGENTS.md) oku.** Uzak development başını, aktif sürümü, açık plan işini ve son testi doğrula. İlk mesajında bunları ve sıradaki adımı bildir. İnternetsiz çalışmada paket içindeki AGENTS.md dosyasını oku ve güncelliğin doğrulanamadığını belirt.
 
 # MiniCad MASTER — 15.12.2026
@@ -552,3 +555,10 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 - **3 — Aktif kat:** Plan/Kalıp için yerel aks üyeliği, çizgi ve kesişimlerin kapsamı, aktif kat sığdırma, seçim/yakalama; kat geçişi bekleyen hareketi temizler. 3B/genel analitik sınır değişmez. Worker ve ana model kat üyeliği aynı. Önceden açıkça ortak kayıtlı akslar korunur, yeni kitle aksları ilgisiz katlara otomatik eklenmez.
 - **Kabul:** 66/66 Node ürün komutu; R1/W2-offset 12 gerçek imzalı G/Q statik çözümünde toplam 4220 kontrol; radye/mesh alanları 25→27,5 ve 45→47,5 m², denge hatası üst sınırı 2.07e-13; eski hesap kökeni reddedilir, tasarım kilitleri korunur. Aktif kat yerel kapsamı 630/645 cm ve global kapsam 12600 cm. Temel JS/Python, legacy safety ve UI statik sözleşmesi geçti. Yerel gerçek Chromium eksikliği nedeniyle iki yeni mobil tarayıcı kabulü çalıştırılamadı; CI'ya eklendi. Fiziksel iPhone/iPad ve yönetmelik uygunluğu doğrulanmadı.
 - **Sınır ve devam:** Tam kenar paralel ofseti; keyfi yeni basamak/kısmi kenar çizimi henüz yok; aynı doğrultudaki bitişik kenarlar farklı ofsette reddedilir. Farklı sınırlı radyeler bağımsız düzenlenir. Kullanıcıdaki eski ortak akslar otomatik silinmez. Sonraki ürün kapısı mevcut gerçek ikinci mertebe/deprem ve fiziksel kesit kuvveti, yerel/global stabilite ve betonarme kabulü. Güncel özel önizleme dağıtımı başarılı: https://minicad-fevzi-preview.candyflea25.chatgpt.site.
+
+
+## MiniCad v144 · G02
+
+[Bu belgenin güncel sürümü](MiniCad-v144/README.md) · [Ortak yönerge](AGENTS.md) · [Bütünlük](MiniCad-v144/SHA256SUMS)
+
+G ve G+Q için iki modelde 24 çubuk sınandı. Sonraki adım çubuk uçlarını kalıp planında doğrulamak. Taban ad98bc39f95e464ac04a70925140e3a41673f212.

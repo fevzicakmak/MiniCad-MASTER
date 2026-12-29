@@ -1,3 +1,6 @@
+> **Güncel sürüm [MiniCad-v144](MiniCad-v144/) · [Uygulama](MiniCad-v144/minicad/index.html) · [Devir](MiniCad-v144/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v144/plan/G01.md)**
+> G02 açık. Etkin kesit uç kuvvetleri ve radye temas karşılaştırmaları ön inceleme içindir. Kesin tasarım kilitli. Aşağıdaki eski sürüm işaretçileri tarihsel kayıttır.
+
 # Ana geliştirme planı — yaşayan belge
 Bu plan 15.12.2026'da kurtarılan v0.33 yol haritası, kontrol matrisi, tarihî sürüm dosyaları ve v0.69j-story son kaydına göre derlenmiştir. Eski özgün dosyalar aynen saklanır. Aşağıdaki sıra güncellenmiş yürütme planıdır; tamamlanmamış işler tamamlanmış sayılmaz.
 
@@ -1030,3 +1033,10 @@ Azaltılmış spektrumu hesapla → G + Q ve yatay deprem → Parça → Bileşe
 Kritik sonuçlar, katlar ve yük durumları için incelemeler, modal rapor ve kat kütlesi karşılaştırmaları, perdesiz çerçevelerde brüt ve etkin kesit periyotları eklendi. v116 için 41 test dosyası geçti, 26 dosya çalıştırılmadı. Etkin kesitle kuvvet geri hesabı, bağımsız model doğrulaması ve tasarım kabulü açık.
 
 [Uygulama](MiniCad-v116/minicad/index.html) · [Kaynaklar](MiniCad-v116/README.md) · [Ayrıntılar](MiniCad-v116/MASTER_PLAN.md) · [Test kayıtları](MiniCad-v116/plan/G01.md)
+
+
+## MiniCad v144 · G02
+
+[Bu belgenin güncel sürümü](MiniCad-v144/MASTER_PLAN.md) · [Ortak yönerge](AGENTS.md) · [Bütünlük](MiniCad-v144/SHA256SUMS)
+
+G ve G+Q için iki modelde 24 çubuk sınandı. Sonraki adım çubuk uçlarını kalıp planında doğrulamak. Taban ad98bc39f95e464ac04a70925140e3a41673f212.

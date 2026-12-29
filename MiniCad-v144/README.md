@@ -1,0 +1,692 @@
+> **DUR · MiniCad-MASTER’a başka hesap veya ajanla devam ediyorsan önce [Madde 1 ve ortak geliştirme yönergesini](https://github.com/fevzicakmak/MiniCad-MASTER/blob/development/AGENTS.md) oku.** Uzak development başını, aktif sürümü, açık plan işini ve son testi doğrula. İlk mesajında bunları ve sıradaki adımı bildir. İnternetsiz çalışmada paket içindeki AGENTS.md dosyasını oku ve güncelliğin doğrulanamadığını belirt.
+
+# MiniCad v144 • Geometri önizlemesi
+
+Bu klasör development dalındaki 50fea05a2b966c793e08b596b6dd9e899b0ff13c tabanından üretilen yerel uygulamayı içerir. Diğer dağıtımların derleme akışı değişmedi.
+
+Uygulama için bu klasörde `python -m http.server 3000 --directory minicad` çalıştırıp http://localhost:3000/ adresini açın. Kaynakları yeniden derlemek için aynı klasörde `python build.py` çalıştırın. `original.html` derleme girdisidir. Dosyaları `sha256sum -c SHA256SUMS` ile kontrol edebilirsiniz.
+
+## Değişiklikler
+
+- Dokunarak aks seçimi, eğik kesim, hizalama ve kolon tutamaçları
+- Düğüm aksları üzerinde çokgen kolon düzenleme ve perde birleşimi önizlemesi
+- Kiriş ve perdelerde ortak aks zorunluluğu ve perde bölme
+- Perde konturlarının kolon ve kitle sınırlarına göre çizimi
+
+## Doğrulama ve açık konular
+
+Yerel Chromium ve Python Playwright ile sunucu çalışırken `python test.py` geçti. Fiziksel iPhone ve iPad testi, depo genelindeki regresyonlar ve statik hesap doğrulaması yapılmadı. Bu sürüm geometri incelemesi içindir. Çokgen kesitler yalnız tek kat düşey yük ön hesabında desteklenir. Net beton hacmi geometrik ön kontrolde gösterilir. Analitik yük modeli ayrı tutulur. Worker başlatma ve koordinat aktarımı Chromium’da sınandı. Statik çözüm doğrulaması ayrıdır. Mühendislik tasarımı için kullanmayın.
+
+Kullanım ayrıntıları README.txt içinde. polygon-clipping 0.15.7 lisansı clipping-license.txt içinde.
+
+## v12–v16
+
+- Kolonlarda iki aksın kesişimi zorunlu. Kiriş ve perde uçları ana aks üzerinde mesafeyle saklanabildiğinden kesim noktaları yeni aks üretmez.
+- Mevcut projelerde Aks menüsündeki yardımcı aks temizliğinde adayları inceleyip seçin. Yeni düğüm biçimini eski sürümler desteklemeyebilir. Projenizi yedekleyin.
+- Dokunma takibi, açılış ekranı, uygulama simgeleri, kiriş birleşimleri ve geometrik net hacim güncellendi.
+- Ek kontroller için yerel sunucu açıkken `python gesture-test.py` ve `python splash-test.py` çalıştırın.
+
+## v18 • Düşey yük ön hesabı
+
+Analiz menüsünde aktif kat için ortak E değeri (MPa), düşey bileşke (kN) ve plan koordinatları (cm) girilir. Örnek düğmesi 30.000 MPa ve 1.000 kN kullanır. Bileşke konumu mesnet merkezlerinin aritmetik ortalamasıdır. Örnek değerler gerçek proje girdileri değildir.
+
+Kat üstü rijit, alt uçlar düşeyde sabittir. Kesit merkezlerinde EA/L yayları ve üç denge denklemi kullanılır. Kat üstüne erişmeyen perdeler dışarıda kalır. Ağırlıklar, diğer katlar, zemin ve eğilme etkileri otomatik modellenmez. Bu sonuçlar bina tasarımı veya güvenlik değerlendirmesi için kullanılamaz. Test için python axial-test.py çalıştırın.
+
+## v19 · Analiz → Kat kat yük aktarımı
+
+Üç bağımsız örnek ve açık proje seçeneği bulunur. Katlar aşağıdan yukarıya sıralıdır. Her seviyede yalnız o seviyeye eklenen pozitif yükü, global bileşke koordinatlarını ve katın elastisite modülünü girin. Öz ağırlığı gerekiyorsa girdilere dahil edin. Örnek planlarda aks aralıkları 600 × 400 cm'dir.
+
+Sabit taban ve rijit kat plakaları arasında kesit merkezlerine bağlı düşey EA/L yayları kullanılır. Negatif kuvvet çekmedir. Mesnet sürekliliği, eğilme, zemin, deprem ve yönetmelik uygunluğu değerlendirilmez. Ön hesap tasarım onayı sağlamaz.
+
+Yerel sunucu 3000 portunda çalışırken Python, NumPy, Playwright ve Chromium ile python multi-test.py çalıştırılabilir. 3 örnek ve 24 değişken modelde 417 mesnet sonucu bağımsız global rijitlik çözümü ile karşılaştırıldı. Testler kolonlu örnekleri kapsar.
+
+## v20 · Katlar arası geometrik örtüşme
+
+Analiz → Kat kat yük aktarımı bölümünde beş bağımsız örnek var. Son ikisi kolon ve perde içerir. Alt kattaki tam boy perdeler ve kolonlarla üst kesitin ortak alanı hesaplanır. Eksik örtüşme uyarısı yük hesabını durdurmaz. Yüzde, yük aktarım oranı veya kapasite değildir. Tek başına kenar teması alan oluşturmaz.
+
+29 modelde 437 mesnet bağımsız çözümle karşılaştırıldı. Ayrıca bölünmüş mesnet, arada boşluk ve yalnız kenar teması sınandı.
+
+## v21 · Örtüşme planı
+
+Analiz → Kat kat yük aktarımı → Yük girmeden örtüşmeyi incele. Kısmi veya eksik örtüşme halinde kesit ve alt kat arasında geçiş yapılabilir. Yeşil ortak alanı, kırmızı üst kesitin örtüşmeyen bölümünü, mavi gri alt mesnetleri gösterir. Alanlar cm² cinsindendir. Bu geometrik kontrol taşıma kapasitesini belirlemez.
+
+## v22 · Alt mesnetlerin ortak alanları
+
+Örtüşme planında alt mesnet adına dokunarak üst kesitle ortak alanını sarı renkte görebilirsiniz. Aynı düğmeye tekrar dokunarak vurguyu kaldırabilirsiniz. Tam örtüşen kesitler ayrı düğmeyle açılır. Yüzdeler üst kesit alanına göredir ve kuvvet paylaşımını ifade etmez.
+
+## v23 · Kuvvet katkıları
+
+Katları hesapla → Kuvvet katkıları. Üst kattaki elemanlardan birini veya alt katın ek yükünü seçin. Her kaynak ayrı uygulanarak aynı doğrusal rijit plaka modeliyle alt mesnet tepkileri hesaplanır. Katkılar işaretlidir ve toplamları ilgili mesnet kuvvetini verir. Doğrudan temas basıncı, aktarma kirişi davranışı veya kapasite hesabı yapılmaz. 29 modelde 1604 katkı bağımsız alt yapı çözümleriyle karşılaştırıldı.
+
+## v24 · Kat yükünü tabana kadar izle
+
+Çok katlı modellerde Katları hesapla düğmesinden sonra Kat yükünü tabana kadar izle panelini açın. Seçilen katın ek yükü tek başına uygulanır. Alt seviyelerin her birinde mesnetlere katkısı tüm yüklerin toplam etkisiyle yan yana görünür. Aynı yükün farklı seviyelerdeki değerleri birbirine eklenmez. Hesap sabit tabanda sonlanır. 29 modelde 1.060 katkı bağımsız global rijitlik çözümüyle karşılaştırıldı.
+
+## v25 · Çok noktalı düşey yükler
+
+Her katta ilk noktayı girin ve Noktasal yük ekle ile ek yükleri tanımlayın. Yükler pozitif ve kN, global X ve Y koordinatları cm cinsindendir. E tüm kat mesnetlerinde ortaktır. Bileşke yük ve konumu anlık güncellenir. Girdiler geçicidir. Hesap kat başına tek bileşke ile yapılır. Yerel eğilme ve zımbalama değerlendirilmez. 24 modelin her katında üç ayrı yük bağımsız global rijitlik hesabına doğrudan uygulandı.
+
+## v26 · Planda yerleştir
+
+Kat kat yük aktarımı bölümünde bir yükün Planda yerleştir düğmesine basın. Tam boy mesnetlerin gösterildiği şemaya dokununca ilgili noktanın global X ve Y değerleri cm olarak doldurulur. Numaralı işaretler yükleri, sarı halka tüm geçerli girdilerin bileşkesini gösterir. Hassas yerleşim için koordinatları kontrol edip düzenleyin. Döşeme sınırı denetlenmez. Girdiler geçicidir.
+
+## v27 · Döşeme ve boşluk kontrolü
+
+Kat kat yük aktarımında her yük noktası geçerli net döşeme çokgenleriyle karşılaştırılır. Dış kenar dahil, boşluk kenarı hariç tutulur. Turuncu noktalar kontrol gerektirir. Uyarı verilen yükler hesaba dahil edilir. Döşeme olmayan veya geometrisi doğrulanamayan katlar ayrıca belirtilir. Kontrol plan geometrisine dayanır ve yerel taşıma kapasitesini değerlendirmez.
+
+## v28 · Döşeme yayılı yükleri
+
+Kat kat yük aktarımında her geçerli döşeme için düzgün yayılı yük (kN/m²) girilebilir. Boşluklar çıkarılır ve net alanın ağırlık merkezine eşdeğer kuvvet uygulanır. Sadece yayılı yük için ilk noktanın yük, X ve Y alanları boş bırakılır. Kat E değeri gerekir. Öz ağırlık otomatik eklenmez. Boşluklu döşeme örneğinde 23 m² × 5 kN/m² = 115 kN. Yerel döşeme davranışı modellenmez.
+
+## v29 · Projeye kaydedilen döşeme yükleri
+
+Döşemeyi seçip Döşeme yükleri düğmesini açın. Ek sabit G ve hareketli Q değerlerini kN/m² cinsinden girin. Beton öz ağırlığı isteğe bağlıdır. Başlangıç değeri 25 kN/m³ olup düzenlenebilir. Kalınlık değişince yeniden hesaplanır. Mükerrer yüklemeyi önlemek için beton ağırlığını ek G içinde ayrıca girmeyin.
+
+Analiz → Kat kat yük aktarımı, kayıtlı yük varsa Açık proje ile başlar. Katsayısız G + öz ağırlık + Q toplamını net alana uygular. Kat geneli yükleri ayrıca eklemez. E elle girilir. Ön hesap ekranındaki değişiklikler geçicidir. Ana betonarme tasarım ve yük birleşimleri kapsam dışındadır.
+
+## v30 · Kata bağlı noktasal yükler
+
+Analiz → Kat kat yük aktarımı → Açık proje bölümünde katlara ait noktasal yükler ve isteğe bağlı E değerleri, Noktaları ve kat E değerlerini kaydet düğmesiyle birlikte saklanır. İlk noktayı temizle ve Noktayı kaldır işlemlerinden sonra da kaydedin. Kayıtlı koordinatlar global cm cinsindedir. Geometri değişirse konumları kontrol edin. Yayılı yükleri kalıcı değiştirmek için döşeme özelliklerini kullanın. Sadece ön hesap kapsamında kullanılır.
+
+## v31 · Ana planda noktasal yükler
+
+Plan veya Kalıp görünümünde Seç → Noktasal yükler düğmesini açın. Sarı işarete dokunarak yükü düzenleyin. Boş bir noktaya dokunarak yeni yük girin. Yakın yükler için açılır listeden seçim yapabilirsiniz. Değişiklikler aktif katın düşey ön hesap girdilerine kaydedilir. Normal seçime dönmek için Yük düzenlemeyi bitir düğmesine basın.
+
+## v32 · Yayılı yük görünümü
+
+Plan veya Kalıp → Seç → Yayılı yükler. Yeşil döşemelerde yük kaydı vardır. Turuncu döşemelerde yük girilmemiştir. Net alana dokunarak düzenleyin. Dar alanlarda etiket kısalır. Ayrıntılar için yakınlaşın. Geçersiz geometriler gösterilmez. Renkler taşıma kapasitesi değerlendirmesi içermez.
+
+## v33 · Analiz → Kat yük özeti
+
+Kayıtlı ek sabit yük, etkinleştirilen döşeme öz ağırlığı, hareketli yük ve sınıflandırılmamış noktasal yükler kat ve proje bazında gösterilir. Sabit G, ek sabit ve öz ağırlığın ara toplamıdır. Geçici girdiler dahil edilmez. Eksik kayıtlar uyarı ile dışarıda kalır. Konum uyarısı olan noktalar dahildir. Çakışan net alanlarda proje toplamı gösterilmez. Bu döküm katsayısızdır.
+
+## v34 · Noktasal yük sınıfları
+
+Seç → Noktasal yükler veya Analiz → Kat kat yük aktarımı → Açık proje ekranında her nokta için G (sabit) veya Q (hareketli) seçilip kaydedilebilir. Eski kayıtlar sınıfsız kalır ve planda soru işareti ile gösterilir. Kat yük özetinde sınıfsız noktalar ayrı satırda yer alır ve genel toplama bir kez katılır. G ve Q sınıfları katsayısız toplamı değiştirmez. Tasarım birleşimleri oluşturulmaz.
+
+## v35 · Katsayı karşılaştırması
+
+Analiz → Kat yük özeti → G ve Q katsayılarını karşılaştır. Örnek 1,4 ve 1,6 değerleri değiştirilebilir. Her katın kayıtlı yükleri ve katsayılı bileşke konumu gösterilir. Sınıfsız noktalar, eksik döşeme yükleri, kayıt bulunmayan katlar veya alan hataları karşılaştırmayı engeller. Mesnet hesabına aktarılmaz. Yönetmelik uygunluğu veya kapasite denetimi yapılmaz.
+
+## v36 · Katsayılı mesnet ön hesabı
+
+Analiz → Kat yük özeti → G ve Q katsayılarını karşılaştır → Mesnet kuvvetlerini karşılaştır. Kat E değerlerinin kayıtlı olması gerekir. G + Q ve seçilen katsayılar için ayrı bileşkeler kullanılır. Sıfır yüklü katlarda yukarıdan gelen yükler korunur. Katsayı değişince tablo temizlenir. Eksenel yaylar, rijit plakalar ve sabit taban varsayılır. Kapasite ve yönetmelik kontrolü yapılmaz.
+
+## v37 · Mesnet kuvvet planı
+
+Mesnet kuvvetlerini karşılaştır düğmesinden sonra kat ve yük durumunu seçin. Kesite veya değer etiketine dokunun. Yakın kesitler için mesnet listesini kullanın. Seçilen kesitin iki kuvveti ve farkı kN olarak gösterilir. Turkuaz basınç, turuncu çekme, gri sayısal tolerans içinde sıfır, sarı çerçeve seçimdir. Renkler kapasite değerlendirmesi içermez.
+
+## v38 · Ortalama eksenel gerilme
+
+Mesnet kuvvetlerini karşılaştır → Plan büyüklüğü → Ortalama eksenel gerilme. MPa cinsinden ortalama değer, 10 × N (kN) / A (cm²) ile bulunur. Seçilen kat ve yük durumunda en büyük mutlak değere geçilebilir. Basınç pozitif, çekme negatiftir. Eğilme, yerel gerilme dağılımı ve kesit yeterliliği incelenmez.
+
+## v39 · Kat kısalması ve düşey hareket
+
+Mesnet kuvvetlerini karşılaştır → Plan büyüklüğü menüsünde kat kısalması ve sabit tabana göre üst uç hareketi mm olarak seçilebilir. Kısalma ve aşağı yön pozitiftir. Negatif değerler sırasıyla uzama ve yukarı hareket gösterir. Seçilen elemanın G + Q ve katsayılı sonuçları yan yana verilir. Rijit plakalı elastik ön hesap zemin oturması, sünme veya rötreyi kapsamaz.
+
+## v40 · İki mesnet arasında düşey hareket farkı
+
+Sonuç planında bir mesnet seçin, Seçili mesnedi referans al düğmesine ve ikinci mesnede dokunun. Düşey hareket farkı ikinci üst ucun tabana göre hareketinden ilk üst ucun hareketi çıkarılarak bulunur. Aşağı yön pozitiftir. Eğim binde olarak verilir. En büyük hareket farkını bul seçili kat ve yük durumundaki en küçük ve en büyük hareketleri karşılaştırır. Kat değişince referans temizlenir. Rijit plaka ön hesabı zemin oturması veya döşeme sehimi hesabı içermez.
+
+## v41 · Katlara göre en büyük hareket farkı
+
+Mesnet sonuçlarında Katlara göre en büyük hareket farkı bölümünü açın. G + Q ve katsayılı durum için ayrı ayrı en büyük ve en küçük düşey hareketlerin farkı mm cinsinden gösterilir. Hücreye dokunulduğunda kat, yük durumu ve mesnet çifti seçilir. Yeşil vurgu sütun maksimumudur. Eşit hareketlerde gösterilen çift olası çiftlerden biridir.
+
+## v42 · Mesnet raporu
+
+Mesnet kuvvetlerini karşılaştır → Mesnet raporunu indir (CSV). UTF-8 BOM, noktalı virgül ayırıcı ve ondalık virgül kullanılır. Her katın her mesnedi için G + Q ve katsayılı değerler ayrı satırlardadır. Kat uyarıları ilgili yük durumunun ilk mesnet satırında, çekme uyarıları eleman satırındadır. Rapor rijit plaka ön hesabını kapsar.
+
+## v43 · Yazdırılabilir rapor
+
+Mesnet kuvvetlerini karşılaştır → Yazdır / PDF önizlemesi. Açılan pencerede yazdırma düğmesine dokunup tarayıcınızın PDF kaydetme seçeneğini kullanabilirsiniz. Sonuçlar ön hesap içindir. Örnek PDF bağımsız iki katlı test modelinden üretilmiştir.
+
+## v44 · PDF mesnet planları
+
+Her kat yazdırmada yeni sayfada başlar. Şematik kesitler katsayılı eksenel kuvvetlerle etiketlenir. Dar alanlara sığmayan etiketler için tabloya bakın. Örnek PDF iki katlı bağımsız test modelini gösterir.
+
+## v45 · Kat denge tablosu
+
+PDF önizlemesinde her kata eklenen döşeme ve nokta yükleri, üst kat tepkileri, kat mesnetlerinin tepkileri ve mutlak denge farkları gösterilir. Momentler mesnetlerin ortak alan merkezine göredir. Kontrolün sayısal toleransı, en az 1 kN alınan yerel ve üstten gelen yük büyüklükleri toplamının 1e-7 katıdır. Moment farkları en az 1 m alınan en büyük eksen koluna bölünerek karşılaştırılır. Sayısal denge, model veya tasarım yeterliliği anlamına gelmez.
+
+## v46 · Ekranda kat dengesi
+
+Analiz → Kat yük özeti → G ve Q katsayılarını karşılaştır → Mesnet kuvvetlerini karşılaştır → Kat dengesi. Kuvvet ve iki moment farkı ilgili sayısal toleranslarla gösterilir. Hata durumunda panel açılır ve ilgili CSV satırlarına uyarı eklenir. Bu kontrol taşıma kapasitesi ve yüklerin eksiksizliği hakkında karar vermez.
+
+## v47 · Kolon ve perde öz ağırlığı
+
+Mesnet kuvvetlerini karşılaştır → Kolon ve perde öz ağırlığını ekle. Bu ayrı senaryoda varsayılan 25 kN/m³ değiştirilebilir. Düzgün yayılı ağırlık iki uca yarı yarıya uygulanır. Üst ve alt uç eksenel kuvvetleri ortalama kuvvetten ağırlığın yarısı çıkarılıp eklenerek bulunur. Kısa perdeler hariçtir. Kiriş ve döşemelerle ortak hacimler ayrıca düşülmez. Ana plan ve raporlar bu ek yükü içermez.
+
+## v48 · Öz ağırlıklı raporlar
+
+Öz ağırlıkla hesapla sonrasında bu bölüme özel CSV ve PDF düğmelerini kullanın. Ana raporlar değişmez. Kat dengesi alt uçta alınır. Üst ve alt uç kuvvetleri ayrı, gerilmeler ve plan değerleri alt uç için verilir. Örnek PDF 1,4G + 0Q testini içerir. Ortak kiriş ve döşeme hacimleri düşülmez.
+
+## v49 · Ortak beton hacmi
+
+Öz ağırlıklı ayrı senaryoda net döşemeyle tam boy kolon ve perdelerin ortak hacmi otomatik döşeme öz ağırlığından düşülür. Kat kotları boyunca kalan alan ve merkez yeniden hesaplanır. Ek sabit ve hareketli yükler korunur. Kiriş ve kısa perde öz ağırlıkları kapsam dışındadır. Örnekte G + Q taban tepkisi 925,36 kN olur. Bu sürüm v47 ve v48 ortak hacim açıklamalarını günceller.
+
+## v50 · Net kiriş öz ağırlığı
+
+Kolon ve perde öz ağırlığını ekle bölümünde Kiriş öz ağırlığını dahil et seçeneğini açın. Net kiriş hacminde kolon, perde, diğer kirişler ve otomatik öz ağırlığı açık döşemelerle ortak beton çıkarılır. Ağırlık, her parçanın alan merkezinde rijit kat plakasına G olarak uygulanır. Kiriş uç tepkileri ve eğilme hesabı yapılmaz. Elle tanımlanan yüklerde mükerrer ağırlığı kontrol edin. Kısa perde ağırlığı hariçtir. Eski örnek PDF kirişsiz modeli gösterir.
+
+## v51 · Kiriş kesme ve moment ön hesabı
+
+Kiriş öz ağırlığını dahil et → Öz ağırlıkla hesapla → Kiriş kesme ve moment ön hesabı. Normal kirişlerde uç düğümleri basit mesnet varsayılır. Net beton ağırlığı boyuna izdüşüm üzerinden integre edilir. A ucundan kesit konumunu kaydırıcıyla seçin. Süreklilik, ara mesnet, diğer yükler ve burulma modellenmez. Sonuçlar ayrı ön hesap içindir ve kat tepkilerine tekrar eklenmez.
+
+## v52 · Kiriş diyagramları
+
+Kiriş kesme ve moment ön hesabında V ve M diyagramlarına dokunun veya kaydırıcıyı kullanın. Sarı işaretler aynı kesiti gösterir. Maksimum momente git düğmesi hesaplanan tepe noktasını seçer. Grafikler örneklenmiş eğrilerdir. Seçilen kesit değeri doğrudan net öz ağırlıktan hesaplanır. v51 kapsamı geçerlidir.
+
+## v53 · Kiriş ek yükleri
+
+Basit mesnetli kiriş ön hesabında net öz ağırlığa ek olarak açıklık boyunca düzgün yayılı yük (kN/m) ve bir tekil yük (kN) tanımlanabilir. Tekil yük konumu A ucundan metre olarak girilir. Grafik yük noktasında sağ kesmeyi, metin iki tarafı gösterir. Ek yükler yalnız açık panelde geçerlidir. Kat hesabı, proje kaydı ve raporlara aktarılmaz.
+
+## v54 · Kalıcı kiriş ek yükleri
+
+Kalıp görünümünde kirişi seçip Kiriş yükleri düğmesini açın. Yayılı ve tekil yüke ayrı G veya Q sınıfı verin. Mesafe A ucundan metredir. Her iki yükü sıfırlayıp kaydederek silebilirsiniz. Diyagram ekranında da kaydedilebilir. Kayıtlı yükler kat plakasına global koordinatlarında uygulanır. Diyagramdaki mesnet tepkileri ayrıca eklenmez. Kat yük özetinde noktasal kiriş yükü ve yayılı kiriş yükü sınıflarına göre gruplanır. Aynı yükü bir de kat noktası olarak girmeyin. Kiriş geometrisini değiştirince yük konumunu kontrol edin. Ön hesap tasarım onayı değildir.
+
+## v55 • Analiz → Sürekli kiriş ön hesabı
+İki açıklık, basit dış mesnetler, B üzerinde süreklilik, sabit E ve açıklık başına sabit brüt dikdörtgen kesit. Üç moment denklemiyle hesaplanır. Ortak uçlu doğrusal normal kiriş çiftleri yalnız girdi kaynağıdır. Mesnetleri kullanıcı doğrular. Öz ağırlık ve döşeme yükleri otomatik eklenmez. Katsayısız ek yükler alınır. Proje değişmez. Yönetmelik ve donatı kontrolü yapılmaz.
+Yerel sunucu 3000 portunda çalışırken python continuous-test.py ile sınanır.
+
+## v56 • Sürekli kiriş diyagramları
+Moment ve kesme kuvvetini diyagrama dokunarak veya sürgüyle okuyun. Mesnet ve tekil yük düğmeleri tam konuma gider. x her iki açıklık için A’dan ölçülür. Pozitif değerler yukarıdadır.
+
+
+## v56 · Betonarme rapor ve proje teslimi
+
+Rapor kapsamı, otomasyon kuralları, mevcut kaynaklar ve açık testler aşağıdaki planda tutulur.
+
+[İnceleme](plan/README.md) · [Yapılacaklar](plan/ISLER.md) · [Rapor dizini](plan/DIZIN.md)
+
+## v57 · Analiz → Düğüm ve yük denetimi
+
+Katlara kaydedilmiş E, döşeme yükleri ve sınıflandırılmış yüklerle açın. Aks başvurularını ve düşey mesnet tepkilerini kat başlıklarına dokunarak inceleyin. Ayrıntılar [G01 kaydında](plan/G01.md).
+
+## v58 · Analiz → 3B düğüm ve mesnetler
+
+Eleman seçin. Önceki ve Sonraki ile uç veya ağ düğümünü değiştirin. Ötelemeler ve dönmeler için bağ denklemi katılımı, temel üzerinde tutulu öteleme ve doğrusal yaylar listelenir. Kayıtsız mesnetler otomatik sabitlenmez. Bu ekran ön modelin denetimidir. Statik çözüm ve yönetmelik onayı vermez.
+
+## v59 · Analiz → Rijitlik ve denge
+
+E (MPa) ve Poisson oranını girip global rijitliği denetleyin. Rank sınırı 240 serbestlik. Seçilen tek çubuk için altı uç yüküyle ayrı konsol deneyi yapılabilir. Deneme malzemesi ve yükleri kaydedilmez. Bina çözümü ve tasarım onayı verilmez.
+
+## v60 · Analiz → Düğüm ve yük denetimi
+
+Bina tabanında G, Q ve G+Q seçimi, katlarda mesnet başına üç ayrı tepki ve çekme uyarıları. Kayıtlı yüklerle rijit kat ve doğrusal eksenel mesnet ön hesabı. Gerekli girdiler kat E, geçerli yüklü döşeme ve sınıflandırılmış yükler. Kolon, perde ve kiriş öz ağırlıkları hariçtir. Taban toplamı en alt katın mesnetlerinden gelir. Temel ve zemin etkileşimi, yatay etkiler ve tasarım doğrulaması kapsam dışıdır.
+
+## v61 · Analiz → 3B düğüm ve mesnetler
+
+Analitik modelde alan dağıtımlı mesnet tanımı kaydedilmiş temel için Rijit temel bölümünü açın. Deneme yükleri alan merkezinde global eksenlere göre uygulanır. Momentleri bu merkeze taşıyarak girin. Tutulu ötelemelerin toplam tepkisi ve yayların toplam tepkisi ayrı gösterilir. Proje yükleri otomatik aktarılmaz. Üstyapı, temel esnekliği, tek yönlü temas ve taşıma gücü kapsam dışıdır.
+
+## v62 · Analiz → 3B düğüm ve mesnetler → Rijit temel
+
+Alan dağıtımlı mesnet kaydı bulunan temel için Elle giriş, G+Q, G veya Q seçin. Kayıtlı düşey yükler için tek radye, tam taban kesiti teması ve başarılı kat yükü denetimi gerekir. Temel tepkilerini hesapla düğmesi seçilen yükü merkezdeki kuvvet ve momentlere dönüştürür. Kolon, perde, kiriş ve temel öz ağırlıkları hariçtir. Döşeme öz ağırlığı yük ayarına bağlıdır.
+
+Düşeyde yalnız basınç seçimi, her düğümde düşey yay gerektirir. Açılan düğümlerde düşey tepki sıfırdır. Yatay kısıtlar değişmez. Düğüm sayısı temas alanı değildir. İki yönlü yay varsayılanı korunur. Esnek temel, üstyapı ile etkileşim, zemin taşıma gücü ve kayma kontrolü bu ön hesapta yoktur.
+
+## v63 · Zemin basıncı haritası
+
+Analiz → 3B düğüm ve mesnetler → Rijit temel. Düşey yayları tanımlı radye için tepkileri hesaplayın. Her düğümün düşey kuvveti kendisine komşu üçgenlerin alanlarının üçte birleri toplamına bölünür. Harita mavi–turuncu aralığında basıncı, griyle ayrılmayı ve pembeyle çekmeyi gösterir. En yakın düğüm dokunarak seçilir. Ortalama ayrılan bölgeler dahil tüm alan içindir.
+
+Zemin raporundaki sınır ilgili yük ve basınç tanımıyla uyumluysa kPa olarak girilebilir. Tekrar hesaplandığında sınır sıfırlanır. Net/brüt dönüşüm, katsayılı yük ve geoteknik uygunluk kontrolü yapılmaz. Çekme varsa karşılaştırma durur. Geçerli bir düşey yay dağılımı olmadan harita üretilmez.
+
+## v64 · Esnek radye ön hesabı
+
+Analiz → 3B düğüm ve mesnetler → Esnek radye · Ağ karşılaştırması. Kayıtlı yatak katsayılı yatay radye için E ve Poisson oranını girin. Düzgün yayılı yük veya tek radyeye aktarılan G, Q, G+Q düşey tepkileriyle iki ağı çözün. İlk ağ en fazla 750 üçgen, her üçgenin dörde bölündüğü ikinci ağ en fazla 3000 üçgendir.
+
+Kolon ve perde tepkileri kesit merkezinde tekil düşey yüklerdir. Temel ağına aktarım üçgen şekil fonksiyonlarıyla yapılır. Brüt DKMT ve doğrusal iki yönlü Winkler yayları kullanılır. Tüm elemanların öz ağırlıkları dahil değildir. Ayrılma, çatlama, yatay yükler, ortak çözüm ve dayanım kontrolü yoktur. İki ağ karşılaştırması tasarım veya yakınsama onayı vermez.
+
+## v65 · Esnek radye temas seçimi
+
+v64 deneyine iki yönlü yayların yanında yalnız basınç seçeneği eklendi. Aynı fiziksel yükler iki ayrı ağda çözülür. Çekmeye geçen yaylar ayrılır, yeniden basınca girenler geri eklenir. Her ağda en fazla 25 çözüm yapılır. Yakınsamama, kararsızlık veya denge sorunu varsa sonuç yayımlanmaz. Ayrılan düğüm sayıları ve en büyük açıklık karşılaştırılır. Gri bölge ayrık ağ gösterimidir. Gerçek temas alanı olarak kullanmayın.
+
+## v66 · Kolon ve perde yüklerinin dağılımı
+
+Analiz → 3B düğüm ve mesnetler → Esnek radye → G, Q veya G+Q. Varsayılan aktarım artık net kesit alanı üzerindeki düzgün eksenel yüktür. Önceki tekil yaklaşım da seçilebilir. Her üçgen ile kesitin kesişiminde doğrusal şekil fonksiyonları alan ve birinci momentler üzerinden tümleştirilir. İki ağda alan, kuvvet ve momentler korunmazsa sonuç gösterilmez.
+
+Kesit yükleri bölümündeki N/A kolon veya perdeye aittir. Gerçek yüzey gerilmesi ölçümü, zemin basıncı veya zımbalama kontrolü değildir. Uç momentleri ve üstyapı etkileşimi bu deneye dahil değildir.
+
+## v67 · Esnek radye için elle girilen ek uç momentleri
+
+Analiz → 3B düğüm ve mesnetler → Esnek radye → G, Q veya G+Q → Net kesit alanına dağıt → Ek uç momentleri. Radyeye etkiyen global Mx ve My değerlerini net kesit merkezi için kN·m olarak girin. Boş alan sıfırdır. Her yük durumunun geçici girdileri ayrıdır. G+Q için birleşik momenti ayrıca girin. Tekil yük yönteminde momentler uygulanmaz.
+
+Düşey ön hesap yalnız N üretir. Mx ve My üstyapıdan alınmaz. Aşağı pozitif doğrusal kesit yükü için kesit merkezine göre ∫q dA = N, ∫yq dA = −Mx, ∫xq dA = My. Her üçgenle kesişen alanda doğrusal şekil fonksiyonlarıyla çarpım tümleştirilir. Negatif kesit yükleri bağlantı incelemesi gerektirir. Bu yükler zemin basıncı değildir. Tasarım, ankraj, zımbalama ve yönetmelik kontrolü yapılmaz.
+
+## v68 · Analiz → 3B → Radye
+
+Aktif geometriden deneysel 3B düşey çözüm için tek radye ve döşeme gerekir. Formdaki ortak malzeme, yatak ve yatay yay katsayıları, eleman ek yükleri ve kütle katsayısını açıkça girin. En az bir pozitif Q gerekir. Projedeki diğer yük panelleri kullanılmaz. G ve Q için kütle katılımı açık, girdi geçicidir.
+
+G+Q ve 1,4G+1,6Q ayrı çözülür. Radye tarafındaki kısıt tepkileri ilgili kesitin merkezinde, radye orta düzleminde toplanır. Altı bileşen, temel dışı tüm yüklerle dengelenmelidir. Tekil bir mesnete ayrıştırılamayan bağlar reddedilir. N basınçta pozitif, Mx ve My global sağ el kuralındadır. Bu üç etki doğrusal kesit dağılımıyla esnek radyeye uygulanır. Radye yükü bir kez dahil edilir. Toplam düşey tepki ve moment dengesi kontrol edilir. Yatay kesmeler ve burulma bu plak deneyine yüklenmez. İkinci çözüm üstyapıya geri beslenmez.
+
+R1 çerçevesi geçti. W2 perde örneği iki durumda da tekil bulundu. Perde aktarımı ve yönetmelik uygunluğu doğrulanmadı.
+
+## v69 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Katlar arası perde bağlantısını dene. Ayrı deneyde eşleşen yüzlerin iki yük durumundaki alt/üst Fz değerleri gösterilir. Standart çözüm değişmedi. Ortak radye tepkilerinin ayrıştırılması, bağımsız fiziksel doğrulama ve kesin tasarım açık.
+
+## v70 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Perdeli modeli radyeye aktar · deney. Eşleşen kat birleşimleri için kısıt çözümü, ortak temel tepkileri ve çekme uyarısı. W2 brüt yükleriyle sınandı. Standart çözüm değişmedi. Başka geometriler, yerel zemin basınçları ve gerçek yük panelleriyle doğrulama açık. Kesin tasarım kilitli.
+
+## v71 · G01 ve BA23 açık
+
+Basınç haritasında ayrılmış düğümlerin alanı ve oranı, kenar bağlantısına göre bölge seçimi. Her üçgenin üçte biri ilgili köşeye verilir. Bu pay fiziksel açıklık sınırı değildir. Altı senaryoda aynı ayrık model için bağımsız NumPy hesabı yapıldı. Sürekli ortam, gerçek proje, normatif doğrulama ve tasarım onayı açık.
+
+## v72 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Kayıtlı döşeme yüklerini al. Yalnız boş alanlara Q ve öz ağırlıktan ayrılmış ek G aktarılır. Kayıtlı beton birim ağırlığı ortak değerle uyuşmalıdır. Öz ağırlığı ayrılmamış kayıtlarda G elle kontrol edilir. Nokta ve kiriş yükleri, normatif doğrulama ve kesin tasarım açık.
+
+## v73 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Kayıtlı kiriş yüklerini al. Tam açıklık yayılı ek yükü kayıtlı sınıfın boş alanına alır. Diğer alanlar elle kontrol edilir. Sonuçta aktarılan kirişler ve açıklık başına yükler listelenir. Tekil kiriş yükünde toplu kiriş aktarımı durur. Tekil yüklerin konumlu aktarımı ve kesin tasarım açık.
+
+## v74 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Tekil kiriş yüklerini dahil et. Seçenek yalnız kayıt varsa görünür ve başlangıçta kapalıdır. Kirişte kayıtlı düşey G/Q tekil yükü A ucundan ölçülen konumda geçici analiz düğümüne uygulanır. Yayılı yükler ayrı alınır. Kat nokta yükleri, karmaşık birleşimler, normatif doğrulama ve kesin tasarım açık.
+
+## v75 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Kat nokta yüklerini dahil et. Seçenek kayıt varsa görünür, varsayılan kapalıdır. Sadece aynı katta tek bir net döşeme içindeki G/Q nokta yükleri üçgen köşelerine doğrusal dağıtılır. Sınır, boşluk, belirsiz konum ve eksik sınıfta işlem durur. Yerel gerilme, zımbalama ve kesin tasarım doğrulanmadı.
+
+## v76 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → sonuç → Kayıtlı yüklerin karşılaştırması. Kayıt, elle eşleşme, fark, inceleme ve hariç durumları gösterilir. Düğüm yük toplamları ve iki birleşimin tepkileri kontrol edilir. Liste yalnız kayıtlı ek yükleri kapsar. Eşit değerler kaynak veya proje tamlığı kanıtı değildir. Normatif ve kesin tasarım onayı açık.
+
+## v77 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Yükleri önceden kontrol et. Form alanları ve yük seçimleri için eksik veya hatalı satıra dokunarak düzeltme. Alanlar tamamlandığında kayıt karşılaştırması, girdi onayından sonra yüklerin ağa aktarım kontrolü. Seçili tekil Q tek başına kullanılabilir. Ağ kontrolü statik çözüm, tasarım veya uygunluk onayı sağlamaz.
+
+## v78 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Radye taslağını kaydet / Taslağı geri yükle. Tarayıcıda aynı proje ve tam model sürümü başına bir kayıt. Form değerleri, tekil yük seçimleri ve aktarılan alanların kaynak türü tutulur. Onay ve sonuçlar tutulmaz. İlk düzenlemeye kadar geri yükleme geri alınabilir. Site verileri silindiğinde taslak kaybolur. Proje dosyasına aktarım ve cihazlar arası eşitleme yoktur.
+
+## v79 · G01 ve BA23 açık
+
+Analiz → 3B → Radye → Radye birleşim karşılaştırması. İki geçerli sonuç aynı ağda eşleştirilir. Tepki, tepe basıncı, en büyük oturma ve ayrılan düğümlerin alan payı gösterilir. Tepe düğümleri seçilebilir. Ayrı yük durumlarına ortak uygunluk kararı verilmez. Fiziksel cihaz ve kesin tasarım doğrulaması açık.
+
+## v80 · G01 ve G02 açık
+
+Analiz → 3B → Radye → 3B çöz ve çubuk kuvvetlerini incele. Aynı deneysel tek radye ve döşeme koşulları geçerlidir. Perde sürekliliği için ayrı perdeli aktarım seçeneği kullanılır. İki düşey birleşim, yerel kesit kuvvetleri ve parça diyagramları. Deprem, kesit tasarımı ve nihai rapor kilitli.
+
+## v81 · G01 ve G02 açık
+
+Analiz → 3B → Radye → 3B çöz ve çubuk kuvvetlerini incele → 3B çerçeve. Yatay sürükleme, parça seçimi, gerçek ve otomatik ölçekli ötelenmeler, yerel kuvvet diyagramı. Yalnız kiriş ve kolonlar gösterilir. Ötelenme parça başına 21 noktada uç değerlerden enterpole edilir. Kesin sehim, deprem ve tasarım doğrulaması açık.
+
+## v82 · G01 ve G02 açık
+
+Analiz → 3B → Radye → 3B çerçeve → Kabuk görünümü. Deplasman modunda aynı ölçekte kiriş, kolon, perde ve döşeme. Tek yüzey seçimi ve görünür yüzeylerde en büyük düğüm ötelenmesinin global bileşenleri. Üçgenler düğüm konumlarını birleştirir. Temel kabuğu, gerilme hesabı ve kesin sehim kontrolü bu görünümün dışında.
+
+## v83 · G02 açık
+
+Analiz → 3B → Radye → çubuk kuvvetleri veya perdeli aktarım → Döşeme ve perde kuvvet haritası. Yüzey başına düzlemde ortak eksenler, N11/N22/N12, M11/M22/M12, Q1/Q2. Üç Gauss noktası ortalaması, işaretli renk ölçeği ve değer inceleme. Yerel tepe, yakınsama, deprem ve nihai tasarım doğrulaması açık.
+
+## v84 · BA07 açık
+
+Analiz → 3B → Radye → Modal analiz · İlk 6 mod. Aktif modelde brüt kesit, radye dahil toplu kütle ve G + ψQ ön yükünde sabit temas ile periyot, frekans, etkin kütle payları ve hareketli mod görünümü. Altı mod yalnız ön inceleme içindir. Otomatik mod sayısı, bağımsız ağ doğrulaması, spektrum, modal birleştirme ve normatif kabul açık. Kesin tasarıma aktarım yok.
+
+## v85 · BA07 açık
+
+Analiz → 3B → Radye → Modal analiz · Otomatik. X ve Y yatay etkin kütle paylarını ayrı ayrı inceleyin. Ön inceleme hedefi her iki yönde %95. İlk geçen 4, 8 veya 16 modluk grup gösterilir. Serbestlik sayısı daha düşükse arama o sayıda durur. Sınırda hedef eksikse uyarı verilir. Payda radye ve kısıtlı düğümler dahil brüt yönsel kütledir. Bu seçim asgari mod sayısını veya yönetmelik yeterliliğini kanıtlamaz. Spektrum, yakın modlar, modal birleştirme ve mühendis kabulü açık.
+
+## v86 · BA07 açık
+
+Analiz → 3B → Radye → Modal analiz · Otomatik → Yatay elastik spektrum. X/Y ön hedefi sağlanınca Ss, S1 ve ZA–ZE girilir. %5 sönüm, brüt kesit ve sabit temasla radye dahil toplam atalet, mod katkıları ve en büyük düğüm ötelemesi gösterilir. Herhangi iki modun küçük/büyük periyot oranı ≥0,8 ise SRSS gizlenir. Manuel harita verileri, normatif kapsam, mod yeterliliği ve bağımsız mühendis kabulü doğrulanmadı. Azaltma, taban kesmesi ölçekleme, dışmerkezlik, eleman kuvveti ve işaretli birleşimler açık. Tasarım aktarımı kapalı.
+
+## v87 · BA07 açık
+
+Analiz → 3B → Radye → Modal analiz · Otomatik → Yatay elastik spektrum → Spektrumu hesapla → Azaltılmış spektrum ve taban kesmesi. R, D, I elle girilir. Seçilen yönde Ra, SaR ve radye dahil azaltılmış atalet gösterilir. Ayrı referans hesabında kütle, periyot, modal taban kesmesi ve düzensizlik kararı dışarıdan sağlanır. Ölçek uygulanmaz. Otomatik taban kesmesi çıkarımı, katsayı seçimi, periyot sınırı, düzensizlik kontrolü, normatif ve mühendis kabulü açık. Tasarım aktarımı kapalı.
+
+## v88 · BA07 açık
+
+Azaltılmış spektrumu hesapla → Radye kotu üstü kesme. Tek radye kotu düşey yayların UZ numaralarıyla bulunur. Kotun 1 µm üzerinde kalan düğümlerin işaretli modal ataletleri her modda toplanır ve CQC uygulanır. Aynı kottaki tüm düğüm kütleleri dışarıda kalır. Denge kontrolü tüm modelle yapılır. Temel ve üstyapı ortak kot kütle tahsisi, bağımsız eleman uç kuvvetleri, yönetmelik tabanı ve ölçek aktarımı açık. Kesin tasarım kapalı.
+
+## v89 · BA07 açık
+
+Azaltılmış spektrum → Radye kotu üstü kesme → Yay tepkisi ile denge. Yatay yay kuvvetlerinden taban kotu ataleti işaretli olarak çıkarılır ve üst düğüm ataleti ile mod bazında karşılaştırılır. Aynı modal çözüm kullanılır. Çerçeve tabanındaki eleman uçları ve ara kot ataleti ayrı gösterilir. Kısıt kuvvetlerinin bağımsız ayrıştırılması, perde doğrulaması ve normatif taban kesmesi açık. Tasarım aktarımı kapalı.
+
+## v90 · BA07 açık
+
+Azaltılmış spektrum → Kesit dengesi → Mod bazında kısıt ve denge farkı. Bağımlı serbestliklerde λMφ − Kφ ve aktif temas katkısıyla net kısıt etkisi hesaplanır. Serbest koordinatlarda sanal iş dengesi denetlenir. Yatay yay, taban ataleti ve eleman kesiti farkları mod bazında karşılaştırılır. Tekil bağ dayanımı, çok katlı perde ve normatif taban kesmesi doğrulanmadı. Tasarım aktarımı kapalı.
+
+## v91 · BA07 ve BA09 açık
+
+Analiz → 3B → Radye → Modal analiz · Katlar arası perde deneyi. Uyumlu perde çiftlerinde süreklilik, kısıt rankı ve rijit hareket kontrol edilir. Otomatik modal analiz veya perde deneyinde yatay elastik spektrumdan sonra azaltılmış spektrumu hesaplayın. Denge denetimleri geçerse kolon uçlarında işaretli mod farklarının CQC bileşkesi mm ve Δ/h binde olarak görünür. Kat özetinde en büyük kolon oranı yer alır. Ölçekleme, etkin ötelenme, perde uçları, burulma, ikinci mertebe ve normatif uygunluk açık. Kesin tasarıma aktarılmaz.
+
+## v92 · BA09 açık
+
+Analiz → 3B → Radye → Modal analiz → Yatay elastik spektrum → Azaltılmış spektrumu hesapla → Perde uçlarında göreli öteleme. Katlar arası uyumlu perdelerde perde deneyini seçin. Denge sağlandığında perde orta yüzeyinin A ve B uçlarında işaretli üst-alt farklar CQC ile birleştirilir. Kat başlığı en yüksek perde Δ/h oranını gösterir. Ayrıntılarda X, Y, yükseklik, mm ve binde oranı bulunur. Sonuçlar azaltılmış ve ölçeklenmemiştir. A1, etkin ötelenme, λ ve ikinci mertebe açık. Tasarım aktarımı kapalı.
+
+## v93 · BA09 açık
+
+Azaltılmış spektrumu hesapla → Burulma ön incelemesi. Denge sağlandığında aynı kat kotundaki kolon ve perde uçları yük yönüne dik koordinata göre gruplanır. İki en dış taşıyıcı hattında en büyük CQC genliği seçilir. Tepe oranı genlik karşılaştırmasıdır. Fark ve ortalama işaretli modal değerlerden ayrı birleştirilir. İç noktada daha büyük hareket varsa gösterilir. Ek dışmerkezlik, diyafram kapsamı, bodrum geçişi ve normatif A1 kararı açık. Tasarıma aktarılmaz.
+
+## v94 · BA09 açık
+
+Azaltılmış spektrum → Burulma ön incelemesi → ±%5 döşeme dışmerkezliği · Deney. Her döşeme kendi enine referans genişliğini kullanır. Pozitif kaydırma X yükünde +Y, Y yükünde +X yönündedir. Birim ivmede net ek kuvvet sıfır, moment ±0,05 B m olur. Döşeme düğümlerindeki yük çifti mevcut modlara yansıtılır. Mod şekilleri ve diğer kütleler sabittir. Kat diyaframı ayrımı, tüm kat kütlesi, kaydırılmış yük için mod yakınsaması ve A1 kararı açık. Ölçek ve tasarım aktarımı kapalı.
+
+## v95 · BA09 açık
+
+Azaltılmış spektrum → Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik. Aynı üst kot ve ortak tam referans kenarı ile geometrik grup aranır. Kiriş ve döşeme kütlesi sahibi kata, kolon ve perde düğümleri kot oranında alt ve üst seviyeye atanır. Radye ve taban payı ek moment dışında kalır. Kütle matrisi değişmez. Kat momenti döşeme düğümlerine kuvvet çiftiyle aktarılır. Rijitlik, fiziksel diyafram sürekliliği, kaydırılmış yükte yeterli mod, gerçek bina genişliği ve A1 doğrulaması açık. Tasarım aktarımı kapalı.
+
+## v96 · BA09 açık
+
+Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik. Döşeme üçgenleri, kirişler ve iki elemanlı yatay kısıtlar üzerinden X ve Y bağlantısı taranır. Bağ doğrulanamazsa kat deneyi durur. ± toplam yük ve saf ek kuvvet çifti için Σ(φᵀf)² / Σ(fᵢ²/mᵢ) gösterilir. %95 yalnız inceleme hedefidir. Tam uzay paydasında kısıt etkisi ve mod kesmesi birlikte görülür. Kısıtlı uzay karşılaştırması, rijitlik, modal yakınsama, A1 ve yönetmelik kabulü açık. Tasarım aktarımı kapalı.
+
+## v97 · BA09 açık
+
+Kat kütlesiyle ±%5 dışmerkezlik → Modal yük temsili. Pozitif kütleli tüm doğrultularda M^(-1/2)f vektörü M^(1/2)T sütun uzayına izdüşürülür. Tam yük normunun karesi üzerinden temsil edilen, kısıtların dışladığı ve izin verilen ancak seçili modların kapsamadığı paylar gösterilir. Ayrıca yalnız izin verilen pay içindeki temsil hesaplanır. Sayısal denetimler başarısızsa ayrım gösterilmez. Bu oranlar yanıt hatasını ölçmez. Mod yakınsaması, rijit diyafram ve A1 kabulü açık. Tasarım aktarımı kapalı.
+
+## v98 · BA09 açık
+
+Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik → Burulma için mod sayısını karşılaştır. Seçilen yönde mevcut gruptan başlayarak 4, 8, 16 mod sırasıyla denenir. Aynı kat, eleman, uç ve işaretin öteleme farkı iki büyüklüğün maksimumuna bölünür. Üç yük için kısıtlı uzayda %95 temsil ve son adımda en çok %1 değişim deney hedefidir. İkinci adım yoksa yakınsama doğrulanmaz. Sonuçlar ana çözüme aktarılmaz. Yönetmelik kabulü ve A1 açık.
+
+## v99 · BA09 açık
+
+Burulma için mod sayısını karşılaştır → 4, 8, 16, 24 ve 32 mod. 24 ve 32 yalnız karşılaştırmada etkin. Ana çözüm 16 ile sınırlı. Son iki çözümde kritik uç çifti değişirse hedef sağlanmış sayılmaz. Aynı çiftlerde hareket farkı ve tekil uçlarda öteleme değişimi en çok %1, izin verilen üç yükün temsili en az %95 deney hedefidir. W2 modelinde 32 modla saf ek moment X %7,75 ve Y %29,28. Yakınsama ve A1 kararı açık. Tasarım aktarımı kapalı.
+
+## v100 · BA09 açık
+
+Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik → Ek moment için Ritz analizi. Yatay ek kuvvet çiftine özgü 8, 16 ve 32 vektörle kısıtlı yük temsili, özçift artıkları ve beş frekansta normalize skaler harmonik esneklik karşılaştırılır. C = (1/s) M deney sönümü kullanılır. W2 iki katlı örnekte 32 vektör X %85,28 ve Y %89,36. Yakınsamamış vektörler de izdüşüme dahildir. Ana modal çözüm, spektrum, eleman tasarımı ve A1 kararına aktarılmaz.
+
+## v101 · BA09 açık
+
+Kat kütlesiyle ±%5 dışmerkezlik → Ritz ile kat ötelemelerini karşılaştır. Girilen spektrum, R, D ve I ile her işaret için ayrı toplam yük ve ayrı Ritz uzayı kullanılır. Katlarda en büyük kolon veya perde uç farkı ve ayrıntılar mm olarak gösterilir. 8/16/32/42 vektörde kısıtlı toplam yük temsili ≥%95 ve her uçta değişim ≤%1 koşulları iki ardışık artışta aranır. Deney hedefleri yönetmelik kabulü sağlamaz. Saf moment yeterliliği, diyafram, ölçek, A1 ve tasarım aktarımı açık.
+
+## v102 · BA09 açık
+
+Ritz ile kat ötelemelerini karşılaştır → Kat uçları ve komşu katlar. Kararlı her ±%5 durumu ayrı incelenir. Enine iki taşıyıcı uçtaki en büyük CQC genliklerinin ortalaması, uç maksimumunun ortalamaya oranı ve ortalamanın kat yüksekliğine bölümü (‰) kullanılır. Son büyüklük bitişik alt ve üst katla ayrı karşılaştırılır. İç tepe uyarılır. Kopuk kat, sıfır kot geçişi veya sıfıra yakın paydada ilgili komşu oranı verilmez. Sıfır kot gerçek bodrum sınırını belirlemez. Eşzamanlılık, diyafram ve yönetmelik kapsamı doğrulanmadı. A1/B2 kararı ve tasarım aktarımı kapalı.
+
+## v103 · BA09 açık
+
+Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik → X ve Y kat ötelemelerini özetle. Aynı spektrum, R, D ve I ile yönlere özel kuvvet ve uç listeleri oluşturulur. Her katta kolon ve perde uçlarının en büyük göreli ötelemesi kat yüksekliğine bölünür. Yönler ayrı gösterilir. Dört kararlı durum gerekir. Çubukların ölçeği en büyük gözlenen orandır. Yönlere özel katsayı, taban ölçeklemesi, diyafram ve mevzuat doğrulaması açık. Tasarıma aktarılmaz.
+
+## v104 · BA09 açık
+
+Azaltılmış spektrum ve taban kesmesi → Katsayı kullanımı → X ve Y ayrı. İlk R ve D alanları X içindir. Y kendi değerlerini kullanır. I ve spektrum ortaktır. Referans ölçeğini hesapla düğmesi, seçilen yönde girilen modal taban kesmesi için hedef γE × Ve ve ölçek sonrasındaki değeri gösterir. Yön değişince referanslar temizlenir. Referans seçimi ve düzensizlik kararı kullanıcıya aittir. Modele, Ritz sonuçlarına veya tasarıma otomatik aktarım yoktur. Yönetmelik teyidi açık.
+
+## v105 · BA09 açık
+
+Azaltılmış spektrum ve taban kesmesi → Radye üstü kesmeyi hedefle karşılaştır. Aynı yön ve kesite ait referans kütle, periyot ve düzensizlik kararı gerekir. Modal taban kesmesi alanı kullanılmaz. Aktif modelin radye üstü CQC kesmesi, yay ve kısıt dengesi kontrolünden sonra hedefle karşılaştırılır. Her işaretli mod katkısı max(1, hedef / kesme) ile önizlemede çarpılır ve yeniden CQC ile birleştirilir. Radye kotundaki düğüm kütleleri dışarıda. Referans uyumu ve normatif taban tanımı doğrulanmadı. Modele ve tasarıma aktarılmaz.
+
+## v106 · BA09 açık
+
+Azaltılmış spektrumu hesapla → Kat kesmeleri. İlk kesit radye kotunda, sonraki kesitler bir önceki döşemenin üst kotunda. Kesit üzerindeki düğümlerin işaretli modal ataletleri ara kotlar dahil toplanır. Kesit düzlemindeki düğümler hariçtir. CQC toplamdan sonra uygulanır. Radye üstü kesmeyi hedefle karşılaştır → Ölçekli kat kesmeleri aynı katsayıyla deneysel önizleme sağlar. Grafik her listede kendi en büyük değerine göre çizilir. Üst kat eleman uç dengesi, diyafram ve mevzuat teyidi açık. Tasarıma aktarılmaz.
+
+## v107 · BA09 açık
+
+Kat kesmeleri → Kat ayrıntısı → Modal denge ayrıntıları. Her modda ölçeksiz kesme, kesiti geçen elemanların üst düğüm kuvvetleri, kısıt etkileri ve varsa tabandaki ara kot ataleti toplamıyla karşılaştırılır. Farkın mutlak değeri 1e-5 × max(1 kN, |kesme|) ile sınanır. Bu sayısal tolerans yönetmelik sınırı değildir. Kolon ve perde CQC değerleri ayrı gösterilir. Toplam CQC işaretli modal toplamdan hesaplanır. Bağımsız mühendislik doğrulaması ve tasarım aktarımı açık.
+
+## v108 · BA09 açık
+
+Azaltılmış spektrumu hesapla → Kiriş ve kolon uç kuvvetleri → Parça → Mod. Yerel N, Vy, Vz, T, My ve Mz başlangıç ve bitiş kesitlerinde sunulur. Modal yer değiştirmeler φ Γ SaR g / λ ile hesaplanır. Kiriş ve kolon parçasının elastik düğüm kuvvetleri yerel ve global matrislerle karşılaştırılır. Kesit işareti ilk uçta ters çevrilir. CQC genlikleri eşzamanlı değildir. Ek dışmerkezlik, ölçek, işaretli yük birleşimi ve tasarım aktarımı kapsam dışı.
+
+## v109 · BA09 açık
+
+Azaltılmış spektrumu hesapla → X ve Y · Uç kuvveti zarfları. İki yönde radye kesit dengesi aranır. Her kiriş ve kolon parçasının iki ucunda N, Vy, Vz, T, My ve Mz için ayrı ayrı ±X ±0,30Y ile ±0,30X ±Y adayları gösterilir. Bileşen bazında en büyük genlik, uç ve yön ailesi belirtilir. Eşitlikte ilk uç ve eşit uç sayısı gösterilir. CQC genliklerinden eşzamanlı işaretli kuvvet takımı türetilmez. G/Q, düşey deprem, ölçek, ek dışmerkezlik, yönetmelik teyidi ve tasarım aktarımı açık.
+
+## v110 · BA09 açık
+
+Azaltılmış spektrumu hesapla → G + Q ve yatay deprem → Parça → Bileşen. Modal modelin aynı sisteminde G+Q tek yük durumu olarak çözülür. Temas durumu, yay rijitliği, kesit konumu, parça ve eksenler denetlenir. Modal ön yükten farklı temas veya deprem genliğinde temas değişimi riski birleşimi engeller. İşaretli statik kesite iki yatay yönün %100/%30 skaler zarfı eklenir. Bileşenler eşzamanlı değildir. Düşey deprem, ölçek, dışmerkezlik, diğer birleşimler, mevzuat teyidi ve tasarım aktarımı açık.
+
+## v111 · BA09 açık
+
+G + Q ve yatay deprem → Kritik uçlar. Tüm çubuklar, kolonlar ve kirişler için altı bileşenin alt ve üst sınırları iki uçtan taranır. Yuvarlanmamış değeri eşit tüm uçlar listelenir. Uç düğmesi ilgili parça ve bileşeni açar. Kritik değerler ayrı bileşenlere aittir. Eşzamanlı tasarım kuvveti veya dayanım kararı üretmez. v110 kapsam sınırları geçerlidir.
+
+## v112 · BA09 açık
+
+G + Q ve yatay deprem → Kritik uçlar → Katları karşılaştır. Bileşen ve eleman türünü seçin. Orta çizgi sıfırı, çubuklar her kattaki işaretli aralığı gösterir. Kritik uç katı seçimi yalnız kritik listeyi süzer. Kat sırası model dizininden gelir. Çubuk içermeyen katlar listelenmez. Alt ve üst değerler ayrı uçlardan gelebilir. v110 tasarım ve mevzuat sınırlamaları korunur.
+
+## v113 · BA09 açık
+
+Azaltılmış spektrumu hesapla → A veya B durumu ve yatay deprem. Mevcut combo63jCases ile A = (1 + 0,2 SDS) G + Q, B = (0,9 − 0,2 SDS) G. Her biri ayrı statik çözüm, temas taraması, skaler yatay zarf ve kritik kat listesi kullanır. Kullanılamayan durum diğerinden tamamlanmaz. Deneysel katsayılar düşey spektrum çözümü veya yönetmelik onayı sağlamaz. Ek dışmerkezlik, ölçek, eşzamanlı tasarım kuvvetleri ve tasarım aktarımı kapsam dışı.
+
+## v114 · BA07 açık
+
+Tamamlanan otomatik modal analiz → ideCAD raporuyla modal karşılaştırma. Tek analiz durumunda her satır MiniCad mod no, rapor mod no, rapor T (s), tekil Ux, Uy (0–1) alanlarından oluşur. Boşlukla ayırın. Kullanıcı model ve mod şekli eşleşmesini kontrol eder. İmzalar MiniCad çözümünün güncelliği içindir. Yüzde fark 100 × (Tmodel − Trapor) / Trapor. Kütle oranları yüzde puan farkı olarak sunulur. Otomatik mod eşleştirme, PDF aktarımı, eşdeğerlik ve tasarım onayı yoktur. Referans değerler projeye kaydedilmez.
+
+## v115 · BA06 / BA07 açık
+
+Otomatik modal analiz → ideCAD · Kat kütlesi ön kontrolü. Alttan hariç kat sayısını ve rapor sıfırının model kotunu seçin. Her dahil kat için sıra, Hi (m), wi (tf) girin. Standart yerçekimi dönüşümüyle MiniCad eksi rapor farkı ve rapora göre yüzde hesaplanır. Kot eşleme toleransı 5 mm, yalnız veri kontrolü içindir. Radye ve taban payı karşılaştırma dışında. Modal model değişmez. Eşdeğerlik ve tasarım kararı üretilmez.
+
+## v116 · BA07 açık
+
+Analiz → aktif model formu → Brüt ve etkin kesitleri karşılaştır · Deney. Perdesiz çerçevede ilk altı periyot sıra bazında karşılaştırılır. Mod biçimleri otomatik eşleştirilmez. Her modelde G + ψQ temas çözümü ayrıdır. Deney katsayıları kiriş EI 0,35, kolon EI 0,70, döşeme zar ve eğilme 0,25, radye 1. Etkin sonuçlar kuvvet, spektrum, donatı ve kesin rapora aktarılmaz. Sırada aynı rijitlikle kuvvet geri hesabı ve bağımsız model doğrulaması var. Normatif kabul ve ideCAD eşdeğerliği açık.
+
+## v117 · BA07 açık · Etkin kesitte yatay uç kuvvetleri
+
+Analiz → aktif model formu → Brüt ve etkin kesitleri karşılaştır → Yatay elastik spektrum → Azaltılmış spektrum. Ss, S1 ve zemini, ardından yön ile R, D, I değerlerini girin. Kiriş ve kolon uç kuvvetlerinde başlangıç ve bitişi, yerel eksenleri, işaretli modları ve CQC genliklerini inceleyin.
+
+Perdesiz çerçevelerde etkin çözümün eleman matrisleri aynen kullanılır. Her modda taban ve kat dengesi aranır. Kesme farkı sınırı 1e−5 × max(1 kN, mutlak talep), eleman uç dengesi sayısal sınırı 1e−7 × max(1, en büyük mutlak bileşen). Bunlar sayısal test toleranslarıdır. CQC genlikleri eşzamanlı değildir. Ek dışmerkezlik, ölçek, düşey yük birleşimi ve kesin rapor kapalıdır. Tasarım onayı ve ideCAD eşdeğerliği verilmedi.
+
+Sonraki iş, etkin rijitlikte düşey yük uç kuvvetlerini eleman yüklerinin ankastrelik kuvvetleriyle birlikte doğrulamak. İlk kabul örneğinde düzgün yayılı yük altında ankastre kirişin uç kesme büyüklüğü qL/2, uç momenti büyüklüğü qL²/12 olmalı. Temas durumu değişen çözümleri otomatik birleştirme.
+
+## v118 · G02 ve BA07 açık
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri. Perdesiz çerçevede G veya G+Q seçin. Etkin rijitlikle çözülen düğüm hareketlerinden düzgün yayılı yüklerin eşdeğer düğüm yüklerini çıkararak başlangıç ve bitişte işaretli yerel kesit kuvvetlerini inceleyin. Başlangıçta düğüm kuvvetinin tersi, bitişte aynı işaret kullanılır.
+
+Yatay elastik spektrum → Azaltılmış spektrum → G + Q ve yatay deprem. Her bileşenin G+Q değerine X ve Y CQC genliklerinin büyüğü ile küçüğünün %30'u toplamını ayrı ayrı ekleyip çıkarır. İki yönün taban ve kat dengeleri, modal ön yük ile temas durumu ve yay rijitliği eşleşmesi, temas değişimi riski ve eleman uçları denetlenir. Temas taraması doğrusal olmayan dinamik çözüm yerine kullanılamaz. Ek dışmerkezlik, ölçek ve düşey spektrum kapsam dışı. Uç aralıkları eşzamanlı kuvvet takımı oluşturmaz. Yönetmelik ve ideCAD eşdeğerliği doğrulanmadı. Kesin tasarım ve rapor kilitli.
+
+Sıradaki iş etkin kesitte açıklık içi kritik kesitlerin konumlarını ve aynı konumdaki altı işaretli düşey bileşeni göstermek. İki ucu ankastre düzgün yayılı yükte açıklık ortası moment büyüklüğü qL²/24 ve sıfır kesme ile doğrula.
+
+## v119 · G02 açık · Kiriş kritik kesitleri
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Kiriş → Kritik kesitler ve diyagram. My, Mz, Vy veya Vz seçin. En küçük ve en büyük düğmeleriyle kesite gidin ya da diyagramda bir konuma dokunun. Altı yerel bileşen aynı x konumuna ve aynı yük durumuna aittir. Global kuvvet ve moment bileşenleri aynı kesit merkezinde ve aynı kesit yüzünde gösterilir.
+
+Düzgün yayılı yükte kesme doğrusal, moment ikinci derecedendir. Uçlara ek olarak My için Vz, Mz için Vy sıfır noktası parça içindeyse hesaba girer. Konum analiz parçasının başlangıcından metre olarak ölçülür. Ara düğümlerde komşu parçalar ayrı incelenir. Eşit uç değerlerinde bir konum seçilir. Modal işaretli birleşim, yönetmelik kabulü, kesin tasarım ve rapor kapalıdır.
+
+Sonraki iş aynı kirişin ardışık parçalarını ortak mesafede göstermek. Ara düğümdeki tekil yükte kesme sıçramasını ve tekil moment yoksa moment sürekliliğini bağımsız örnekle kontrol et.
+
+## v120 · G02 açık · Bütün kiriş
+
+Analiz → gerekiyorsa Tekil kiriş yükleri seçimini etkinleştir → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Bütün kiriş. Aynı kirişin birden fazla analiz parçası varsa My, Mz, Vy ve Vz diyagramlarında x ilk istasyondan ölçülür. En küçük ve en büyük düğmeleri parça içlerini ve ara düğümün iki yüzünü tarar. Kesin tasarım ve yük birleşimi kabulü kapalıdır.
+
+Aynı eleman kimliği, tek yönlü kesintisiz istasyon sırası ve aynı yerel eksenler aranır. Ayrı çizilmiş kirişler birleştirilmez. Ara düğüm tablosunda global sağ eksi sol kesit etkisine kısıt tepkisi eklenir. Beklenen düşey değer aşağı yönlü tekil P, kalan beş bileşen sıfırdır. Mutlak fark 1e-6 × max(1, fark büyüklüğü, tepki büyüklüğü) sınırını aşarsa bütün diyagram gösterilmez. Bu sayısal kontrol yönetmelik kabulü değildir.
+
+Sonraki iş, birden fazla elemanın bağlandığı gerçek ara mesnetlerde tüm uçları ve mesnet tepkilerini birlikte doğrulamak. İki açıklıklı bağımsız örnekte düğümün altı denge denklemini kontrol et.
+
+## v121 · G02 açık · Kiriş mesnetleri ve düğüm dengesi
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Kiriş mesnetleri ve düğüm dengesi. Perdesiz etkin modelde doğrudan kolon kısıtı bulunan kiriş düğümleri listelenir. Aynı geometrik düğümde ters doğrultulu kiriş kolları ara mesnet olarak işaretlenir. Bu sınıflandırma kesit sürekliliğini veya mesnet idealizasyonunu onaylamaz.
+
+Kiriş eksenindeki düğüme etkiyen global uç kuvvetlerine kolon bağlantısı, diğer kısıtlar ve nokta yükleri eklenir. Altı bileşen ayrı ayrı denetlenir. Sayısal sınır 1e−6 × max(1, ilgili bileşenin en büyük mutlak katkısı). Fz yukarı pozitif, momentler aynı düğümde değerlendirilir. Kolon tarafındaki farklı kota taşınmış uç tesiri ve temel tepkisi ayrı büyüklüklerdir. Birleşim dayanımı, kesin tasarım ve rapor kabulü kapalıdır.
+
+Sıradaki iş, kolonun iki istasyonuna dağıtılan etkileri kiriş eksenindeki bağlantı noktasına moment kollarıyla taşımak. Bağımsız eksantrik bağlantı örneğinde karşılıklı kuvvet ve moment toplamlarının sıfır olduğunu denetle.
+
+## v122 · G02 açık · Kolon bağlantısında moment aktarımı
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Kiriş mesnetleri ve düğüm dengesi → Bağlantı veya Ara mesnet → Moment aktarımı.
+
+Doğrudan tek kolona bağlanan kiriş düğümünde her kolon istasyonunun bağlantı kuvveti F ve momenti M, kiriş düğümünden istasyona uzanan r koluyla aynı noktaya taşınır. Global eksenlerde M + r × F toplanır. Kiriş tarafındaki karşı etkiyle birlikte altı kalanın her biri için sayısal sınır 1e−6 × max(1, iki karşılıklı bileşenin mutlak değerleri). Aktarım hatasında dengede etiketi ve mesnet özeti Fz değeri verilmez. Ayrıştırılamayan bağlantılar için sonuç üretilmez. Bu kontrol bağlantının yük aktarımıyla sınırlıdır. Kolonun toplam iç kuvveti, donatı, birleşim dayanımı ve yönetmelik kabulü kapsam dışıdır.
+
+Sonraki iş aynı fiziksel birleşime farklı kotlardan bağlanan kirişleri kolon üzerinde ortak referansa taşımak. İki farklı kiriş yüksekliğinde ortak noktadaki toplamın seçilen ara taşıma noktasından bağımsız olduğunu sınamak.
+
+## v123 · G02 açık · Farklı kotlardan kolon aktarımı
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Kiriş mesnetleri ve düğüm dengesi → Farklı kotlardan kolon aktarımı. Son bölüm aynı kolon elemanına birden fazla kotta doğrudan kiriş bağlantısı varsa görünür.
+
+Her yük durumu ayrı işlenir. Kolonun en yüksek eksen ucu ortak referanstır. Kolon istasyonlarındaki kuvvet ve momentler r × F eklenerek doğrudan ve kiriş düğümleri üzerinden taşınır. Her bağlantıda ve toplamda doğrudan ve dolaylı aktarımlar ile karşılıklı etkiler denetlenir. Bileşen başına sınır 1e−6 × max(1, iki büyüklüğün mutlak değerleri). Tek düğüm birden fazla kolona bağlıysa veya denge doğrulanmazsa ilgili toplam gizlenir. Bu bileşke yalnız bağlantı etkilerini kapsar. Kolon tasarımı, donatı ve yönetmelik kabulü kapalıdır.
+
+Sonraki iş ortak referansta hangi bağlantının momenti yönettiğini ve her kuvvetin moment kolu katkısını göstermek. Ters işaretli iki katkıda toplam ve tekil yatay momentlerin ayrı kaldığını denetle.
+
+## v124 · G02 açık · Kirişlerin moment katkıları
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Kiriş mesnetleri ve düğüm dengesi → Kirişlerin moment katkıları. Kolonu açın ve global Mx, My veya Mz seçin.
+
+Her kirişin aynı kolondaki uç etkileri eleman kimliğiyle toplanır. Kolon üst eksen ucuna göre uç momenti ve r × F ayrı gösterilir. En büyük mutlak katkı belirlenirken işaretler korunur. 1e-9 × max(1, tepe büyüklüğü) içindeki eşitler birlikte gösterilir. Sayısal sıfırda lider seçilmez. Kirişlerin netine diğer bağlantılar ve nokta yükleri eklenir. Kolon tarafıyla bileşen başına 1e-6 × max(1, iki mutlak büyüklük) içinde uyuşmayan veya ayrılamayan bağlantılar sıralanmaz. Bu ayrım yalnız düğüm dengesini açıklar. Tasarım birleşimi veya toplam kolon kesit kapasitesi değildir.
+
+Sıradaki iş kolon ve kirişlerin ortak referansını plan üzerinde işaretlemek. Aynı adı kullanan farklı katlarda kimlik eşlemesini ve geometri değişikliğinde eski vurgunun temizlenmesini sınamak.
+
+## v125 · G02 açık · Kat kopyalama ve moment katkılarının planda incelenmesi
+
+Kat yönetimi → Kat kopyala → Akslar. Hedef kattaki eski akslara ek olarak yalnız açıkça aktarılan kaynağın işlem öncesi aksları kolon doğrulamasında kullanılabilir. İki aks kesişimi zorunlu. Kopya başarısız olursa işlem geri alınır. Boş hedefte silme seçeneği gereksizdir.
+Etkin düşey yük uç kuvvetleri → moment katkısı → Kalıp planında göster. Sarı kolon ve turkuaz kirişleri inceleyip Sonuca dön ile analize geçin. Yeni hesap yöntemi eklenmedi. Sıradaki kabul testi çok katlı modelde farklı yük ve eksen seçimleri arasında doğru kat ve vurgunun korunması, model değişince eski sonuçtan geçişin engellenmesi.
+
+## v126 · G02 açık · Kalıp planında moment ekseni
+
+Yerel v125 korundu. development başlangıcı ad98bc39f95e464ac04a70925140e3a41673f212. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. Etkin düşey yük uç kuvvetleri → mesnetler → moment katkıları → Kalıp planında göster. Kat, kolon, yük ve eksen başlığı eklendi. R2 iki katta G ve G+Q için 12 geçişte kimlik farkı sıfır.
+2. Planda moment ekseni seçildiğinde mutlak katkısı en büyük kirişler gösterilir. Sonuca dön ile tablo aynı ekseni açar. 12 seçimde kiriş ve eksen farkı sıfır.
+3. Sonuç kaldırılmışsa veya model ve girdi geçerliliği doğrulanamazsa geri dönüş engellenir. route126-test.py yük değişimi deneyi geçti.
+Yerel farklar base68.js, route126-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, devir, açık konular, sürüm, plan/ISLER.md ve G01, SHA256SUMS. Yeni hesap yöntemi yok. Fiziksel cihaz ve bağımsız normatif kabul yapılmadı. Tasarım ve rapor kilitleri korunuyor. Sonraki adım seçili kirişin işaretli moment katkısını kN·m olarak Kalıp üzerinde göstermek ve tabloyla karşılaştırmak.
+Chromium testleri route126, focus125, preview125, identity125, contributions124, rank124, copy125 geçti. Diğer testler çalıştırılmadı. Derleme tekrarlanabilir.
+
+## v127 · G02 açık · İşaretli kiriş katkısı
+
+development ad98bc39f95e464ac04a70925140e3a41673f212. Yerel v126 üzerine çalışıldı. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a aktarım yapılmadı.
+1. gravity118 → supports121 → contributions124 → panel124 → focus125. Aynı sayısal biçimle global eksene göre işaretli katkı gösterilir. Kiriş uç momenti ve kuvvet kolu etkisinin toplamıdır. Yeni hesap yöntemi eklenmedi.
+2. Kalıp planında seçili kiriş veya mutlak katkısı en büyük kirişler için panelde kN·m değerleri gösterilir. Eksen değişince seçim otomatik sıralamaya döner.
+3. Kiriş üstü etiketler ekran içinde konumlandırılır. Çakışmada yer bulunamazsa değer panelden okunur. Sonraki kabul hedefi üst üste gelen kirişlerde etiket ve bağlantı çizgilerinin fiziksel iPhone ve iPad'de incelenmesi.
+Yerel değişiklikler base68.js, tags127-test.js, signed127-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER.md, G01 ve SHA256SUMS. Fiziksel cihaz ve bağımsız mühendis onayı yok. Tasarım ve rapor kilitleri korunuyor.
+tags127 (Node), signed127, focus125, preview125, identity125, contributions124, rank124 ve route126 (Chromium) geçti. R2 iki kat G/G+Q üç eksende 12 geçişte tabloda ve çizimde gösterilen katkılarda biçimlendirme sonrası fark sıfır. Diğer testler çalıştırılmadı. Tekrarlı derleme aynı SHA256 değerini verdi.
+
+## v128 · G02 açık · Kalıp planında kiriş seçimi
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v127 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. layout128 etiket ve bağlantı çizgisinin kapladığı alanı ayırır. Yakın kirişler ve ekran sınırları Node ile sınandı.
+2. gravity118 → supports121 → contributions124 → panel124 → focus125. İşaretli kN·m etiketi kirişin izdüşümüne bir çizgi ve noktayla bağlanır. Yer yoksa panel kullanılır. Hesap yöntemi değişmedi.
+3. Kalıp planında Kiriş katkısı listesinden tek kiriş seçilebilir. Sonuca dön seçimi korur. Eksen değişince en büyük mutlak katkılar yüklenir.
+Yerel farklar base68.js, layout128-test.js, tablet128-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER.md, G01 ve SHA256SUMS. Fiziksel cihazlar ve bağımsız normatif kabul sınanmadı. Tasarım ve rapor kilitleri korunuyor. Sonraki adım seçilen kirişte uç momenti ve kuvvet kolu katkısının toplamını plan panelinde tabloyla eşleştirmek.
+Node layout128 ve tags127, Chromium tablet128, signed127, route126, focus125, preview125 ve identity125 geçti. R2 iki kat G/G+Q üç eksende tabletin 12 seçiminde kimlik ve dönüş farkı sıfır. Diğer testler çalıştırılmadı. Tekrarlı derleme aynı SHA256 değerini verdi.
+
+## v129 · G02 açık · Kiriş momentinin bileşenleri
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v128 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a aktarım yapılmadı.
+1. Aktif model → gravity118 → supports121 → contributions124 → panel124 → focus125. parts129 mevcut çözümdeki uç momenti ile kuvvet kolu etkisini toplama karşı denetler. Tolerans 1e-9 × max(1, mutlak bileşenler, mutlak toplam) kN·m. Uyuşmayan etiket gösterilmez. Yeni çözüm yöntemi yok.
+2. Kalıp planında seçilen kiriş için işaretli iki bileşen ve toplam kN·m gösterilir. Değerler ayrı yuvarlanır.
+3. Plan etiketi seçimi toplam, uç momenti ve kuvvet kolu etkisi arasında geçiş sağlar. Otomatik kiriş sıralaması toplam katkıya göre kalır.
+Yerel değişiklikler base68.js, parts129-test.js, breakdown129-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, devir, açık konular, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız normatif doğrulama yapılmadı. Tasarım ve rapor kilitleri korunuyor. Sıradaki kabul hedefi seçili kirişin kuvvet kolu etkisini global r × F bileşenleriyle açıklamak ve bağımsız sayısal örnekle doğrulamak.
+Node parts129, layout128, tags127 ve Chromium breakdown129, signed127, focus125, preview125, identity125, contributions124, rank124 geçti. R2 iki kat G/G+Q üç eksen 12 seçimde 36 etiket eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v130 · G02 açık · Global kuvvet kolu hesabı
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v129 korundu. Yerel Git geçmişi ve ayrı manifesto bulunmadı. GitHub'a yazılmadı.
+1. Aktif model → gravity118 → supports121 → transfer122 → rank124 → focus125. Her uçta global r = uç konumu − kolon üst referansı (m), F (kN). cross130 seçilen eksendeki r × F terimlerini mevcut kN·m toplamıyla kontrol eder. Tolerans 1e-9 × max(1, iki toplamın mutlak değerleri). Tutarsız etiket gösterilmez.
+2. NumPy cross ile iki sentetik örnek, ters yük, üç eksen ve çoklu uç kontrolü 1e-10 mutlak ve bağıl toleransta geçti. Bu denetim çözüm modelini bağımsız doğrulamaz.
+3. Kalıp planında kiriş → Kuvvet kolu hesabı. Her uçta iki çarpım ve işaretli fark gösterilir. Mevcut statik dönüşüm açıklanır. Yeni yönetmelik kabulü yok.
+Yerel farklar base68.js, cross130-test.js, numeric130-test.py, trace130-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER.md, G01 ve SHA256SUMS. Fiziksel cihaz ve bağımsız mühendis onayı yok. Tasarım ve rapor kilitleri korunuyor. Sonraki kabul hedefi kat ve eleman kimliğiyle seçili bağlantı hesabının inceleme raporunda gösterilmesi ve girdi değişince kaldırılması.
+Node cross130, parts129, tags127, layout128 ve Chromium trace130, signed127, numeric130, contributions124, focus125, arm122 geçti. R2 iki kat G/G+Q üç eksen 12 seçimde açılır ayrıntı toplam farkı sıfır. Tablet denemesinden sonra kaydırma sınırı eklendi ve telefon görünümünde sınandı. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v131 · G02 açık · Bağlantı inceleme raporu
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v130 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. Aktif model → gravity118 → supports121 → transfer122 → rank124 → panel124 → connection131. Seçilen kirişler, kat adı ve model sırası, kolon ve kiriş kimlikleri, G veya G+Q, global eksen ve referans birlikte kaydedilir. Her uç için r (m), F (kN), r × F ve momentler (kN·m) gösterilir. parts129 ve cross130 önceki 1e-9 ölçekli toplam kontrolünü uygular.
+2. Kirişlerin moment katkıları → Planda vurgula → Bağlantı inceleme raporu. Seçim değişince önceki görünüm kaldırılır. İnceleme bir yük durumuyla sınırlıdır. Yönetici birleşim ve kesin uygunluk raporu kapsam dışıdır.
+3. TXT indirilmeden hemen önce kimlik ve güncellik yeniden denetlenir. İndirilen kopya sabittir. Model değişirse eski dosya kendiliğinden güncellenmez.
+Yerel farklar base68.js, connection131-test.py, review131-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz, bağımsız mühendis onayı ve normatif doğrulama yapılmadı. Tasarım kilitleri korunuyor. Sonraki adım aynı bağlantı için G ve G+Q katkılarını ayrı satırlarda karşılaştırmak ve iki çözümün model kimliğini doğrulamak.
+Node cross130, parts129 ve Chromium review131, connection131, trace130, numeric130, preview125, contributions124 geçti. 12 seçim ve iki TXT indirmesinde metin farkı sıfır. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v132 · G02 açık · Aynı bağlantıda G ve G+Q
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v131 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. delta132 işaretli uç momenti, kuvvet kolu etkisi ve toplam farkını (G+Q) − G olarak hesaplar. Karşıt işaret, geçersiz veri ve farklı kimlik testleri geçti.
+2. Aktif model → panel118 → gravity118 → supports121 → contributions124 → pair132. Aynı etkin kesit modeliyle ikinci çözüm ilk karşılaştırma isteğinde alınır. Kat, kolon, referans, kiriş, uç konumları ve global eksen eşleştirilir. R1 ve R2 modellerinde 72 satır iki yönden karşılaştırıldı. Mutlak tolerans 1e-9 kN·m, bağıl 1e-10.
+3. Kirişlerin moment katkıları → Planda vurgula → G ve G+Q karşılaştır → Raporu indir (.txt). Fark yuvarlama öncesi alınır. Bağımsız Q çözümü veya yönetici tasarım birleşimi olarak kullanılmaz.
+Yerel farklar base68.js, delta132-test.js, pair132-test.py, compare132-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz, normatif doğrulama ve bağımsız mühendis onayı açık. Tasarım kilitleri korundu. Sonraki kabul hedefi iki yükte temel temas durumlarını karşılaştırıp değişen mesnetleri raporda ayırmak.
+Node delta132, cross130, parts129 ve Chromium compare132, review131, pair132, connection131, preview125, contributions124, gravity118 geçti. 12 seçimde karşılaştırma satırları ve iki TXT eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v133 · G02 açık · Temel–zemin teması
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v132 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. contact133 her yay için eşsiz düşey serbestlik, rijitlik, temel kimliği, alan ve koordinat eşleşmesini arar. Mevcut tek yönlü yay çözümünde aşağı yer değiştirme d > 0 ise basınç, aksi halde açık. Tepki k × max(0,d) kN. Tolerans 1e-9 × max(1, beklenen tepki).
+2. Aktif model → panel118 → gravity118 → foundation133. Aynı etkin kesit modeli için iki ayrı düşey çözümün sonuçları kullanılır. İkinci çözüm kiriş karşılaştırmasıyla paylaşılır. R1/R2 standart yükte 85’er yay, değişen temas yok. Tek kenar kirişinde 500 kN/m sentetik hareketli yük yalnız açılma testi içindir.
+3. Düşey kuvvetleri hesapla → Temel teması · G ve G+Q. TXT dosyasında açılan, basınca geçen, aynı durumda kalan yaylar, koordinatlar, mm ve kN değerleri yer alır.
+Yerel farklar base68.js, contact133-test.js, soil133-test.py, edge133-test.py, report133-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz, taşıma gücü, normatif doğrulama ve mühendis onayı açık. Tasarım kilitleri korunuyor. Sonraki kabul hedefi temas değişimlerinin planda yay koordinatlarıyla eşleştirilmesi.
+Node contact133, delta132 ve Chromium edge133, report133, soil133, compare132, pair132, gravity118 geçti. Kenar yükünde 85 yayın 39 tanesi açıldı. İki sırada aynı sonuç, iki TXT dosyasında metin farkı sıfır. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v134 · G02 açık · Temel temas planı
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v133 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. Aktif model → gravity118 → foundation133 → map134. Radye sınırı cm’den metreye çevrilir. Yay X/Y koordinatları metre, iki eksen aynı ölçekte ve +Y yukarı doğru çizilir.
+2. Temel teması · G ve G+Q ekranında açılan, basınca geçen, basınçta kalan ve açık kalan yaylar ayrı renk ve sayılarla gösterilir. R1 yüksek yük örneğinde 39 açılan yay kimliği eşleşti.
+3. Noktaya dokunma, düşey serbestlik listesinden seçim ve değişenleri süzme. Deplasman mm, tepki ve fark kN. TXT sayısal rapordur. Yeni hesap veya taşıma gücü kabulü eklenmedi.
+Yerel farklar base68.js, map134-test.js, dots134-test.py, touch134-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız normatif onay açık. Tasarım kilitleri korunuyor. Sonraki kabul hedefi G ve G+Q temas basınçlarını kPa cinsinden aynı ölçekte göstermek ve tepki/alan oranıyla doğrulamak.
+Node map134, contact133 ve Chromium touch134, dots134, report133, edge133, soil133, compare132 geçti. 85 düğüm, 39 değişen ve boş filtre kontrol edildi. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v135 · G02 açık · Temel taban basınçları
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v134 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. Aktif model → gravity118 → foundation133 → pressure135. Yay tepkisi (kN) / temsil alanı (m²) ile çözüm basıncı (kPa) karşılaştırılır. Tolerans 1e-9 × max(1, hesaplanan basınç). Alan, temas durumu veya basınç tutarsızsa gösterim engellenir.
+2. Düşey kuvvetleri hesapla → Temel teması · G ve G+Q → Temel görünümü. Düğüm basınçları iki durumda da aynı beş renk aralığında gösterilir. Gri sıfırdır. Ölçek tüm yayların iki çözümdeki ortak maksimumuna dayanır. R1 yüksek yükte 170 değer eşleşti, 39 açık yayda sıfır. Sürekli alan interpolasyonu ve taşıma gücü kontrolü yok.
+3. TXT raporunda yay alanı, iki basınç ve en yüksek değerler. Rapor yuvarlama kontrolü NumPy ile 3e-6 bağıl ve 1e-9 mutlak toleransta.
+Yerel farklar base68.js, pressure135-test.js, heat135-test.py, export135-test.py, dots134-test.py düğüm seçicisi, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız normatif onay açık. Tasarım kilitleri korunuyor. Sonraki kabul hedefi her yükte en yüksek basınçlı düğümleri ve eşit değerleri plan üzerinde seçebilmek.
+Node pressure135, map134, contact133 ve Chromium export135, heat135, dots134, touch134, report133, edge133, soil133 geçti. İki indirme ve 85 satır kontrol edildi. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v136 · G02 açık · En yüksek temel basıncı
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v135 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. Aktif model → gravity118 → foundation133 → pressure135 → peak136. Her yükün pozitif maksimumu tüm yaylardan yuvarlama öncesi bulunur. Gösterim için bağıl eşitlik toleransı 1e-9. Tümü sıfırsa nokta vurgulanmaz.
+2. Temel teması · G ve G+Q → Temel görünümü → G veya G+Q basıncı. Sarı kareler maksimum noktaları belirtir. Maksimuma git veya Sonraki maksimum ile seçilir. Yalnız değişenler filtresi değeri yeniden hesaplamaz, gizlenen maksimum sayısını belirtir.
+3. TXT raporunda her yük için temel kimliği, düşey serbestlik, X/Y (m) ve kPa listesi yer alır. Yeni tasarım yöntemi yok.
+Yerel değişiklikler base68.js, peak136-test.js, jump136-test.py, ties136-test.py, report136-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız mühendis onayı açık. Taşıma gücü doğrulanmadı. Tasarım kilitleri korunuyor. Sonraki kabul hedefi her yükte toplam temas alanı ve bileşke tepkiyi yay toplamlarıyla denetlemek.
+Node peak136, map134, pressure135, contact133 ve Chromium ties136, report136, jump136, export135, heat135, dots134, touch134, report133 geçti. Üç eşit nokta, sıfır basınç, iki yükte rapor ve plan kimlikleri eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v137 · G02 açık · Temas alanı ve düşey denge
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v136 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. balance137 doğrulanmış yayların temsil alanlarını, basınçtaki alanı ve düşey tepkiyi toplar. X/Y koordinatları tepki ağırlıklı ortalamadır. Sıfır tepkide konum tanımsızdır. Analitik örnekte 3/8 m², 40 kN ve (3, −2) m doğrulandı. Hatalı denge ve farklı çözücü toplamı reddedildi.
+2. Aktif model → gravity118 → foundation133 → balance137. +Z yukarı, ΣFz = yük + yay tepkileri + kısıt tepkileri. Kalıntı ve yay toplamı ile çözücü arasındaki fark için tolerans 1e-6 × max(1, |yük|, tepki, |kısıt|) kN. R1, R2 ve yüksek kenar yükünde altı çözüm. NumPy basınç × alan ve merkez karşılaştırması 1e-9 mutlak ve 1e-10 bağıl toleransta geçti. En büyük mutlak kalıntı 6,24e-11 kN, yay farkı sıfır.
+3. Temel teması · G ve G+Q ekranında ve TXT raporunda tüm yaylara ait alan, bileşke, denge ve tolerans yer alır. Temas alanı ağ yaklaşımıdır. Yeni yönetmelik kabulü veya taşıma gücü onayı yok.
+Yerel değişiklikler base68.js, balance137-test.js, result137-test.py, report137-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız mühendis onayı açık. Tasarım kilitleri korunuyor. Sonraki kabul hedefi G ve G+Q bileşke konumlarını temel planına işlemek ve koordinatları raporla karşılaştırmak.
+Node balance137, pressure135, contact133, peak136 ve Chromium report137, result137, report136, touch134, edge133, soil133, gravity118 geçti. İki TXT özeti ekranla eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v138 · G02 açık · Bileşke konumları
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v137 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. Aktif model → gravity118 → foundation133 → balance137 → map134 → centers138. Tüm yayların düşey tepki bileşkeleri çizilir. Sıfır tepki, geçersiz koordinat veya denge hatasında ilgili simge gizlenir.
+2. Temel teması · G ve G+Q ekranında beyaz baklava G, pembe artı G+Q. Simgeler bağımsız açılıp kapatılır. R1, R2 ve kısmi temasta altı konum NumPy basınç × alan ağırlıklı ortalamasıyla 1e-8 SVG birimi içinde eşleşti.
+3. G+Q konumundan G konumu çıkarılır. Plan ve TXT raporunda işaretli ΔX, ΔY ve düzlemdeki uzaklık metre olarak gösterilir. Bu değerler yükler arasındaki bileşke konum farkıdır, zemin deplasmanı hesabı değildir.
+Yerel farklar base68.js, centers138-test.js, mobile138-test.py, plot138-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz, taşıma gücü ve bağımsız normatif onay açık. Tasarım kilitleri korunuyor. Sonraki hedef radye alan merkezine göre bileşke dışmerkezliklerini bağımsız geometrik örneklerle sınamak.
+İlk tarayıcı testi başlatma denemesi otomatik inceleme kullanım sınırına takıldı. Yeniden çalıştırılan Chromium mobile138, plot138, report137, report136, touch134, result137 ve Node centers138, balance137, map134 geçti. 3 ve −4 m fark için uzaklık 5 m. İki TXT özeti ekranla eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v139 · G02 açık · Radye alan merkezine göre dışmerkezlik
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v138 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. area139 doğrulanmış radye sınırında işaretli üçgen alanlarıyla geometrik merkez hesaplar. Dikdörtgen ve L kesit, ters sıra ve ötelenmiş koordinatlarda analitik kontrol 1e-9 içinde geçti.
+2. Aktif model → gravity118 → foundation133 → balance137 → ecc139. Tek boşluksuz radyede yay alanı ve geometrik alan farkı 1e-6 × max(1, alan) m² ile sınırlıdır. Pozitif dengeli tepkide ex = Xr − Xc, ey = Yr − Yc, e = hypot(ex,ey). Altı çözüm NumPy alan ve basınç ağırlıklı merkezlerle 1e-8 m içinde eşleşti. Kısmi temasta G+Q için ey yaklaşık −1,54565 m. Analitik (−3,4) m için e = 5 m.
+3. Temel teması · G ve G+Q → açık mavi halka ve kesikli bağlantılar. Plan ve TXT ortak dışmerkezlik özeti kullanır. Geometrik alan merkezi kullanılır. Kütle merkezi ve taşıma gücü kabulü kapsam dışıdır.
+Yerel farklar base68.js, area139-test.js, ecc139-test.py, mobile139-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve normatif onay yok. Tasarım kilitleri korunuyor. Sonraki hedef radye merkezine göre momentlerin doğrudan yay toplamlarıyla karşılaştırılması.
+Node area139, centers138, balance137, map134 ve Chromium mobile139, ecc139, plot138, report137, report136, touch134, result137 geçti. İki TXT özeti ekranla eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v140 · G02 açık · Radye merkezinde moment dengesi
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v139 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. mom140 düşey zemin tepkisinin Mx = ey × R ve My = −ex × R değerlerini tek tek yayların işaretli moment toplamlarıyla karşılaştırır. Tolerans 1e-9 × (1 + mutlak yay momentleri toplamı) kN·m. İşaret, öteleme ve hatalı bileşke testleri geçti.
+2. Aktif model → gravity118 → foundation133 → audit140 → summary137 → describe140. Yük, tüm yay ve kısıt momentleri M − r × F ile radye alan merkezine, yay düğümü kotuna taşınır. Her eksende genel tolerans 1e-6 × max(1, mutlak moment terimleri) kN·m. R1/R2 ve kısmi temasta altı çözüm NumPy çapraz çarpımına göre 1e-8 mutlak ve 1e-10 bağıl toleransta geçti. Yüksek kenar yükünde Mx −4000 kN·m. En büyük genel kalıntı yaklaşık 1,03e-9 kN·m.
+3. Temel teması · G ve G+Q ekranı ve iki TXT indirmesi eşleşti. Node mom140, area139, centers138, balance137 ve Chromium report140, audit140, mobile139, plot138, result137, gravity118 geçti. Kesintiden önce başlatılan testlerin çıkışları doğrulandı. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+Yerel farklar base68.js, mom140-test.js, audit140-test.py, report140-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız normatif onay açık. Denge kontrolü taşıma gücü kabulü sağlamaz. Tasarım kilitleri korunuyor. Sonraki hedef G ve G+Q moment farklarını iki bağımsız yük çözümünden karşılaştırıp temas değişimlerini aynı tabloda göstermek.
+
+## v141 · G02 açık · Temas gruplarına göre moment farkları
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 kontrol edildi. Yerel v140 üzerinden devam edildi. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. group141 dört temas durumunu eşleşmiş yaylardan hesaplar. Eksik veya tutarsız eşleşmede karşılaştırmayı durdurur.
+2. compare141 ortak radye merkezi ve dengeyi denetler. Üç sentetik durumda NumPy basınç integrali ve çapraz çarpım geçti (atol 1e-8, rtol 1e-10). Grup toplamı sapması <1e-12. R1 kenar yükünde 39/85 yay açıldı, ΔA −9,50 m², ΔMx −4000 kN·m.
+3. Aktif model → gravity118 → foundation133 → summary137 → describe141 ekran ve soilReport133 TXT. İlk testte R2 yerine R1 beklentisi kullanıldı. R2 için 92,360 kN ile tekrar geçti. Her iki yük seçiminde TXT ekranla aynı.
+Yerel farklar base68.js, group141-test.js, diff141-test.py, report141-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız normatif onay açık. Denge kontrolü taşıma gücü kabulü sağlamaz. Tasarım kilitleri korunuyor. Sonraki hedef gruptan yayları planda seçmek ve seçilen yay sayısını, tepki ve moment toplamlarını raporla eşleştirmek.
+Node group141, mom140, area139, balance137 ve Chromium diff141, report141 (düzeltilmiş), report140, audit140, mobile139, report136, edge133 geçti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v142 · G02 açık · Temel planında grup seçimi
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 doğrulandı. Yerel v141 temel alındı, Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. filter142 aynı durum kodlarını kullanarak tüm, değişen ve dört ayrı temas grubunu ayırıyor.
+2. gravity118 → foundation133 → soilMap134 içinde seçim noktaları, tepe işaretlerini ve düğüm listesini birlikte süzüyor.
+3. subtotal142 görünür yaylardan ortak merkeze göre ΔA, ΔR, ΔMx ve ΔMy topluyor. describe141 TXT ile 0,001 gösterim hassasiyetinde eşleşme denetlendi. Boş grup veri yok olarak ayrılıyor. TXT tüm grupları koruyor.
+Yerel farklar base68.js, filter142-test.js, map142-test.py, minicad/index.html, AGENTS sürümü, README, ana plan, devir, açık konular, sürüm kaydı, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Bağımsız mühendis ve normatif kabul açık, kesin tasarım kilitli. Sonraki hedef seçilen yayların kimliklerini ve toplamlarını ayrı dışa aktarmak, boş ve eski sonuçları engellemek.
+Node filter142, group141, mom140 ve Chromium map142, diff141, report141, touch134, mobile139 geçti. Üç sentetik senaryoda sayım farkı sıfır. NumPy kıyası atol 1e-8, rtol 1e-10 geçti. İki derlemenin SHA256 değeri aynı.
+
+## v143 · G02 açık · Temel temas grubu TXT
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 doğrulandı. Yerel v142 üzerinden ilerledi. Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. rows143 her görünür yay için düşey serbestliği ve durumunu doğrular. group141 ile ΔA, ΔR, ΔMx, ΔMy hesaplar. Dört durum ve boş liste sınandı.
+2. Aktif model → gravity118 → foundation133 → soilMap134 → selection143. G ve G+Q için radye, merkez, yay kimlikleri, koordinatlar, tepkiler, işaretli farklar ve subtotal142 özeti ayrı TXT içinde. Tam rapor değişmedi. Üç sentetik durumda görünen kimliklerle fark sıfır. Basınç × alan ve moment kolları ile karşılaştırma atol 1e-8, rtol 1e-10.
+3. Boş seçim, tutarsız filtre, denge hatası ve değişmiş model için indirme engeli. Testte model değişimi sonrası indirme sayacı denetlendi.
+Yerel farklar base68.js, rows143-test.js, export143-test.py, minicad/index.html, AGENTS işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis kabulü açık, kesin tasarım kilitli. Sonraki hedef etkin kesit düşey yük incelemesinde eleman seçimiyle iki yük halinin aynı uçtaki kuvvetlerini raporla eşleştirmek.
+Node rows143, group141, filter142 ve Chromium export143, map142, report141, touch134, diff141 geçti. İlk export143 geçersizleştirme denemesinde sayaç sonraki senaryoya sızdı ve zaman aşımı oldu. Testte click geri yüklenerek üç senaryo yeniden geçti. İki derleme SHA256 eşit.
+
+## v144 · G02 açık · Çubuk uç kuvvetleri
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 doğrulandı. Yerel v143 temel alındı. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. ends144 yerel eksenleri, uçları ve sonlu değerleri doğrular. Başlangıçta eksi, bitişte artı işaretle iki uçta altışar bileşen. Sentetik işaret ve hata testleri geçti.
+2. Aktif model → gravity118 → foundation133 → pair144. R1 ve R2 için 24 çubukta iki yük sırası eşit. NumPy ham uç kuvvetlerinden dönüşüm kıyası atol 1e-8 ve rtol 1e-10 geçti. İlk testte tarayıcı kapanışındaki ad çakışması düzeltildi ve tekrar geçti. Bu karşılaştırma çözücünün bağımsız mühendislik doğrulaması değildir.
+3. Eleman ayrıntısı → review131 → report144. Kat, eleman, çubuk, düğüm, konum, yerel eksen, G, G+Q ve işaretli fark ekran ve TXT üzerinde. Bağımsız Q çözümü veya tasarım zarfı çıkarılmaz.
+Yerel farklar base68.js, ends144-test.js, pair144-test.py, report144-test.py, minicad/index.html, AGENTS sürümü, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis kabulü açık, kesin tasarım kilitli. Sonraki hedef seçili çubuğun başlangıç ve bitişini planda işaretlemek ve bölünmüş kirişlerde düğüm kimliklerini doğrulamak.
+Node ends144 ve Chromium pair144, report144, compare132, report141, export143 geçti. TXT ile ekran birebir eşleşti. Dört ondalık gösterimde fark sapması <0,00016. Tekrarlı derleme SHA256 eşit.

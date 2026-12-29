@@ -1,3 +1,6 @@
+> **Güncel sürüm [MiniCad-v144](MiniCad-v144/) · [Uygulama](MiniCad-v144/minicad/index.html) · [Devir](MiniCad-v144/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v144/plan/G01.md)**
+> G02 açık. Etkin kesit uç kuvvetleri ve radye temas karşılaştırmaları ön inceleme içindir. Kesin tasarım kilitli. Aşağıdaki eski sürüm işaretçileri tarihsel kayıttır.
+
 # Devir ve kaldığımız nokta — 15.12.2026
 **Aktif kaynak:** `v69j-vertical-review/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
 
@@ -904,3 +907,10 @@ Kritik sonuçlar, katlar ve yük durumları için incelemeler, modal rapor ve ka
 
 ## Hesaplar arası devir · Madde 1
 Kullanıcı kararıyla hesaplar arasında yöntem farkını önlemek için ortak yönerge kök AGENTS.md içinde toplandı. Taban c44cc23817b2ab2aaa700fd9d20d1fb6de5a3cf3. Uygulama v116. BA07 açık. Son kanıt effective116-test.py ile R1 ve R2 için aynı matrislerde bağımsız özdeğer çözümü. Sıradaki iş etkin rijitlikle eleman kuvvetlerinin geri hesabı. Bağımsız örnekte uç kuvvetlerini ve kesit dengesini önceden belirlenen toleransla doğrula. Brüt ve etkin sonuçları karıştırma. Tasarım kilidi sürüyor.
+
+
+## MiniCad v144 · G02
+
+[Bu belgenin güncel sürümü](MiniCad-v144/MiniCad_MASTER_DEVIR.md) · [Ortak yönerge](AGENTS.md) · [Bütünlük](MiniCad-v144/SHA256SUMS)
+
+G ve G+Q için iki modelde 24 çubuk sınandı. Sonraki adım çubuk uçlarını kalıp planında doğrulamak. Taban ad98bc39f95e464ac04a70925140e3a41673f212.

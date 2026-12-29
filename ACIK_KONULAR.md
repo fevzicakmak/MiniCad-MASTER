@@ -1,3 +1,6 @@
+> **Güncel sürüm [MiniCad-v144](MiniCad-v144/) · [Uygulama](MiniCad-v144/minicad/index.html) · [Devir](MiniCad-v144/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v144/plan/G01.md)**
+> G02 açık. Etkin kesit uç kuvvetleri ve radye temas karşılaştırmaları ön inceleme içindir. Kesin tasarım kilitli. Aşağıdaki eski sürüm işaretçileri tarihsel kayıttır.
+
 # Açık konular — v0.69j-topology
 - Deneysel modal kat kesmesi ve dört ortalama hesaplandı. Normatif ortalama, fiziksel kat aidiyeti, mod yeterliliği, ağırlık eşleştirmesi ve TBDY 4.9.2 kesin kaynak teyidi açık.
 - A1/B2 referans statik tanısı ve dışmerkezlik tekrar çözümü mevcut; B3 topoloji ve mesnet türü, A2/A3/B1 beyanlı ön kontrol var; model alanı/bağlantısı, kaydırılmamış modal periyot/özel Ct/kütle/yöntem doğrulaması ve modal ölçek aktarımı açık.
@@ -976,3 +979,10 @@ Azaltılmış spektrumu hesapla → G + Q ve yatay deprem → Parça → Bileşe
 Kritik sonuçlar, katlar ve yük durumları için incelemeler, modal rapor ve kat kütlesi karşılaştırmaları, perdesiz çerçevelerde brüt ve etkin kesit periyotları eklendi. v116 için 41 test dosyası geçti, 26 dosya çalıştırılmadı. Etkin kesitle kuvvet geri hesabı, bağımsız model doğrulaması ve tasarım kabulü açık.
 
 [Uygulama](MiniCad-v116/minicad/index.html) · [Kaynaklar](MiniCad-v116/README.md) · [Ayrıntılar](MiniCad-v116/ACIK_KONULAR.md) · [Test kayıtları](MiniCad-v116/plan/G01.md)
+
+
+## MiniCad v144 · G02
+
+[Bu belgenin güncel sürümü](MiniCad-v144/ACIK_KONULAR.md) · [Ortak yönerge](AGENTS.md) · [Bütünlük](MiniCad-v144/SHA256SUMS)
+
+G ve G+Q için iki modelde 24 çubuk sınandı. Sonraki adım çubuk uçlarını kalıp planında doğrulamak. Taban ad98bc39f95e464ac04a70925140e3a41673f212.
