@@ -1,5 +1,5 @@
-> **Güncel sürüm [MiniCad-v146](MiniCad-v146/) · [Uygulama](MiniCad-v146/minicad/index.html) · [Devir](MiniCad-v146/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v146/plan/G01.md)**
-> G02 açık. Kalıp planında çubuk uçlarına ait yerel kuvvet ve momentler ön inceleme içindir. Kesin tasarım kilitli.
+> **Güncel sürüm [MiniCad-v159](MiniCad-v159/) · [Uygulama](MiniCad-v159/minicad/index.html) · [Devir](MiniCad-v159/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v159/plan/G01.md)**
+> G02 açık. Kat uç değerleri, kritik kesitlerin planda incelenmesi ve TXT raporları ön inceleme içindir. Kesin tasarım kilitli.
 
 > **DUR · MiniCad-MASTER’a başka hesap veya ajanla devam ediyorsan önce [Madde 1 ve ortak geliştirme yönergesini](https://github.com/fevzicakmak/MiniCad-MASTER/blob/development/AGENTS.md) oku.** Uzak development başını, aktif sürümü, açık plan işini ve son testi doğrula. İlk mesajında bunları ve sıradaki adımı bildir. İnternetsiz çalışmada paket içindeki AGENTS.md dosyasını oku ve güncelliğin doğrulanamadığını belirt.
 
@@ -569,3 +569,17 @@ G ve G+Q için iki modelde 24 çubuk sınandı. Sonraki adım çubuk uçlarını
 [Güncel belge](MiniCad-v146/README.md) · [Bütünlük](MiniCad-v146/SHA256SUMS)
 
 A ve B uçları için 144 değer raporla eşleşti. Sonraki hedef kiriş kritik kesitlerinin planda gösterimi. Taban 104c491fad942aa3bea185d5482678217cb295b6.
+
+## MiniCad v159 · G02
+
+[Güncel belge](MiniCad-v159/README.md) · [Bütünlük](MiniCad-v159/SHA256SUMS)
+
+## v159 · G02 açık · Kat uç değerinden plandaki kesite geçiş
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v158 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. source159 önceki tablo kaynağını korur. Kat özetinde eleman ve satır metni uyuşmazsa kesit aktarımını reddeder.
+2. Aktif model → gravity118 → foundation133 → panel156 → limits158 → focus145. Mevcut kart geçişi korundu. G ve G+Q için ayrı plan düğmeleri eklendi.
+3. panel154 → export155 → report149. Sonuca dönüşte ilgili plan düğmesine odaklanılır.
+
+Yerel farklar base68.js, source159-test.js, plan159-test.py, export159-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz, bağımsız çözüm ve diğer testler çalıştırılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef plan görünümünden çıkmadan aynı kesitte G ve G+Q farkını incelemek ve tüm altı bileşeni kesit raporuyla karşılaştırmak.
+Node source159, limits158, sections157, floors156, rows152, row153 ve Chromium plan159, export159, panel158, report158, touch153 geçti. 8 geçiş ve kesit TXT karşılaştırması eşleşti. download155 paralel koşuda Vy etiketini okuyamadı, tek başına geçti. Aralıklı görünürlük sorununun nedeni kesinleşmedi.
