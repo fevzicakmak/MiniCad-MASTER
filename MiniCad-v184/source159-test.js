@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const src=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const source=vm.runInNewContext(src.slice(src.indexOf('function source159('))+';source159',{line158:p=>p.text,row153:p=>p});
+const p={f:{element:'K1'},text:'Mz min',cells:['Mz']};
+const host={dataset:{limit158:'K1'},textContent:p.text};
+assert.equal(source(host,p),p.cells);
+assert.equal(source({cells:[{textContent:'Vy'}]},p)[0],'Vy');
+assert.throws(()=>source({...host,textContent:'Mz max'},p));
+assert.throws(()=>source({...host,dataset:{limit158:'K2'}},p));

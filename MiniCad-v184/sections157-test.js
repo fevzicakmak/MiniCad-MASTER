@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const src=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const sections=vm.runInNewContext(src.slice(src.indexOf('function sections157('))+';sections157');
+const a={element:1,id:1},b={element:1,id:2},c={element:2,id:3};
+const group={beams:[{element:1,parts:[a,b]},{element:2,parts:[c]}]};
+const summary=f=>({text:String(f.element),rows:Array(16).fill({f})});
+assert.equal(sections(group,summary).join(','),'1,2');
+assert.throws(()=>sections(group,()=>summary(c)),/eşleşmedi/);
+assert.throws(()=>sections(group,()=>({rows:[]})),/eşleşmedi/);
+group.beams[1].parts=[];
+assert.throws(()=>sections(group,summary),/eksik/);

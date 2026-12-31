@@ -1542,3 +1542,41 @@ Yerel farklar base68.js, target180-test.js, mobile180-test.py, stale180-test.py,
 Node target180, resolve165, parts179, levels178, mass177, pair176, center175 ve Chromium stale180, mobile180, mobile179, report179, plan165, stale165 geçti. Diğer testler çalıştırılmadı.
 
 Kullanıcı onaylı v180 aktarımı · development tabanı e8359662771fe71701922ce855545d6a1af87364. Etkin klasör MiniCad-v180. G02 ve BA07 açık. Sonraki ürün önceliği tek işlemle statik ön inceleme.
+
+## v181 · G02 açık · Tek işlemle statik ön inceleme
+
+development başlangıcı e8359662771fe71701922ce855545d6a1af87364. Onaylı v180 aktarımı 7accc2ce642c13088d2a7ba492153b5d781776f2 doğrulandı. v168 korundu. Yerelde Git geçmişi ve ayrı manifesto yok. v181 yalnız yerelde.
+1. Doğrulanmış form → modal84 etkin kesit → gravity118 G+Q → foundation133 G → denge, moment ve kütle → soilReport133. R1/R2 iki durum geçti. Yöntem ve toleranslar değişmedi.
+2. Tek dokunuşla iki düşey çözüm, temel teması ve kütle özeti. R2 85 yay, TXT ve ekrandaki metin aynı.
+3. Model değişince sonuç ve indirme kaldırılır. Modal çözüm, deprem ve betonarme kapsam dışı. Fiziksel cihaz ve bağımsız mühendislik doğrulaması yapılmadı. Tasarım kilitli.
+Yerel farklar base68.js, static181-test.py, batch181-test.py, stale181-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef otomatik ön incelemede hatalı aşamayı ve kaynağını göstermek, eksik girişte çözüm başlatmamak.
+Node target180, resolve165, parts179, levels178, mass177, pair176, center175 ve Chromium stale181, batch181, static181, mobile180, stale180, report179 geçti. Diğer testler çalıştırılmadı.
+
+## v182 · G02 açık · Otomatik ön inceleme hata takibi
+
+development 7accc2ce642c13088d2a7ba492153b5d781776f2 doğrulandı. Uzak v180. Yerel v181 SHA256 geçti. Yerelde Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. Form → issues77 ve kullanıcı onayı. Veri kaynağı, E, eleman G ve onay eksik olduğunda dört odak hedefi ve sıfır modal84 çağrısı.
+2. static181 → modal84 → gravity118 → foundation133 → denge → kütle → soilReport133. Yapay G+Q denge ve kütle hatalarında rapor çağrısı sıfır. Yöntem, katsayılar ve sayısal toleranslar değişmedi.
+3. status182 çözüm sonrasında tamamlanan, başarısız ve çalıştırılmayan adımları ayırır. G+Q çözümüne enjekte edilen hata ve yeniden deneme. Deprem ve betonarme kapsam dışı. Fiziksel cihaz ve bağımsız mühendis doğrulaması yapılmadı. Tasarım kilitli.
+Yerel farklar base68.js, steps182-test.js, inputs182-test.py, flow182-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef otomatik statik sonuçlardan kat ve eleman ayrıntısına ikinci çözüm olmadan ulaşmak ve model değişince kapatmak.
+Node steps182, target180, resolve165, parts179, levels178, mass177, pair176 ve Chromium flow182 (test düzeltmesi sonrası), inputs182, pre77, stale181, batch181, static181, mobile180, report179 geçti. Diğer testler çalıştırılmadı.
+
+## v183 · G02 açık · Otomatik statik sonuçların incelenmesi
+
+development 7accc2ce642c13088d2a7ba492153b5d781776f2 doğrulandı. Uzak v180. Yerel v182 SHA256 geçti. Yerelde Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. static181 → show181 → table171. R2 iki kat ve temel yükleri için G ve G+Q toplam iki gravity118 çağrısı.
+2. table163 → bind165 → openPlan145. Her gruptan ilk elemanın kimliği ve görünürlüğü, sonuç kartına odak dönüşü sınandı. Rapor ve plan incelemesinde ek çözüm sayısı sıfır.
+3. review131 ve show181 yalnız bağlı plan açıkken sonuçları korur. Model değişince vurgu, tablo ve indirme kaldırılır. Hesap yöntemi ve toleranslar değişmedi. Fiziksel cihaz, bağımsız mühendis doğrulaması ve normatif kabul açık. Tasarım kilitli.
+Yerel farklar base68.js, floor183-test.py, plan183-test.py, stale183-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef G ve G+Q çubuk uç kuvvetlerini otomatik sonuçta tekrar çözmeden göstermek ve mevcut tekil çözümle karşılaştırmak.
+Node steps182, target180, resolve165, parts179, levels178, mass177, pair176 ve Chromium stale183, plan183, floor183, flow182, inputs182, stale181, batch181, static181, mobile180 geçti. Diğer testler çalıştırılmadı.
+
+## v184 · G02 açık · Otomatik kiriş ve kolon uç kuvvetleri
+
+development 7accc2ce642c13088d2a7ba492153b5d781776f2 doğrulandı. Uzak v180. Yerel v183 SHA256 geçti. Yerelde Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. static181 → frames184 → foundation133.ends → pair144. R1 8, R2 16 çubukta 12 yerel bileşen G ve G+Q ayrı çalıştırmaları ile mutlak 1e−9 kN veya kN·m içinde. Aynı motor, bağımsız fiziksel doğrulama yok.
+2. panel184 yerel başlangıç ve bitiş tabloları. R2 iki gravity118 çağrısı, ek çözüm sıfır. Δ yalnız durum farkı. Tek başına Q veya tasarım zarfı kabul edilmez.
+3. report144 → otomatik TXT. Başlangıç işareti ters, bitiş aynı. Hesap yöntemi değişmedi. Fiziksel cihaz, bağımsız mühendis ve normatif kabul açık. Tasarım kilitli.
+Yerel farklar base68.js, steps182-test.js test modeli, forces184-test.py, table184-test.py, report184-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef otomatik uç tablosundan plan üzerindeki iki düğümü göstermek ve aynı karta ek çözüm olmadan dönmek.
+Node ends144, steps182, target180, resolve165, parts179, levels178, mass177 ve Chromium report184, forces184, table184, stale183, plan183, flow182, inputs182, stale181, static181 geçti. report184 ve table184 başlık seçicisi düzeltildikten sonra tekrarlandı. Diğer testler çalıştırılmadı.
+
+Kullanıcı onaylı v184 aktarımı · development tabanı 7accc2ce642c13088d2a7ba492153b5d781776f2. Etkin klasör MiniCad-v184. G02 açık, kesin tasarım kilitli. Derleme ve bütünlük yeniden doğrulandı.
