@@ -5,7 +5,7 @@
 
 ## 1. Başlangıç ve aynı anda çalışma
 
-- Özel depo `fevzicakmak/MiniCad-MASTER`. Uzak `development` başının tam SHA değerini kaydet. Kök README, MASTER_PLAN.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md, Son_Teknik_Surum_Kaydi.md, mevcut manifesto ve güncel sürümün test kayıtlarını karşılaştır. Yerel sürüm **MiniCad-v168/**. Etkin GitHub uygulama klasörü **MiniCad-v168/**. Yerel kaynak paketinde sürüm klasörü paket köküdür. Sürüm değiştiğinde bu işaretçiyi ve devir kaydını birlikte güncelle.
+- Özel depo `fevzicakmak/MiniCad-MASTER`. Uzak `development` başının tam SHA değerini kaydet. Kök README, MASTER_PLAN.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md, Son_Teknik_Surum_Kaydi.md, mevcut manifesto ve güncel sürümün test kayıtlarını karşılaştır. Yerel sürüm **MiniCad-v180/**. Etkin GitHub uygulama klasörü **MiniCad-v180/**. Yerel kaynak paketinde sürüm klasörü paket köküdür. Sürüm değiştiğinde bu işaretçiyi ve devir kaydını birlikte güncelle.
 - Yerel farkları, kaydedilmemiş işleri ve SHA256SUMS dosyasını kontrol et. Eski sürüm klasörleri, ZIP ve sohbet belleği tek başına güncellik kanıtı sayılmaz. Erişim veya geçmiş eksikse bunu bildir. Ortak taban doğrulanmadan revizyonları birleştirme.
 - İlk çalışma mesajında doğrulanan dalı, kısa SHA değerini, aktif klasörü, plan kimliğini, son kanıtı ve sıradaki işi belirt. Örtüşen işleri ayır. Her ajana ayrı dosya kapsamı ver. Başka hesaptaki yerel işler GitHub'a kaydedilene kadar görünmeyebilir.
 - Ortak kuralları yalnız proje sahibinin açık kararıyla değiştir. Kararı ve gerekçesini devir kaydına ekle. Alt klasörler yalnız kendi teknik ayrıntılarını ekleyebilir. Çelişki halinde etkilenen işi beklet ve çelişkiyi bildir.
@@ -49,4 +49,4 @@ Kullanıcının daha yeni talimatı: önceki üç aşamada bir otomatik GitHub a
 
 Her betonarme işinde planın ilgili BA/G/Ç/R kimliğini seç. Aktif modelden rapora çağrı yolunu ve bağımsız testi kaydet. Örnek proje değerlerini varsayılan yapma, özel dosyaları depoya koyma. Uygulanmaz, eksik ve başarısız kontrolleri ayır. Standart baskısı ve kapsamı doğrulanmadan, çözüm ve detay kabulü sağlanmadan tasarım kilidini açma. Farklı revizyonları otomatik birleştirme.
 
-[İnceleme](MiniCad-v168/plan/README.md) · [Yapılacaklar](MiniCad-v168/plan/ISLER.md) · [Rapor dizini](MiniCad-v168/plan/DIZIN.md)
+[İnceleme](plan/README.md) · [Yapılacaklar](plan/ISLER.md) · [Rapor dizini](plan/DIZIN.md)

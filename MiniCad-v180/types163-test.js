@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const types=vm.runInNewContext(source.slice(source.indexOf('function loads161('))+';types163');
+const elements=['Kolon','Kiriş','Perde','Döşeme','Kolon'].map((type,key)=>({type,key,floor:0}));
+const stations=[0,1,2,3,4,1].map((element,i)=>({element,dofs:[0,0,i*6+3]}));
+const G=Array(36).fill(0),Q=G.slice();
+stations.forEach((n,i)=>G[n.dofs[2]-1]=-i-1);
+Q[20]=-12;
+const model={mesh89:{d61:{elements,foundations:[]},b61:{loads:{loadVectors:{G,Q}}}},system90:{stations,shellNodes:[],dofCount:36}};
+assert.equal(JSON.stringify(types(model).map(r=>[r.type,r.ids.length,r.combined])),JSON.stringify([['Kolon',2,-6],['Kiriş',1,-8],['Perde',1,-3],['Döşeme',1,-16]]));
+elements[0].type='';
+assert.throws(()=>types(model));

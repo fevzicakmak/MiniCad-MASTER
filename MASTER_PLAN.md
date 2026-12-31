@@ -1,6 +1,3 @@
-> **Güncel sürüm [MiniCad-v168](MiniCad-v168/) · [Uygulama](MiniCad-v168/minicad/index.html) · [Devir](MiniCad-v168/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v168/plan/G01.md)**
-> G02 açık. Düşey yükler, öz ağırlık ve ilave G ön inceleme içindir. Kesin tasarım kilitli.
-
 # Ana geliştirme planı — yaşayan belge
 Bu plan 15.12.2026'da kurtarılan v0.33 yol haritası, kontrol matrisi, tarihî sürüm dosyaları ve v0.69j-story son kaydına göre derlenmiştir. Eski özgün dosyalar aynen saklanır. Aşağıdaki sıra güncellenmiş yürütme planıdır; tamamlanmamış işler tamamlanmış sayılmaz.
 
@@ -798,55 +795,55 @@ Tekil ve ayrı yük durumlarına, mevcut Worker özetinden okunabilir G/Q, çubu
 
 Teslim sırası G01–03 ve BA01–04 → BA05–10 → BA11–27 → Ç01–02 ve R01–02. İlk iş G01 aktif model, yük ve mesnet izinin doğrulanması. Paralel araştırma kodları ürün kabulü sayılmaz.
 
-[İnceleme](MiniCad-v56/plan/README.md) · [Yapılacaklar](MiniCad-v56/plan/ISLER.md) · [Rapor dizini](MiniCad-v56/plan/DIZIN.md)
+[İnceleme](plan/README.md) · [Yapılacaklar](plan/ISLER.md) · [Rapor dizini](plan/DIZIN.md)
 
 ## v57 · G01 kısmi kabul
 
-[Aks bağlantıları ve kayıtlı düşey yük denetimi](MiniCad-v59/plan/G01.md) yerel sürümde eklendi. G01 açık. Sonraki iş aktif modelin 3B serbestlik ve mesnet kısıtlarını izlemek.
+[Aks bağlantıları ve kayıtlı düşey yük denetimi](plan/G01.md) yerelde eklendi. G01 açık. Sonraki iş aktif modelin 3B serbestlik ve mesnet kısıtlarını izlemek.
 
 ## v58 · G01 açık
 
-[3B düğüm ve mesnet taslağı](MiniCad-v59/plan/G01.md) yerel sürümde denetlendi. Sırada etkin rijitlik, mekanizma ve altı bileşenli denge kontrolleri var. Mühendislik onayı kapalı.
+[3B düğüm ve mesnet taslağı](plan/G01.md) yerel sürümde denetlendi. Sırada etkin rijitlik, mekanizma ve altı bileşenli denge kontrolleri var. Mühendislik onayı kapalı.
 
 ## v59 · G01 açık
 
-[Rijitlik taraması ve konsol deneyi](MiniCad-v59/plan/G01.md) yerel sürümde sınandı. Sırada gerçek proje yükleriyle kısıt ve yay tepkilerinin ayrıştırılması, bina dengesi ve büyük sistemlerin doğrulanması var.
+[Rijitlik taraması ve konsol deneyi](plan/G01.md) yerelde sınandı. Sırada gerçek proje yükleriyle kısıt ve yay tepkilerinin ayrıştırılması, bina dengesi ve büyük sistemlerin doğrulanması var.
 
 ## v60 · G01 açık
 
-[G, Q ve G+Q düşey taban dengesi](MiniCad-v68/plan/G01.md) yerelde eklendi. Gerçek 3B kısıt ve yay tepkileri, Fx, Fy, Mz ile büyük sistem doğrulaması açık.
+[G, Q ve G+Q düşey taban dengesi](plan/G01.md) yerelde eklendi. Gerçek 3B kısıt ve yay tepkileri, Fx, Fy, Mz ile büyük sistem doğrulaması açık.
 
 ## v61 · G01 açık
 
-[Rijit temel deneyi](MiniCad-v68/plan/G01.md) seçili temel için elle girilen etkilerle sınırlı. Üstyapı yük aktarımı, esnek temel ve tek yönlü temas henüz doğrulanmadı.
+[Rijit temel deneyi](plan/G01.md) seçili temel için elle girilen etkilerle sınırlı. Üstyapı yük aktarımı, esnek temel ve tek yönlü temas henüz doğrulanmadı.
 
 ## v62 · G01 ve BA23 açık
 
-[Tek radye yük aktarımı ve ayrık düşey temas](MiniCad-v68/plan/G01.md) yerelde eklendi. Yatay bağların ayrılmada değişmesi, çoklu temeller, ağ yakınsaması, esnek radye ve etkileşimli üstyapı çözümü açık.
+[Tek radye yük aktarımı ve ayrık düşey temas](plan/G01.md) yerelde eklendi. Yatay bağların ayrılmada değişmesi, çoklu temeller, ağ yakınsaması, esnek radye ve etkileşimli üstyapı çözümü açık.
 
 ## v63 · BA23 açık
 
-[Rijit temel düğüm basıncı ve sınır karşılaştırması](MiniCad-v68/plan/G01.md) yerel ön hesapta mevcut. Ağ yakınsaması, esnek temel, geoteknik ve normatif doğrulama açık.
+[Rijit temel düğüm basıncı ve sınır karşılaştırması](plan/G01.md) yerel ön hesapta mevcut. Ağ yakınsaması, esnek temel, geoteknik ve normatif doğrulama açık.
 
 ## v64 · BA23 açık
 
-[Esnek radye ve iki ağ karşılaştırması](MiniCad-v68/plan/G01.md) yerelde eklendi. Esnek plakta tek yönlü temas, yayılı kesit aktarımı, bağımsız eğilme doğrulaması ve etkileşimli çözüm açık.
+[Esnek radye ve iki ağ karşılaştırması](plan/G01.md) yerelde eklendi. Esnek plakta tek yönlü temas, yayılı kesit aktarımı, bağımsız eğilme doğrulaması ve etkileşimli çözüm açık.
 
 ## v65 · BA23 açık
 
-[Esnek radyede tek yönlü yay ve ağ karşılaştırması](MiniCad-v68/plan/G01.md) yerelde eklendi. Sırada kesit alanından yayılı yük aktarımı, bağımsız plak eğilmesi ve üstyapı etkileşimi var.
+[Esnek radyede tek yönlü yay ve ağ karşılaştırması](plan/G01.md) yerelde eklendi. Sırada kesit alanından yayılı yük aktarımı, bağımsız plak eğilmesi ve üstyapı etkileşimi var.
 
 ## v66 · BA23 açık
 
-[Net kesit alanından eksenel yük aktarımı](MiniCad-v68/plan/G01.md) yerelde eklendi. Uç momentleri, bağımsız eğilme doğrulaması ve üstyapı etkileşimi açık.
+[Net kesit alanından eksenel yük aktarımı](plan/G01.md) yerelde eklendi. Uç momentleri, bağımsız eğilme doğrulaması ve üstyapı etkileşimi açık.
 
 ## v67 · BA23 açık
 
-[Elle girilen Mx ve My etkilerinin alan üzerinden aktarımı](MiniCad-v68/plan/G01.md) yerelde eklendi. Otomatik eşzamanlı 3B uç etkileri, bağımsız plak eğilmesi ve üstyapı etkileşimi açık.
+[Elle girilen Mx ve My etkilerinin alan üzerinden aktarımı](plan/G01.md) yerelde eklendi. Otomatik eşzamanlı 3B uç etkileri, bağımsız plak eğilmesi ve üstyapı etkileşimi açık.
 
 ## v68 · G01 ve BA23 açık
 
-[3B düşey deneyden radyeye kesit etkileri](MiniCad-v68/plan/G01.md) tek radyeli R1 için yerelde sınandı. W2 tekil. Perde bağlantısı, diğer yük panellerinin eşlenmesi ve tasarım doğrulaması açık.
+[3B düşey deneyden radyeye kesit etkileri](plan/G01.md) tek radyeli R1 için yerelde sınandı. W2 tekil. Perde bağlantısı, diğer yük panellerinin eşlenmesi ve tasarım doğrulaması açık.
 
 ## v69 · G01 ve BA23 açık
 
@@ -888,8 +885,6 @@ Analiz → 3B → Radye → Yükleri önceden kontrol et. Form alanları ve yük
 
 Analiz → 3B → Radye → Radye taslağını kaydet / Taslağı geri yükle. Tarayıcıda aynı proje ve tam model sürümü başına bir kayıt. Form değerleri, tekil yük seçimleri ve aktarılan alanların kaynak türü tutulur. Onay ve sonuçlar tutulmaz. İlk düzenlemeye kadar geri yükleme geri alınabilir. Site verileri silindiğinde taslak kaybolur. Proje dosyasına aktarım ve cihazlar arası eşitleme yoktur.
 
-[MiniCad v78 kaynakları](MiniCad-v78/README.md) · [Test kayıtları](MiniCad-v78/plan/G01.md)
-
 ## v79 · G01 ve BA23 açık
 
 Analiz → 3B → Radye → Radye birleşim karşılaştırması. İki geçerli sonuç aynı ağda eşleştirilir. Tepki, tepe basıncı, en büyük oturma ve ayrılan düğümlerin alan payı gösterilir. Tepe düğümleri seçilebilir. Ayrı yük durumlarına ortak uygunluk kararı verilmez. Fiziksel cihaz ve kesin tasarım doğrulaması açık.
@@ -917,8 +912,6 @@ Analiz → 3B → Radye → Modal analiz · İlk 6 mod. Aktif modelde brüt kesi
 ## v85 · BA07 açık
 
 Analiz → 3B → Radye → Modal analiz · Otomatik. X ve Y yatay etkin kütle paylarını ayrı ayrı inceleyin. Ön inceleme hedefi her iki yönde %95. İlk geçen 4, 8 veya 16 modluk grup gösterilir. Serbestlik sayısı daha düşükse arama o sayıda durur. Sınırda hedef eksikse uyarı verilir. Payda radye ve kısıtlı düğümler dahil brüt yönsel kütledir. Bu seçim asgari mod sayısını veya yönetmelik yeterliliğini kanıtlamaz. Spektrum, yakın modlar, modal birleştirme ve mühendis kabulü açık.
-
-[MiniCad v85 kaynakları](MiniCad-v85/README.md) · [Test kayıtları](MiniCad-v85/plan/G01.md)
 
 ## v86 · BA07 açık
 
@@ -952,8 +945,6 @@ Analiz → 3B → Radye → Modal analiz → Yatay elastik spektrum → Azaltıl
 
 Azaltılmış spektrumu hesapla → Burulma ön incelemesi. Denge sağlandığında aynı kat kotundaki kolon ve perde uçları yük yönüne dik koordinata göre gruplanır. İki en dış taşıyıcı hattında en büyük CQC genliği seçilir. Tepe oranı genlik karşılaştırmasıdır. Fark ve ortalama işaretli modal değerlerden ayrı birleştirilir. İç noktada daha büyük hareket varsa gösterilir. Ek dışmerkezlik, diyafram kapsamı, bodrum geçişi ve normatif A1 kararı açık. Tasarıma aktarılmaz.
 
-[MiniCad v93 kaynakları](MiniCad-v93/README.md) · [Test kayıtları](MiniCad-v93/plan/G01.md)
-
 ## v94 · BA09 açık
 
 Azaltılmış spektrum → Burulma ön incelemesi → ±%5 döşeme dışmerkezliği · Deney. Her döşeme kendi enine referans genişliğini kullanır. Pozitif kaydırma X yükünde +Y, Y yükünde +X yönündedir. Birim ivmede net ek kuvvet sıfır, moment ±0,05 B m olur. Döşeme düğümlerindeki yük çifti mevcut modlara yansıtılır. Mod şekilleri ve diğer kütleler sabittir. Kat diyaframı ayrımı, tüm kat kütlesi, kaydırılmış yük için mod yakınsaması ve A1 kararı açık. Ölçek ve tasarım aktarımı kapalı.
@@ -978,8 +969,6 @@ Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik → Burulma için
 
 Burulma için mod sayısını karşılaştır → 4, 8, 16, 24 ve 32 mod. 24 ve 32 yalnız karşılaştırmada etkin. Ana çözüm 16 ile sınırlı. Son iki çözümde kritik uç çifti değişirse hedef sağlanmış sayılmaz. Aynı çiftlerde hareket farkı ve tekil uçlarda öteleme değişimi en çok %1, izin verilen üç yükün temsili en az %95 deney hedefidir. W2 modelinde 32 modla saf ek moment X %7,75 ve Y %29,28. Yakınsama ve A1 kararı açık. Tasarım aktarımı kapalı.
 
-[MiniCad v99 kaynakları](MiniCad-v99/README.md) · [Test kayıtları](MiniCad-v99/plan/G01.md)
-
 ## v100 · BA09 açık
 
 Burulma ön incelemesi → Kat kütlesiyle ±%5 dışmerkezlik → Ek moment için Ritz analizi. Yatay ek kuvvet çiftine özgü 8, 16 ve 32 vektörle kısıtlı yük temsili, özçift artıkları ve beş frekansta normalize skaler harmonik esneklik karşılaştırılır. C = (1/s) M deney sönümü kullanılır. W2 iki katlı örnekte 32 vektör X %85,28 ve Y %89,36. Yakınsamamış vektörler de izdüşüme dahildir. Ana modal çözüm, spektrum, eleman tasarımı ve A1 kararına aktarılmaz.
@@ -991,8 +980,6 @@ Kat kütlesiyle ±%5 dışmerkezlik → Ritz ile kat ötelemelerini karşılaşt
 ## v102 · BA09 açık
 
 Ritz ile kat ötelemelerini karşılaştır → Kat uçları ve komşu katlar. Kararlı her ±%5 durumu ayrı incelenir. Enine iki taşıyıcı uçtaki en büyük CQC genliklerinin ortalaması, uç maksimumunun ortalamaya oranı ve ortalamanın kat yüksekliğine bölümü (‰) kullanılır. Son büyüklük bitişik alt ve üst katla ayrı karşılaştırılır. İç tepe uyarılır. Kopuk kat, sıfır kot geçişi veya sıfıra yakın paydada ilgili komşu oranı verilmez. Sıfır kot gerçek bodrum sınırını belirlemez. Eşzamanlılık, diyafram ve yönetmelik kapsamı doğrulanmadı. A1/B2 kararı ve tasarım aktarımı kapalı.
-
-[MiniCad v102 kaynakları](MiniCad-v102/README.md) · [Test kayıtları](MiniCad-v102/plan/G01.md)
 
 ## v103 · BA09 açık
 
@@ -1026,31 +1013,397 @@ Azaltılmış spektrumu hesapla → X ve Y · Uç kuvveti zarfları. İki yönde
 
 Azaltılmış spektrumu hesapla → G + Q ve yatay deprem → Parça → Bileşen. Modal modelin aynı sisteminde G+Q tek yük durumu olarak çözülür. Temas durumu, yay rijitliği, kesit konumu, parça ve eksenler denetlenir. Modal ön yükten farklı temas veya deprem genliğinde temas değişimi riski birleşimi engeller. İşaretli statik kesite iki yatay yönün %100/%30 skaler zarfı eklenir. Bileşenler eşzamanlı değildir. Düşey deprem, ölçek, dışmerkezlik, diğer birleşimler, mevzuat teyidi ve tasarım aktarımı açık.
 
-[MiniCad v110 kaynakları](MiniCad-v110/README.md) · [Test kayıtları](MiniCad-v110/plan/G01.md)
+## v111 · BA09 açık
 
-## MiniCad v111–116 · BA07 açık
+G + Q ve yatay deprem → Kritik uçlar. Tüm çubuklar, kolonlar ve kirişler için altı bileşenin alt ve üst sınırları iki uçtan taranır. Yuvarlanmamış değeri eşit tüm uçlar listelenir. Uç düğmesi ilgili parça ve bileşeni açar. Kritik değerler ayrı bileşenlere aittir. Eşzamanlı tasarım kuvveti veya dayanım kararı üretmez. v110 kapsam sınırları geçerlidir.
 
-Kritik sonuçlar, katlar ve yük durumları için incelemeler, modal rapor ve kat kütlesi karşılaştırmaları, perdesiz çerçevelerde brüt ve etkin kesit periyotları eklendi. v116 için 41 test dosyası geçti, 26 dosya çalıştırılmadı. Etkin kesitle kuvvet geri hesabı, bağımsız model doğrulaması ve tasarım kabulü açık.
+## v112 · BA09 açık
 
-[Uygulama](MiniCad-v116/minicad/index.html) · [Kaynaklar](MiniCad-v116/README.md) · [Ayrıntılar](MiniCad-v116/MASTER_PLAN.md) · [Test kayıtları](MiniCad-v116/plan/G01.md)
+G + Q ve yatay deprem → Kritik uçlar → Katları karşılaştır. Bileşen ve eleman türünü seçin. Orta çizgi sıfırı, çubuklar her kattaki işaretli aralığı gösterir. Kritik uç katı seçimi yalnız kritik listeyi süzer. Kat sırası model dizininden gelir. Çubuk içermeyen katlar listelenmez. Alt ve üst değerler ayrı uçlardan gelebilir. v110 tasarım ve mevzuat sınırlamaları korunur.
 
+## v113 · BA09 açık
 
-## MiniCad v144 · G02
+Azaltılmış spektrumu hesapla → A veya B durumu ve yatay deprem. Mevcut combo63jCases ile A = (1 + 0,2 SDS) G + Q, B = (0,9 − 0,2 SDS) G. Her biri ayrı statik çözüm, temas taraması, skaler yatay zarf ve kritik kat listesi kullanır. Kullanılamayan durum diğerinden tamamlanmaz. Deneysel katsayılar düşey spektrum çözümü veya yönetmelik onayı sağlamaz. Ek dışmerkezlik, ölçek, eşzamanlı tasarım kuvvetleri ve tasarım aktarımı kapsam dışı.
 
-[Bu belgenin güncel sürümü](MiniCad-v144/MASTER_PLAN.md) · [Ortak yönerge](AGENTS.md) · [Bütünlük](MiniCad-v144/SHA256SUMS)
+## v114 · BA07 açık
 
-G ve G+Q için iki modelde 24 çubuk sınandı. Sonraki adım çubuk uçlarını kalıp planında doğrulamak. Taban ad98bc39f95e464ac04a70925140e3a41673f212.
+Tamamlanan otomatik modal analiz → ideCAD raporuyla modal karşılaştırma. Tek analiz durumunda her satır MiniCad mod no, rapor mod no, rapor T (s), tekil Ux, Uy (0–1) alanlarından oluşur. Boşlukla ayırın. Kullanıcı model ve mod şekli eşleşmesini kontrol eder. İmzalar MiniCad çözümünün güncelliği içindir. Yüzde fark 100 × (Tmodel − Trapor) / Trapor. Kütle oranları yüzde puan farkı olarak sunulur. Otomatik mod eşleştirme, PDF aktarımı, eşdeğerlik ve tasarım onayı yoktur. Referans değerler projeye kaydedilmez.
 
+## v115 · BA06 / BA07 açık
 
-## MiniCad v146 · G02
+Otomatik modal analiz → ideCAD · Kat kütlesi ön kontrolü. Alttan hariç kat sayısını ve rapor sıfırının model kotunu seçin. Her dahil kat için sıra, Hi (m), wi (tf) girin. Standart yerçekimi dönüşümüyle MiniCad eksi rapor farkı ve rapora göre yüzde hesaplanır. Kot eşleme toleransı 5 mm, yalnız veri kontrolü içindir. Radye ve taban payı karşılaştırma dışında. Modal model değişmez. Eşdeğerlik ve tasarım kararı üretilmez.
 
-[Güncel belge](MiniCad-v146/MASTER_PLAN.md) · [Bütünlük](MiniCad-v146/SHA256SUMS)
+## v116 · BA07 açık
 
-A ve B uçları için 144 değer raporla eşleşti. Sonraki hedef kiriş kritik kesitlerinin planda gösterimi. Taban 104c491fad942aa3bea185d5482678217cb295b6.
+Analiz → aktif model formu → Brüt ve etkin kesitleri karşılaştır · Deney. Perdesiz çerçevede ilk altı periyot sıra bazında karşılaştırılır. Mod biçimleri otomatik eşleştirilmez. Her modelde G + ψQ temas çözümü ayrıdır. Deney katsayıları kiriş EI 0,35, kolon EI 0,70, döşeme zar ve eğilme 0,25, radye 1. Etkin sonuçlar kuvvet, spektrum, donatı ve kesin rapora aktarılmaz. Sırada aynı rijitlikle kuvvet geri hesabı ve bağımsız model doğrulaması var. Normatif kabul ve ideCAD eşdeğerliği açık.
 
-## MiniCad v159 · G02
+## v117 · BA07 açık · Etkin kesitte yatay uç kuvvetleri
 
-[Güncel belge](MiniCad-v159/MASTER_PLAN.md) · [Bütünlük](MiniCad-v159/SHA256SUMS)
+Analiz → aktif model formu → Brüt ve etkin kesitleri karşılaştır → Yatay elastik spektrum → Azaltılmış spektrum. Ss, S1 ve zemini, ardından yön ile R, D, I değerlerini girin. Kiriş ve kolon uç kuvvetlerinde başlangıç ve bitişi, yerel eksenleri, işaretli modları ve CQC genliklerini inceleyin.
+
+Perdesiz çerçevelerde etkin çözümün eleman matrisleri aynen kullanılır. Her modda taban ve kat dengesi aranır. Kesme farkı sınırı 1e−5 × max(1 kN, mutlak talep), eleman uç dengesi sayısal sınırı 1e−7 × max(1, en büyük mutlak bileşen). Bunlar sayısal test toleranslarıdır. CQC genlikleri eşzamanlı değildir. Ek dışmerkezlik, ölçek, düşey yük birleşimi ve kesin rapor kapalıdır. Tasarım onayı ve ideCAD eşdeğerliği verilmedi.
+
+Sonraki iş, etkin rijitlikte düşey yük uç kuvvetlerini eleman yüklerinin ankastrelik kuvvetleriyle birlikte doğrulamak. İlk kabul örneğinde düzgün yayılı yük altında ankastre kirişin uç kesme büyüklüğü qL/2, uç momenti büyüklüğü qL²/12 olmalı. Temas durumu değişen çözümleri otomatik birleştirme.
+
+## v118 · G02 ve BA07 açık
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri. Perdesiz çerçevede G veya G+Q seçin. Etkin rijitlikle çözülen düğüm hareketlerinden düzgün yayılı yüklerin eşdeğer düğüm yüklerini çıkararak başlangıç ve bitişte işaretli yerel kesit kuvvetlerini inceleyin. Başlangıçta düğüm kuvvetinin tersi, bitişte aynı işaret kullanılır.
+
+Yatay elastik spektrum → Azaltılmış spektrum → G + Q ve yatay deprem. Her bileşenin G+Q değerine X ve Y CQC genliklerinin büyüğü ile küçüğünün %30'u toplamını ayrı ayrı ekleyip çıkarır. İki yönün taban ve kat dengeleri, modal ön yük ile temas durumu ve yay rijitliği eşleşmesi, temas değişimi riski ve eleman uçları denetlenir. Temas taraması doğrusal olmayan dinamik çözüm yerine kullanılamaz. Ek dışmerkezlik, ölçek ve düşey spektrum kapsam dışı. Uç aralıkları eşzamanlı kuvvet takımı oluşturmaz. Yönetmelik ve ideCAD eşdeğerliği doğrulanmadı. Kesin tasarım ve rapor kilitli.
+
+Sıradaki iş etkin kesitte açıklık içi kritik kesitlerin konumlarını ve aynı konumdaki altı işaretli düşey bileşeni göstermek. İki ucu ankastre düzgün yayılı yükte açıklık ortası moment büyüklüğü qL²/24 ve sıfır kesme ile doğrula.
+
+## v119 · G02 açık · Kiriş kritik kesitleri
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Kiriş → Kritik kesitler ve diyagram. My, Mz, Vy veya Vz seçin. En küçük ve en büyük düğmeleriyle kesite gidin ya da diyagramda bir konuma dokunun. Altı yerel bileşen aynı x konumuna ve aynı yük durumuna aittir. Global kuvvet ve moment bileşenleri aynı kesit merkezinde ve aynı kesit yüzünde gösterilir.
+
+Düzgün yayılı yükte kesme doğrusal, moment ikinci derecedendir. Uçlara ek olarak My için Vz, Mz için Vy sıfır noktası parça içindeyse hesaba girer. Konum analiz parçasının başlangıcından metre olarak ölçülür. Ara düğümlerde komşu parçalar ayrı incelenir. Eşit uç değerlerinde bir konum seçilir. Modal işaretli birleşim, yönetmelik kabulü, kesin tasarım ve rapor kapalıdır.
+
+Sonraki iş aynı kirişin ardışık parçalarını ortak mesafede göstermek. Ara düğümdeki tekil yükte kesme sıçramasını ve tekil moment yoksa moment sürekliliğini bağımsız örnekle kontrol et.
+
+## v120 · G02 açık · Bütün kiriş
+
+Analiz → gerekiyorsa Tekil kiriş yükleri seçimini etkinleştir → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Bütün kiriş. Aynı kirişin birden fazla analiz parçası varsa My, Mz, Vy ve Vz diyagramlarında x ilk istasyondan ölçülür. En küçük ve en büyük düğmeleri parça içlerini ve ara düğümün iki yüzünü tarar. Kesin tasarım ve yük birleşimi kabulü kapalıdır.
+
+Aynı eleman kimliği, tek yönlü kesintisiz istasyon sırası ve aynı yerel eksenler aranır. Ayrı çizilmiş kirişler birleştirilmez. Ara düğüm tablosunda global sağ eksi sol kesit etkisine kısıt tepkisi eklenir. Beklenen düşey değer aşağı yönlü tekil P, kalan beş bileşen sıfırdır. Mutlak fark 1e-6 × max(1, fark büyüklüğü, tepki büyüklüğü) sınırını aşarsa bütün diyagram gösterilmez. Bu sayısal kontrol yönetmelik kabulü değildir.
+
+Sonraki iş, birden fazla elemanın bağlandığı gerçek ara mesnetlerde tüm uçları ve mesnet tepkilerini birlikte doğrulamak. İki açıklıklı bağımsız örnekte düğümün altı denge denklemini kontrol et.
+
+## v121 · G02 açık · Kiriş mesnetleri ve düğüm dengesi
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Kiriş mesnetleri ve düğüm dengesi. Perdesiz etkin modelde doğrudan kolon kısıtı bulunan kiriş düğümleri listelenir. Aynı geometrik düğümde ters doğrultulu kiriş kolları ara mesnet olarak işaretlenir. Bu sınıflandırma kesit sürekliliğini veya mesnet idealizasyonunu onaylamaz.
+
+Kiriş eksenindeki düğüme etkiyen global uç kuvvetlerine kolon bağlantısı, diğer kısıtlar ve nokta yükleri eklenir. Altı bileşen ayrı ayrı denetlenir. Sayısal sınır 1e−6 × max(1, ilgili bileşenin en büyük mutlak katkısı). Fz yukarı pozitif, momentler aynı düğümde değerlendirilir. Kolon tarafındaki farklı kota taşınmış uç tesiri ve temel tepkisi ayrı büyüklüklerdir. Birleşim dayanımı, kesin tasarım ve rapor kabulü kapalıdır.
+
+Sıradaki iş, kolonun iki istasyonuna dağıtılan etkileri kiriş eksenindeki bağlantı noktasına moment kollarıyla taşımak. Bağımsız eksantrik bağlantı örneğinde karşılıklı kuvvet ve moment toplamlarının sıfır olduğunu denetle.
+
+## v122 · G02 açık · Kolon bağlantısında moment aktarımı
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Kiriş mesnetleri ve düğüm dengesi → Bağlantı veya Ara mesnet → Moment aktarımı.
+
+Doğrudan tek kolona bağlanan kiriş düğümünde her kolon istasyonunun bağlantı kuvveti F ve momenti M, kiriş düğümünden istasyona uzanan r koluyla aynı noktaya taşınır. Global eksenlerde M + r × F toplanır. Kiriş tarafındaki karşı etkiyle birlikte altı kalanın her biri için sayısal sınır 1e−6 × max(1, iki karşılıklı bileşenin mutlak değerleri). Aktarım hatasında dengede etiketi ve mesnet özeti Fz değeri verilmez. Ayrıştırılamayan bağlantılar için sonuç üretilmez. Bu kontrol bağlantının yük aktarımıyla sınırlıdır. Kolonun toplam iç kuvveti, donatı, birleşim dayanımı ve yönetmelik kabulü kapsam dışıdır.
+
+Sonraki iş aynı fiziksel birleşime farklı kotlardan bağlanan kirişleri kolon üzerinde ortak referansa taşımak. İki farklı kiriş yüksekliğinde ortak noktadaki toplamın seçilen ara taşıma noktasından bağımsız olduğunu sınamak.
+
+## v123 · G02 açık · Farklı kotlardan kolon aktarımı
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Kiriş mesnetleri ve düğüm dengesi → Farklı kotlardan kolon aktarımı. Son bölüm aynı kolon elemanına birden fazla kotta doğrudan kiriş bağlantısı varsa görünür.
+
+Her yük durumu ayrı işlenir. Kolonun en yüksek eksen ucu ortak referanstır. Kolon istasyonlarındaki kuvvet ve momentler r × F eklenerek doğrudan ve kiriş düğümleri üzerinden taşınır. Her bağlantıda ve toplamda doğrudan ve dolaylı aktarımlar ile karşılıklı etkiler denetlenir. Bileşen başına sınır 1e−6 × max(1, iki büyüklüğün mutlak değerleri). Tek düğüm birden fazla kolona bağlıysa veya denge doğrulanmazsa ilgili toplam gizlenir. Bu bileşke yalnız bağlantı etkilerini kapsar. Kolon tasarımı, donatı ve yönetmelik kabulü kapalıdır.
+
+Sonraki iş ortak referansta hangi bağlantının momenti yönettiğini ve her kuvvetin moment kolu katkısını göstermek. Ters işaretli iki katkıda toplam ve tekil yatay momentlerin ayrı kaldığını denetle.
+
+## v124 · G02 açık · Kirişlerin moment katkıları
+
+Analiz → Brüt ve etkin kesitleri karşılaştır → Etkin kesit · Düşey yük uç kuvvetleri → G veya G+Q → Düşey kuvvetleri hesapla → Kiriş mesnetleri ve düğüm dengesi → Kirişlerin moment katkıları. Kolonu açın ve global Mx, My veya Mz seçin.
+
+Her kirişin aynı kolondaki uç etkileri eleman kimliğiyle toplanır. Kolon üst eksen ucuna göre uç momenti ve r × F ayrı gösterilir. En büyük mutlak katkı belirlenirken işaretler korunur. 1e-9 × max(1, tepe büyüklüğü) içindeki eşitler birlikte gösterilir. Sayısal sıfırda lider seçilmez. Kirişlerin netine diğer bağlantılar ve nokta yükleri eklenir. Kolon tarafıyla bileşen başına 1e-6 × max(1, iki mutlak büyüklük) içinde uyuşmayan veya ayrılamayan bağlantılar sıralanmaz. Bu ayrım yalnız düğüm dengesini açıklar. Tasarım birleşimi veya toplam kolon kesit kapasitesi değildir.
+
+Sıradaki iş kolon ve kirişlerin ortak referansını plan üzerinde işaretlemek. Aynı adı kullanan farklı katlarda kimlik eşlemesini ve geometri değişikliğinde eski vurgunun temizlenmesini sınamak.
+
+## v125 · G02 açık · Kat kopyalama ve moment katkılarının planda incelenmesi
+
+Kat yönetimi → Kat kopyala → Akslar. Hedef kattaki eski akslara ek olarak yalnız açıkça aktarılan kaynağın işlem öncesi aksları kolon doğrulamasında kullanılabilir. İki aks kesişimi zorunlu. Kopya başarısız olursa işlem geri alınır. Boş hedefte silme seçeneği gereksizdir.
+Etkin düşey yük uç kuvvetleri → moment katkısı → Kalıp planında göster. Sarı kolon ve turkuaz kirişleri inceleyip Sonuca dön ile analize geçin. Yeni hesap yöntemi eklenmedi. Sıradaki kabul testi çok katlı modelde farklı yük ve eksen seçimleri arasında doğru kat ve vurgunun korunması, model değişince eski sonuçtan geçişin engellenmesi.
+
+## v126 · G02 açık · Kalıp planında moment ekseni
+
+Yerel v125 korundu. development başlangıcı ad98bc39f95e464ac04a70925140e3a41673f212. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. Etkin düşey yük uç kuvvetleri → mesnetler → moment katkıları → Kalıp planında göster. Kat, kolon, yük ve eksen başlığı eklendi. R2 iki katta G ve G+Q için 12 geçişte kimlik farkı sıfır.
+2. Planda moment ekseni seçildiğinde mutlak katkısı en büyük kirişler gösterilir. Sonuca dön ile tablo aynı ekseni açar. 12 seçimde kiriş ve eksen farkı sıfır.
+3. Sonuç kaldırılmışsa veya model ve girdi geçerliliği doğrulanamazsa geri dönüş engellenir. route126-test.py yük değişimi deneyi geçti.
+Yerel farklar base68.js, route126-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, devir, açık konular, sürüm, plan/ISLER.md ve G01, SHA256SUMS. Yeni hesap yöntemi yok. Fiziksel cihaz ve bağımsız normatif kabul yapılmadı. Tasarım ve rapor kilitleri korunuyor. Sonraki adım seçili kirişin işaretli moment katkısını kN·m olarak Kalıp üzerinde göstermek ve tabloyla karşılaştırmak.
+Chromium testleri route126, focus125, preview125, identity125, contributions124, rank124, copy125 geçti. Diğer testler çalıştırılmadı. Derleme tekrarlanabilir.
+
+## v127 · G02 açık · İşaretli kiriş katkısı
+
+development ad98bc39f95e464ac04a70925140e3a41673f212. Yerel v126 üzerine çalışıldı. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a aktarım yapılmadı.
+1. gravity118 → supports121 → contributions124 → panel124 → focus125. Aynı sayısal biçimle global eksene göre işaretli katkı gösterilir. Kiriş uç momenti ve kuvvet kolu etkisinin toplamıdır. Yeni hesap yöntemi eklenmedi.
+2. Kalıp planında seçili kiriş veya mutlak katkısı en büyük kirişler için panelde kN·m değerleri gösterilir. Eksen değişince seçim otomatik sıralamaya döner.
+3. Kiriş üstü etiketler ekran içinde konumlandırılır. Çakışmada yer bulunamazsa değer panelden okunur. Sonraki kabul hedefi üst üste gelen kirişlerde etiket ve bağlantı çizgilerinin fiziksel iPhone ve iPad'de incelenmesi.
+Yerel değişiklikler base68.js, tags127-test.js, signed127-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER.md, G01 ve SHA256SUMS. Fiziksel cihaz ve bağımsız mühendis onayı yok. Tasarım ve rapor kilitleri korunuyor.
+tags127 (Node), signed127, focus125, preview125, identity125, contributions124, rank124 ve route126 (Chromium) geçti. R2 iki kat G/G+Q üç eksende 12 geçişte tabloda ve çizimde gösterilen katkılarda biçimlendirme sonrası fark sıfır. Diğer testler çalıştırılmadı. Tekrarlı derleme aynı SHA256 değerini verdi.
+
+## v128 · G02 açık · Kalıp planında kiriş seçimi
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v127 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. layout128 etiket ve bağlantı çizgisinin kapladığı alanı ayırır. Yakın kirişler ve ekran sınırları Node ile sınandı.
+2. gravity118 → supports121 → contributions124 → panel124 → focus125. İşaretli kN·m etiketi kirişin izdüşümüne bir çizgi ve noktayla bağlanır. Yer yoksa panel kullanılır. Hesap yöntemi değişmedi.
+3. Kalıp planında Kiriş katkısı listesinden tek kiriş seçilebilir. Sonuca dön seçimi korur. Eksen değişince en büyük mutlak katkılar yüklenir.
+Yerel farklar base68.js, layout128-test.js, tablet128-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER.md, G01 ve SHA256SUMS. Fiziksel cihazlar ve bağımsız normatif kabul sınanmadı. Tasarım ve rapor kilitleri korunuyor. Sonraki adım seçilen kirişte uç momenti ve kuvvet kolu katkısının toplamını plan panelinde tabloyla eşleştirmek.
+Node layout128 ve tags127, Chromium tablet128, signed127, route126, focus125, preview125 ve identity125 geçti. R2 iki kat G/G+Q üç eksende tabletin 12 seçiminde kimlik ve dönüş farkı sıfır. Diğer testler çalıştırılmadı. Tekrarlı derleme aynı SHA256 değerini verdi.
+
+## v129 · G02 açık · Kiriş momentinin bileşenleri
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v128 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a aktarım yapılmadı.
+1. Aktif model → gravity118 → supports121 → contributions124 → panel124 → focus125. parts129 mevcut çözümdeki uç momenti ile kuvvet kolu etkisini toplama karşı denetler. Tolerans 1e-9 × max(1, mutlak bileşenler, mutlak toplam) kN·m. Uyuşmayan etiket gösterilmez. Yeni çözüm yöntemi yok.
+2. Kalıp planında seçilen kiriş için işaretli iki bileşen ve toplam kN·m gösterilir. Değerler ayrı yuvarlanır.
+3. Plan etiketi seçimi toplam, uç momenti ve kuvvet kolu etkisi arasında geçiş sağlar. Otomatik kiriş sıralaması toplam katkıya göre kalır.
+Yerel değişiklikler base68.js, parts129-test.js, breakdown129-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, devir, açık konular, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız normatif doğrulama yapılmadı. Tasarım ve rapor kilitleri korunuyor. Sıradaki kabul hedefi seçili kirişin kuvvet kolu etkisini global r × F bileşenleriyle açıklamak ve bağımsız sayısal örnekle doğrulamak.
+Node parts129, layout128, tags127 ve Chromium breakdown129, signed127, focus125, preview125, identity125, contributions124, rank124 geçti. R2 iki kat G/G+Q üç eksen 12 seçimde 36 etiket eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v130 · G02 açık · Global kuvvet kolu hesabı
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v129 korundu. Yerel Git geçmişi ve ayrı manifesto bulunmadı. GitHub'a yazılmadı.
+1. Aktif model → gravity118 → supports121 → transfer122 → rank124 → focus125. Her uçta global r = uç konumu − kolon üst referansı (m), F (kN). cross130 seçilen eksendeki r × F terimlerini mevcut kN·m toplamıyla kontrol eder. Tolerans 1e-9 × max(1, iki toplamın mutlak değerleri). Tutarsız etiket gösterilmez.
+2. NumPy cross ile iki sentetik örnek, ters yük, üç eksen ve çoklu uç kontrolü 1e-10 mutlak ve bağıl toleransta geçti. Bu denetim çözüm modelini bağımsız doğrulamaz.
+3. Kalıp planında kiriş → Kuvvet kolu hesabı. Her uçta iki çarpım ve işaretli fark gösterilir. Mevcut statik dönüşüm açıklanır. Yeni yönetmelik kabulü yok.
+Yerel farklar base68.js, cross130-test.js, numeric130-test.py, trace130-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER.md, G01 ve SHA256SUMS. Fiziksel cihaz ve bağımsız mühendis onayı yok. Tasarım ve rapor kilitleri korunuyor. Sonraki kabul hedefi kat ve eleman kimliğiyle seçili bağlantı hesabının inceleme raporunda gösterilmesi ve girdi değişince kaldırılması.
+Node cross130, parts129, tags127, layout128 ve Chromium trace130, signed127, numeric130, contributions124, focus125, arm122 geçti. R2 iki kat G/G+Q üç eksen 12 seçimde açılır ayrıntı toplam farkı sıfır. Tablet denemesinden sonra kaydırma sınırı eklendi ve telefon görünümünde sınandı. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v131 · G02 açık · Bağlantı inceleme raporu
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v130 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. Aktif model → gravity118 → supports121 → transfer122 → rank124 → panel124 → connection131. Seçilen kirişler, kat adı ve model sırası, kolon ve kiriş kimlikleri, G veya G+Q, global eksen ve referans birlikte kaydedilir. Her uç için r (m), F (kN), r × F ve momentler (kN·m) gösterilir. parts129 ve cross130 önceki 1e-9 ölçekli toplam kontrolünü uygular.
+2. Kirişlerin moment katkıları → Planda vurgula → Bağlantı inceleme raporu. Seçim değişince önceki görünüm kaldırılır. İnceleme bir yük durumuyla sınırlıdır. Yönetici birleşim ve kesin uygunluk raporu kapsam dışıdır.
+3. TXT indirilmeden hemen önce kimlik ve güncellik yeniden denetlenir. İndirilen kopya sabittir. Model değişirse eski dosya kendiliğinden güncellenmez.
+Yerel farklar base68.js, connection131-test.py, review131-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz, bağımsız mühendis onayı ve normatif doğrulama yapılmadı. Tasarım kilitleri korunuyor. Sonraki adım aynı bağlantı için G ve G+Q katkılarını ayrı satırlarda karşılaştırmak ve iki çözümün model kimliğini doğrulamak.
+Node cross130, parts129 ve Chromium review131, connection131, trace130, numeric130, preview125, contributions124 geçti. 12 seçim ve iki TXT indirmesinde metin farkı sıfır. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v132 · G02 açık · Aynı bağlantıda G ve G+Q
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v131 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. delta132 işaretli uç momenti, kuvvet kolu etkisi ve toplam farkını (G+Q) − G olarak hesaplar. Karşıt işaret, geçersiz veri ve farklı kimlik testleri geçti.
+2. Aktif model → panel118 → gravity118 → supports121 → contributions124 → pair132. Aynı etkin kesit modeliyle ikinci çözüm ilk karşılaştırma isteğinde alınır. Kat, kolon, referans, kiriş, uç konumları ve global eksen eşleştirilir. R1 ve R2 modellerinde 72 satır iki yönden karşılaştırıldı. Mutlak tolerans 1e-9 kN·m, bağıl 1e-10.
+3. Kirişlerin moment katkıları → Planda vurgula → G ve G+Q karşılaştır → Raporu indir (.txt). Fark yuvarlama öncesi alınır. Bağımsız Q çözümü veya yönetici tasarım birleşimi olarak kullanılmaz.
+Yerel farklar base68.js, delta132-test.js, pair132-test.py, compare132-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz, normatif doğrulama ve bağımsız mühendis onayı açık. Tasarım kilitleri korundu. Sonraki kabul hedefi iki yükte temel temas durumlarını karşılaştırıp değişen mesnetleri raporda ayırmak.
+Node delta132, cross130, parts129 ve Chromium compare132, review131, pair132, connection131, preview125, contributions124, gravity118 geçti. 12 seçimde karşılaştırma satırları ve iki TXT eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v133 · G02 açık · Temel–zemin teması
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v132 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. contact133 her yay için eşsiz düşey serbestlik, rijitlik, temel kimliği, alan ve koordinat eşleşmesini arar. Mevcut tek yönlü yay çözümünde aşağı yer değiştirme d > 0 ise basınç, aksi halde açık. Tepki k × max(0,d) kN. Tolerans 1e-9 × max(1, beklenen tepki).
+2. Aktif model → panel118 → gravity118 → foundation133. Aynı etkin kesit modeli için iki ayrı düşey çözümün sonuçları kullanılır. İkinci çözüm kiriş karşılaştırmasıyla paylaşılır. R1/R2 standart yükte 85’er yay, değişen temas yok. Tek kenar kirişinde 500 kN/m sentetik hareketli yük yalnız açılma testi içindir.
+3. Düşey kuvvetleri hesapla → Temel teması · G ve G+Q. TXT dosyasında açılan, basınca geçen, aynı durumda kalan yaylar, koordinatlar, mm ve kN değerleri yer alır.
+Yerel farklar base68.js, contact133-test.js, soil133-test.py, edge133-test.py, report133-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz, taşıma gücü, normatif doğrulama ve mühendis onayı açık. Tasarım kilitleri korunuyor. Sonraki kabul hedefi temas değişimlerinin planda yay koordinatlarıyla eşleştirilmesi.
+Node contact133, delta132 ve Chromium edge133, report133, soil133, compare132, pair132, gravity118 geçti. Kenar yükünde 85 yayın 39 tanesi açıldı. İki sırada aynı sonuç, iki TXT dosyasında metin farkı sıfır. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v134 · G02 açık · Temel temas planı
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v133 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. Aktif model → gravity118 → foundation133 → map134. Radye sınırı cm’den metreye çevrilir. Yay X/Y koordinatları metre, iki eksen aynı ölçekte ve +Y yukarı doğru çizilir.
+2. Temel teması · G ve G+Q ekranında açılan, basınca geçen, basınçta kalan ve açık kalan yaylar ayrı renk ve sayılarla gösterilir. R1 yüksek yük örneğinde 39 açılan yay kimliği eşleşti.
+3. Noktaya dokunma, düşey serbestlik listesinden seçim ve değişenleri süzme. Deplasman mm, tepki ve fark kN. TXT sayısal rapordur. Yeni hesap veya taşıma gücü kabulü eklenmedi.
+Yerel farklar base68.js, map134-test.js, dots134-test.py, touch134-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız normatif onay açık. Tasarım kilitleri korunuyor. Sonraki kabul hedefi G ve G+Q temas basınçlarını kPa cinsinden aynı ölçekte göstermek ve tepki/alan oranıyla doğrulamak.
+Node map134, contact133 ve Chromium touch134, dots134, report133, edge133, soil133, compare132 geçti. 85 düğüm, 39 değişen ve boş filtre kontrol edildi. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v135 · G02 açık · Temel taban basınçları
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v134 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. Aktif model → gravity118 → foundation133 → pressure135. Yay tepkisi (kN) / temsil alanı (m²) ile çözüm basıncı (kPa) karşılaştırılır. Tolerans 1e-9 × max(1, hesaplanan basınç). Alan, temas durumu veya basınç tutarsızsa gösterim engellenir.
+2. Düşey kuvvetleri hesapla → Temel teması · G ve G+Q → Temel görünümü. Düğüm basınçları iki durumda da aynı beş renk aralığında gösterilir. Gri sıfırdır. Ölçek tüm yayların iki çözümdeki ortak maksimumuna dayanır. R1 yüksek yükte 170 değer eşleşti, 39 açık yayda sıfır. Sürekli alan interpolasyonu ve taşıma gücü kontrolü yok.
+3. TXT raporunda yay alanı, iki basınç ve en yüksek değerler. Rapor yuvarlama kontrolü NumPy ile 3e-6 bağıl ve 1e-9 mutlak toleransta.
+Yerel farklar base68.js, pressure135-test.js, heat135-test.py, export135-test.py, dots134-test.py düğüm seçicisi, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız normatif onay açık. Tasarım kilitleri korunuyor. Sonraki kabul hedefi her yükte en yüksek basınçlı düğümleri ve eşit değerleri plan üzerinde seçebilmek.
+Node pressure135, map134, contact133 ve Chromium export135, heat135, dots134, touch134, report133, edge133, soil133 geçti. İki indirme ve 85 satır kontrol edildi. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v136 · G02 açık · En yüksek temel basıncı
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v135 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. Aktif model → gravity118 → foundation133 → pressure135 → peak136. Her yükün pozitif maksimumu tüm yaylardan yuvarlama öncesi bulunur. Gösterim için bağıl eşitlik toleransı 1e-9. Tümü sıfırsa nokta vurgulanmaz.
+2. Temel teması · G ve G+Q → Temel görünümü → G veya G+Q basıncı. Sarı kareler maksimum noktaları belirtir. Maksimuma git veya Sonraki maksimum ile seçilir. Yalnız değişenler filtresi değeri yeniden hesaplamaz, gizlenen maksimum sayısını belirtir.
+3. TXT raporunda her yük için temel kimliği, düşey serbestlik, X/Y (m) ve kPa listesi yer alır. Yeni tasarım yöntemi yok.
+Yerel değişiklikler base68.js, peak136-test.js, jump136-test.py, ties136-test.py, report136-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız mühendis onayı açık. Taşıma gücü doğrulanmadı. Tasarım kilitleri korunuyor. Sonraki kabul hedefi her yükte toplam temas alanı ve bileşke tepkiyi yay toplamlarıyla denetlemek.
+Node peak136, map134, pressure135, contact133 ve Chromium ties136, report136, jump136, export135, heat135, dots134, touch134, report133 geçti. Üç eşit nokta, sıfır basınç, iki yükte rapor ve plan kimlikleri eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v137 · G02 açık · Temas alanı ve düşey denge
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v136 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. balance137 doğrulanmış yayların temsil alanlarını, basınçtaki alanı ve düşey tepkiyi toplar. X/Y koordinatları tepki ağırlıklı ortalamadır. Sıfır tepkide konum tanımsızdır. Analitik örnekte 3/8 m², 40 kN ve (3, −2) m doğrulandı. Hatalı denge ve farklı çözücü toplamı reddedildi.
+2. Aktif model → gravity118 → foundation133 → balance137. +Z yukarı, ΣFz = yük + yay tepkileri + kısıt tepkileri. Kalıntı ve yay toplamı ile çözücü arasındaki fark için tolerans 1e-6 × max(1, |yük|, tepki, |kısıt|) kN. R1, R2 ve yüksek kenar yükünde altı çözüm. NumPy basınç × alan ve merkez karşılaştırması 1e-9 mutlak ve 1e-10 bağıl toleransta geçti. En büyük mutlak kalıntı 6,24e-11 kN, yay farkı sıfır.
+3. Temel teması · G ve G+Q ekranında ve TXT raporunda tüm yaylara ait alan, bileşke, denge ve tolerans yer alır. Temas alanı ağ yaklaşımıdır. Yeni yönetmelik kabulü veya taşıma gücü onayı yok.
+Yerel değişiklikler base68.js, balance137-test.js, result137-test.py, report137-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız mühendis onayı açık. Tasarım kilitleri korunuyor. Sonraki kabul hedefi G ve G+Q bileşke konumlarını temel planına işlemek ve koordinatları raporla karşılaştırmak.
+Node balance137, pressure135, contact133, peak136 ve Chromium report137, result137, report136, touch134, edge133, soil133, gravity118 geçti. İki TXT özeti ekranla eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v138 · G02 açık · Bileşke konumları
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v137 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. Aktif model → gravity118 → foundation133 → balance137 → map134 → centers138. Tüm yayların düşey tepki bileşkeleri çizilir. Sıfır tepki, geçersiz koordinat veya denge hatasında ilgili simge gizlenir.
+2. Temel teması · G ve G+Q ekranında beyaz baklava G, pembe artı G+Q. Simgeler bağımsız açılıp kapatılır. R1, R2 ve kısmi temasta altı konum NumPy basınç × alan ağırlıklı ortalamasıyla 1e-8 SVG birimi içinde eşleşti.
+3. G+Q konumundan G konumu çıkarılır. Plan ve TXT raporunda işaretli ΔX, ΔY ve düzlemdeki uzaklık metre olarak gösterilir. Bu değerler yükler arasındaki bileşke konum farkıdır, zemin deplasmanı hesabı değildir.
+Yerel farklar base68.js, centers138-test.js, mobile138-test.py, plot138-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz, taşıma gücü ve bağımsız normatif onay açık. Tasarım kilitleri korunuyor. Sonraki hedef radye alan merkezine göre bileşke dışmerkezliklerini bağımsız geometrik örneklerle sınamak.
+İlk tarayıcı testi başlatma denemesi otomatik inceleme kullanım sınırına takıldı. Yeniden çalıştırılan Chromium mobile138, plot138, report137, report136, touch134, result137 ve Node centers138, balance137, map134 geçti. 3 ve −4 m fark için uzaklık 5 m. İki TXT özeti ekranla eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v139 · G02 açık · Radye alan merkezine göre dışmerkezlik
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v138 korundu. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. area139 doğrulanmış radye sınırında işaretli üçgen alanlarıyla geometrik merkez hesaplar. Dikdörtgen ve L kesit, ters sıra ve ötelenmiş koordinatlarda analitik kontrol 1e-9 içinde geçti.
+2. Aktif model → gravity118 → foundation133 → balance137 → ecc139. Tek boşluksuz radyede yay alanı ve geometrik alan farkı 1e-6 × max(1, alan) m² ile sınırlıdır. Pozitif dengeli tepkide ex = Xr − Xc, ey = Yr − Yc, e = hypot(ex,ey). Altı çözüm NumPy alan ve basınç ağırlıklı merkezlerle 1e-8 m içinde eşleşti. Kısmi temasta G+Q için ey yaklaşık −1,54565 m. Analitik (−3,4) m için e = 5 m.
+3. Temel teması · G ve G+Q → açık mavi halka ve kesikli bağlantılar. Plan ve TXT ortak dışmerkezlik özeti kullanır. Geometrik alan merkezi kullanılır. Kütle merkezi ve taşıma gücü kabulü kapsam dışıdır.
+Yerel farklar base68.js, area139-test.js, ecc139-test.py, mobile139-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve normatif onay yok. Tasarım kilitleri korunuyor. Sonraki hedef radye merkezine göre momentlerin doğrudan yay toplamlarıyla karşılaştırılması.
+Node area139, centers138, balance137, map134 ve Chromium mobile139, ecc139, plot138, report137, report136, touch134, result137 geçti. İki TXT özeti ekranla eşleşti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v140 · G02 açık · Radye merkezinde moment dengesi
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 tabanlı yerel v139 korundu. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. mom140 düşey zemin tepkisinin Mx = ey × R ve My = −ex × R değerlerini tek tek yayların işaretli moment toplamlarıyla karşılaştırır. Tolerans 1e-9 × (1 + mutlak yay momentleri toplamı) kN·m. İşaret, öteleme ve hatalı bileşke testleri geçti.
+2. Aktif model → gravity118 → foundation133 → audit140 → summary137 → describe140. Yük, tüm yay ve kısıt momentleri M − r × F ile radye alan merkezine, yay düğümü kotuna taşınır. Her eksende genel tolerans 1e-6 × max(1, mutlak moment terimleri) kN·m. R1/R2 ve kısmi temasta altı çözüm NumPy çapraz çarpımına göre 1e-8 mutlak ve 1e-10 bağıl toleransta geçti. Yüksek kenar yükünde Mx −4000 kN·m. En büyük genel kalıntı yaklaşık 1,03e-9 kN·m.
+3. Temel teması · G ve G+Q ekranı ve iki TXT indirmesi eşleşti. Node mom140, area139, centers138, balance137 ve Chromium report140, audit140, mobile139, plot138, result137, gravity118 geçti. Kesintiden önce başlatılan testlerin çıkışları doğrulandı. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+Yerel farklar base68.js, mom140-test.js, audit140-test.py, report140-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız normatif onay açık. Denge kontrolü taşıma gücü kabulü sağlamaz. Tasarım kilitleri korunuyor. Sonraki hedef G ve G+Q moment farklarını iki bağımsız yük çözümünden karşılaştırıp temas değişimlerini aynı tabloda göstermek.
+
+## v141 · G02 açık · Temas gruplarına göre moment farkları
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 kontrol edildi. Yerel v140 üzerinden devam edildi. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. group141 dört temas durumunu eşleşmiş yaylardan hesaplar. Eksik veya tutarsız eşleşmede karşılaştırmayı durdurur.
+2. compare141 ortak radye merkezi ve dengeyi denetler. Üç sentetik durumda NumPy basınç integrali ve çapraz çarpım geçti (atol 1e-8, rtol 1e-10). Grup toplamı sapması <1e-12. R1 kenar yükünde 39/85 yay açıldı, ΔA −9,50 m², ΔMx −4000 kN·m.
+3. Aktif model → gravity118 → foundation133 → summary137 → describe141 ekran ve soilReport133 TXT. İlk testte R2 yerine R1 beklentisi kullanıldı. R2 için 92,360 kN ile tekrar geçti. Her iki yük seçiminde TXT ekranla aynı.
+Yerel farklar base68.js, group141-test.js, diff141-test.py, report141-test.py, minicad/index.html, AGENTS sürüm işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve bağımsız normatif onay açık. Denge kontrolü taşıma gücü kabulü sağlamaz. Tasarım kilitleri korunuyor. Sonraki hedef gruptan yayları planda seçmek ve seçilen yay sayısını, tepki ve moment toplamlarını raporla eşleştirmek.
+Node group141, mom140, area139, balance137 ve Chromium diff141, report141 (düzeltilmiş), report140, audit140, mobile139, report136, edge133 geçti. Diğer testler çalıştırılmadı. Tekrarlı derleme SHA256 eşleşti.
+
+## v142 · G02 açık · Temel planında grup seçimi
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 doğrulandı. Yerel v141 temel alındı, Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. filter142 aynı durum kodlarını kullanarak tüm, değişen ve dört ayrı temas grubunu ayırıyor.
+2. gravity118 → foundation133 → soilMap134 içinde seçim noktaları, tepe işaretlerini ve düğüm listesini birlikte süzüyor.
+3. subtotal142 görünür yaylardan ortak merkeze göre ΔA, ΔR, ΔMx ve ΔMy topluyor. describe141 TXT ile 0,001 gösterim hassasiyetinde eşleşme denetlendi. Boş grup veri yok olarak ayrılıyor. TXT tüm grupları koruyor.
+Yerel farklar base68.js, filter142-test.js, map142-test.py, minicad/index.html, AGENTS sürümü, README, ana plan, devir, açık konular, sürüm kaydı, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Bağımsız mühendis ve normatif kabul açık, kesin tasarım kilitli. Sonraki hedef seçilen yayların kimliklerini ve toplamlarını ayrı dışa aktarmak, boş ve eski sonuçları engellemek.
+Node filter142, group141, mom140 ve Chromium map142, diff141, report141, touch134, mobile139 geçti. Üç sentetik senaryoda sayım farkı sıfır. NumPy kıyası atol 1e-8, rtol 1e-10 geçti. İki derlemenin SHA256 değeri aynı.
+
+## v143 · G02 açık · Temel temas grubu TXT
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 doğrulandı. Yerel v142 üzerinden ilerledi. Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. rows143 her görünür yay için düşey serbestliği ve durumunu doğrular. group141 ile ΔA, ΔR, ΔMx, ΔMy hesaplar. Dört durum ve boş liste sınandı.
+2. Aktif model → gravity118 → foundation133 → soilMap134 → selection143. G ve G+Q için radye, merkez, yay kimlikleri, koordinatlar, tepkiler, işaretli farklar ve subtotal142 özeti ayrı TXT içinde. Tam rapor değişmedi. Üç sentetik durumda görünen kimliklerle fark sıfır. Basınç × alan ve moment kolları ile karşılaştırma atol 1e-8, rtol 1e-10.
+3. Boş seçim, tutarsız filtre, denge hatası ve değişmiş model için indirme engeli. Testte model değişimi sonrası indirme sayacı denetlendi.
+Yerel farklar base68.js, rows143-test.js, export143-test.py, minicad/index.html, AGENTS işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis kabulü açık, kesin tasarım kilitli. Sonraki hedef etkin kesit düşey yük incelemesinde eleman seçimiyle iki yük halinin aynı uçtaki kuvvetlerini raporla eşleştirmek.
+Node rows143, group141, filter142 ve Chromium export143, map142, report141, touch134, diff141 geçti. İlk export143 geçersizleştirme denemesinde sayaç sonraki senaryoya sızdı ve zaman aşımı oldu. Testte click geri yüklenerek üç senaryo yeniden geçti. İki derleme SHA256 eşit.
+
+## v144 · G02 açık · Çubuk uç kuvvetleri
+
+development ad98bc39f95e464ac04a70925140e3a41673f212 doğrulandı. Yerel v143 temel alındı. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. ends144 yerel eksenleri, uçları ve sonlu değerleri doğrular. Başlangıçta eksi, bitişte artı işaretle iki uçta altışar bileşen. Sentetik işaret ve hata testleri geçti.
+2. Aktif model → gravity118 → foundation133 → pair144. R1 ve R2 için 24 çubukta iki yük sırası eşit. NumPy ham uç kuvvetlerinden dönüşüm kıyası atol 1e-8 ve rtol 1e-10 geçti. İlk testte tarayıcı kapanışındaki ad çakışması düzeltildi ve tekrar geçti. Bu karşılaştırma çözücünün bağımsız mühendislik doğrulaması değildir.
+3. Eleman ayrıntısı → review131 → report144. Kat, eleman, çubuk, düğüm, konum, yerel eksen, G, G+Q ve işaretli fark ekran ve TXT üzerinde. Bağımsız Q çözümü veya tasarım zarfı çıkarılmaz.
+Yerel farklar base68.js, ends144-test.js, pair144-test.py, report144-test.py, minicad/index.html, AGENTS sürümü, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis kabulü açık, kesin tasarım kilitli. Sonraki hedef seçili çubuğun başlangıç ve bitişini planda işaretlemek ve bölünmüş kirişlerde düğüm kimliklerini doğrulamak.
+Node ends144 ve Chromium pair144, report144, compare132, report141, export143 geçti. TXT ile ekran birebir eşleşti. Dört ondalık gösterimde fark sapması <0,00016. Tekrarlı derleme SHA256 eşit.
+
+## v145 · G02 açık · Çubuk uçlarını kalıp planında gösterme
+
+development 104c491fad942aa3bea185d5482678217cb295b6 doğrulandı. Yerel v144 bütünlük kontrolü geçti. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a aktarılmadı.
+1. nodes145 düğüm kimliği ve üç koordinatın birebir eşleşmesini arar. Metreden santimetreye dönüşüm, bölünmüş ve ters yönlü kiriş ile düşey kolon sentetik testlerinde sapma sıfır. Hatalı kayıtlar reddedildi.
+2. Aktif model → gravity118 → panel118 → focus145. report144 ile aynı from/to ve start80/end80 kullanılır. R2 üzerinde G ve G+Q için kolon ve kirişten plana geçiş ve geri dönüş sınandı.
+3. drawEnds145 başlangıç ve bitiş için ayrı işaretler, kotlar ve seçim sunar. Kaynak sonuç kaldırılınca vurgu temizlenir.
+Yerel farklar base68.js, nodes145-test.js, focus145-test.py, minicad/index.html, AGENTS işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Bölünmüş kiriş düğüm sınaması birim testi düzeyinde. Normatif ve bağımsız mühendis kabulü açık, kesin tasarım kilitli. Sonraki hedef plan üzerinde seçilen uçta işaretli kuvveti göstermek ve her bileşeni report144 ile karşılaştırmak.
+Node nodes145, ends144 ve Chromium focus145, focus125, compare132, report144, pair144 geçti. A/B tekil ve birlikte tuval çizimi ile eski vurgu temizliği geçti. İki derleme SHA256 eşit.
+
+## v146 · G02 açık · Kalıp planında yerel uç kuvvetleri
+
+development 104c491fad942aa3bea185d5482678217cb295b6 kontrol edildi. Yerel v145 üzerinden devam edildi. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. values146 ile N, Vy, Vz (kN) ve T, My, Mz (kN·m) iki uç için dört ondalık gösteriliyor. Eksik ve geçersiz değerler reddedildi.
+2. layout146 ayrı etiketler için 280, 390 ve 768 piksel genişlikte ortak nokta, sınır ve tek uç testlerini geçti. Yeterli yer yoksa değer panelden okunur.
+3. Aktif model → gravity118 → foundation133 → pair144 → focus145 → drawEnds145. G, G+Q ve Δ seçimi. R2 kiriş ve kolonda iki giriş yükü × iki eleman × iki uç × altı bileşen × üç sütun = 144 değer report144 ile dört ondalıkta birebir. Δ bağımsız Q çözümü değildir.
+Yerel farklar base68.js, values146-test.js, layout146-test.js, plan146-test.py, minicad/index.html, AGENTS sürümü, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Görüntü karşılaştırması bağımsız mühendislik doğrulaması sağlamaz. Tasarım kilitli. Sonraki hedef kiriş boyunca kritik kesit konumunu planda göstermek ve işaretli momenti kesit raporuyla eşleştirmek.
+Node values146, layout146, ends144, nodes145 ve Chromium plan146, focus145, report144, pair144 geçti. Başlık düzeltmesi sonrası plan146 tekrar geçti. İki derleme SHA256 eşit.
+
+## v147 · G02 açık · Kiriş kritik kesiti
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v146 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. peak147-test.js parça ofsetini, dört bileşende iki sınırı, hatalı konum ve denge reddini sınadı. analytic147-test.py iki analitik Mz tepe değerini ve konumunu doğruladı (atol 1e-8, rtol 1e-9).
+2. Aktif model → gravity118 → panel119 → chain120 → peak147. Aynı elemanın sıralı parçalarında My, Mz, Vy ve Vz için işaretli en büyük veya en küçük değer. Eşitlikte ilk eşleşme gösterilir. Ara düğüm dengesi sağlanmazsa seçim engellenir. G ve G+Q ayrı. diagram147 ile R2 G+Q değerleri ve mesafeler dört ondalıkta eşleşti.
+3. section119 → focus145 → drawEnds145. Plan etiketi yerel kesit kuvveti ve bütün kiriş mesafesini gösterir. Panel parça mesafesini ayrıca belirtir.
+Yerel farklar base68.js, peak147-test.js, analytic147-test.py, diagram147-test.py, plan147-test.py, minicad/index.html, AGENTS sürümü, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis onayı açık. Tasarım kilitli. Sonraki hedef seçili kritik kesitin altı işaretli bileşenini konum ve yük bilgisiyle TXT raporuna aktarmak ve ekranla eşleştirmek.
+Node peak147, nodes145, values146 ve Chromium analytic147, diagram147, plan147, span120, jump120, plan146, focus145 geçti. 16 seçimde uçlardan doğrusal enterpolasyonla çizim farkı en fazla 1e-6 piksel. İki derleme SHA256 eşit.
+
+## v148 · G02 açık · Kritik kesit raporu
+
+development bb3ca271abb5673588794c89895dfab794d922f6 kontrol edildi. Yerel v147 üzerinden devam edildi. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. components148 altı yerel ve altı global bileşeni aynı kesit yüzünde kN ve kN·m ile gösterir. Eksik veya sonlu olmayan veri reddedilir.
+2. Aktif model → gravity118 → chain120 → peak147 → section119 → report148. G veya G+Q altında bütün kirişte seçilen işaretli sınır, parça, kat, düğümler, kiriş ve parça mesafeleri, XYZ ve eksenler kayıtlı. İki analitik örnekte konum ve Mz (atol 1e-8, rtol 1e-9), dört ondalıklı TXT yerel/global değerler (atol 0,0000501) geçti.
+3. panel147 ve review131 ile seçime bağlı ekran ve TXT. Değer veya bileşen değişince rapor kapanır. İndirmeden önce model ve metin tekrar denetlenir.
+Yerel farklar base68.js, section148-test.js, analytic148-test.py, report148-test.py, minicad/index.html, AGENTS sürümü, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis kabulü açık, kesin tasarım kilitli. Sonraki hedef aynı kritik kesitte G ve G+Q etkilerini, aynı parça ve konum doğrulamasıyla karşılaştırmak.
+Node section148, peak147, ends144 ve Chromium report148, plan147, analytic148, report144, report141, compare132 geçti. 16 TXT ekran ile birebir eşleşti. Model değişiminden sonra indirme sayısı sıfır. İki derlemenin SHA256 değeri aynı.
+
+## v149 · G02 açık · Aynı kritik kesitte G ve G+Q
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v148 üzerinden devam edildi. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. delta149 aynı XYZ için yerel ve global altışar işaretli bileşeni karşılaştırır. Eksik, sonlu olmayan veya farklı konumdaki sonuçlar reddedilir.
+2. Aktif model → gravity118 → foundation133 → pair149 → section119. Her iki yük için parça sırası, mesafe, düğüm dengesi ve seçilen çubuğun eksenleri doğrulanır. Referans yükün seçtiği x sabit tutulur. İki analitik örnekte kesme ve moment fonksiyonlarıyla karşılaştırma geçti (atol 1e-8, rtol 1e-9). 5,70 m örnekte tepe konumları 2,85 ve 2,0691 m.
+3. panel147 → report149 → review131. Aynı kesitte iki yük ve yuvarlama öncesi Δ, birim ve referans yük gösterilir. Bağımsız Q çözümü veya tasarım zarfı üretilmez.
+Yerel farklar base68.js, delta149-test.js, analytic149-test.py, report149-test.py, minicad/index.html, AGENTS işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef G ve G+Q tepe konumlarını birlikte planda işaretlemek ve her konumdaki değerleri karşılaştırma raporuyla eşleştirmek.
+Node delta149, section148, peak147 ve Chromium report149, analytic149, report148, plan147, pair144, span120, jump120 geçti. 16 TXT birebir, 192 satırda gösterilen fark sapması <0,00016. Model değişimi sonrası eski indirme engellendi. İki derleme SHA256 eşit.
+
+## v150 · G02 açık · İki kritik kesiti planda göster
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel Git geçmişi ve ayrı manifesto yok. v149 bütünlük kontrolü sonrası yerel geliştirme. Uzak yazma yapılmadı.
+1. Aktif model → gravity118 → foundation133 → peaks150. My, Mz, Vy veya Vz için seçilen işaretli sınır her yükte ayrı aranır. pair149 her konumda iki çözümü karşılaştırır. analytic150 iki sentetik örnekte konum, moment ve kesme için atol 1e-8, rtol 1e-9 geçti.
+2. draw150 turkuaz ve sarı halkaları gerçek kesit koordinatlarında gösterir. markers150 ve layout146 ile yakın ve ortak konumlarda etiket çakışması sınandı.
+3. panel147 → focus145 → draw150. G ve G+Q kritik noktaları için kiriş başlangıcından mesafe, parça kimliği ve iki işaretli değer aynı panelde.
+Yerel farklar base68.js, markers150-test.js, analytic150-test.py, plan150-test.py, minicad/index.html, AGENTS işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis onayı açık. Kesin tasarım kilitli. Sonraki hedef iki kritik konumu tek raporda göstermek ve her satırı aynı kesit karşılaştırmasıyla doğrulamak.
+İlk plan150 denemesinde 390×699 görünümde tuval 58 piksele düştü. Çift kesit görünümünde modelleme araçları geçici gizlendi ve plan yeniden sığdırıldı. plan147 iki düğmeyi aynı adla bulduğundan yeni komutun adı ayrıldı. Her iki test yeniden geçti. 16 seçimde iki etiket ve referans rapor değerleri doğrulandı. Node markers150, layout146, peak147, delta149 ve Chromium plan150, analytic150, report149, plan147, focus145 geçti.
+
+## v151 · G02 açık · İki kritik kesit raporu
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v150 bütünlük kontrolü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Kullanıcı kararıyla uzak yazma yapılmadı.
+1. same151 aynı eleman, bileşen ve sınırı denetler. Eşit mesafede komşu parça uçları ayrı tutulur. Eşitlik yuvarlamadan önce değerlendirilir.
+2. Aktif model → gravity118 → peaks150 → pair149 → report151. Aynı ve farklı konumlu iki analitik örnekte dört özet satırının x, Mz ve Δ değerleri 0,0000501 mutlak toleransta geçti. Tasarım zarfı üretilmedi.
+3. panel147 ve review131 ile iki konumun özet tablosu ve report149 ayrıntıları tek TXT dosyasında. Referans yük, kiriş, parça, kat, XYZ, yerel ve global değerler korunur.
+Yerel farklar base68.js, same151-test.js, analytic151-test.py, report151-test.py, minicad/index.html, AGENTS işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef seçili kirişin dört bileşeninin iki sınırını tek özet tabloda vermek ve satırları tekil raporlarla doğrulamak.
+Node same151, markers150, delta149, section148, peak147 ve Chromium report151, analytic151, report149, report148, plan150 geçti. 16 indirmede metin farkı sıfır. Sekiz seçimde iki yük sırası eşit. Model değişince indirme engellendi. İki derlemenin SHA256 değeri aynı.
+
+## v152 · G02 açık · Kiriş kritik değerleri
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v151 üzerinden devam edildi. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. Aktif model → gravity118 → peaks150 → rows152. My, Mz, Vy ve Vz için her iki yükte işaretli minimum ve maksimumlar. Eleman, yük sırası, birim, sonlu değer ve sınır sırası doğrulanır.
+2. summary152 kiriş başlangıcından mesafe ve parça başlangıcından x değerini ayrı gösterir. İki sentetik analitik örnekte 32 değer kontrolü geçti. Dört ondalık için mutlak tolerans 0,0000501.
+3. panel147 → review131 → table152. 16 satır yatay kaydırılabilir tablo ve TXT olarak sunulur. Her sınır kendi konumuna aittir. Bu tablo tasarım zarfı değildir.
+Yerel farklar base68.js, rows152-test.js, analytic152-test.py, report152-test.py, minicad/index.html, AGENTS işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef tablodaki satırdan ilgili kesiti planda açıp değer ve konumu satırla eşleştirmek.
+Node rows152, same151, delta149, peak147 ve Chromium report152, analytic152, report151, report149, plan150, report144, report141 geçti. İki giriş yükünde 16 satır ayrı raporlarla eşleşti. İki TXT tablosu ekranla aynı. Model değişimi sonrası indirme sıfır. Tekrarlı derleme SHA256 eşit.
+
+## v153 · G02 açık · Özet satırından kalıp planına
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v152 bütünlük kontrolü geçti. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. row153 sekiz sütunu ve kesit koordinatlarını denetler. Plan koordinatı yuvarlanmış tablo değerinden türetilmez.
+2. Aktif model → gravity118 → peaks150 → summary152 → table152 → focus145. R2 üzerinde G ve G+Q girişlerinden 16 satırın her biri seçildi. İlk testte diyagramı açma adımı eksik olduğu için zaman aşımı oldu. Adım eklenip tekrar çalıştırıldı.
+3. Seçili satırdan açılan planda tablo korunur. Dönüşte işaret, yatay kaydırma ve klavye odağı geri yüklenir. Model değişimi ve sonuç bağlantısı denetlenir.
+Yerel farklar base68.js, row153-test.js, touch153-test.py, minicad/index.html, AGENTS sürümü, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis onayı açık. Kesin tasarım kilitli. Sonraki hedef seçilen satırdan aynı kesitin altı bileşenini açmak ve bunları report149 ile doğrulamak.
+Node row153, rows152, nodes145, peak147 ve Chromium touch153, report152, analytic152, plan147, plan150, report151 geçti. İlk kaydırma testi gerçek seçim konumu yerine istenen 40 pikseli varsaydı ve başarısız oldu. Tıklama anında ölçerek tekrarlandı. 32 dönüşte yatay fark sıfır, satır odağı ve çizilen etiket doğru. Eski model açılmadı. İki derleme SHA256 eşit.
+
+## v154 · G02 açık · Seçili kesit bileşenleri
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v153 üzerinden devam edildi. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. matrix154 yerel ve global altışar satırı G, G+Q, Δ ve birimle verir. Tutarsız fark ve eksik değerler reddedilir.
+2. Aktif model → gravity118 → peaks150 → row153 → section154. Referans yükün altı yerel ve global değeri ile tam koordinatlar section119 üzerinden doğrulanır. İki analitik örnek ve iki yük seçimi için mutlak tolerans 0,0000501. Değiştirilmiş koordinat reddedildi.
+3. focus145 → panel154. Kalıp planından ayrılmadan altı bileşen incelenir. Eksen değişimi konumu değiştirmez. Δ bağımsız yük çözümü değildir.
+Yerel farklar base68.js, matrix154-test.js, analytic154-test.py, panel154-test.py, minicad/index.html, AGENTS işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef plan üzerinden seçili kesit raporunu indirmek ve model değişiminde eski dosya üretimini engellemek.
+Node matrix154, row153, rows152, delta149 ve Chromium panel154, touch153, analytic154, report152, plan150, plan147 geçti. İlk panel154 denemesinde gizli yönetici görünümü sonucu kapattı. Bağlı plan, sürüm ve model kontrolüyle düzeltildi. Yeniden sınanan 32 seçimde 384 satır report149 ile eşleşti. Tekrarlı derleme SHA256 eşit.
+
+## v155 · G02 açık · Kalıp planından kesit raporu
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v154 bütünlük kontrolü geçti. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. name155 kat, kiriş, parça, bileşen, sınır, yük ve kiriş mesafesini dosya adına ekler. Geçersiz seçim ve dosya adı karakterleri sınandı.
+2. Aktif model → gravity118 → peaks150 → row153 → section154 → export155 → report149. İki analitik model ve iki referans yük için yerel ve global TXT değerleri 0,0000501 mutlak toleransta geçti. Değiştirilmiş matris reddedildi.
+3. panel154 ile iki eksen takımını aynı TXT içinde indir. Aktif plan, analiz, model, seçili satır ve görünür tablo yeniden denetlenir.
+Yerel farklar base68.js, name155-test.js, analytic155-test.py, download155-test.py, minicad/index.html, AGENTS işaretçisi, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef etkin modelin tüm kirişlerinde kritik kesitleri kat bazında listelemek ve her kiriş özetine bağlamak.
+Node name155, matrix154, row153, delta149, section148 ve Chromium download155, analytic155, panel154, report149, report152 geçti. 32 TXT birebir eşleşti. Eski düğme, model değişimi ve sonuç kaldırma durumlarında indirme sıfır. Tekrarlı derleme SHA256 eşit.
+
+## v156 · G02 açık · Kat bazında kirişler
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v155 bütünlük kontrolü geçti. Yerel Git geçmişi ve ayrı manifesto yok. GitHub'a yazılmadı.
+1. floors156 kat numarası ve eleman kimliği ile parçaları birleştirir. Aynı adlı kirişleri ayırır ve eksik çubukları bildirir.
+2. Aktif model → gravity118 → foundation133 → floorRows156 → peaks150. R1 ve R2 toplam 12 kiriş, 192 sonuç tekil summary152 ile dört ondalıkta eşleşti. Bu karşılaştırma bağımsız çözücü doğrulaması sağlamaz.
+3. panel156 → beam156 → table152 → focus145. Kat ve bileşen filtreleri, kritik kesite geçiş, dönüş ve model değişince eski satırların kaldırılması sınandı.
+
+Yerel farklar base68.js, floors156-test.js, groups156-test.py, panel156-test.py, minicad/index.html, AGENTS sürümü, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Fiziksel cihaz ve diğer testler çalıştırılmadı. Normatif ve bağımsız mühendis onayı açık. Kesin tasarım kilitli. Sonraki hedef kat genelinin TXT raporunu üretmek ve her satırı kiriş özetiyle eşleştirmek.
+Node floors156, rows152, row153, same151 ve Chromium panel156, groups156, report152, touch153, plan150, report151 geçti. Tekrarlı derleme SHA256 eşit.
+
+## v157 · G02 açık · Kat kirişlerini indir · TXT
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v156 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. sections157 eksik, yanlış kirişli veya eksik satırlı raporu reddeder.
+2. Aktif model → gravity118 → foundation133 → panel156 → report157 → summary152. Filtrelerden bağımsız G ve G+Q için My, Mz, Vy, Vz alt ve üst sınırları alınır. R1 ve R2 sentetik modellerinde 12 kiriş ve 192 satır tekil özetlerle birebir eşleşti.
+3. Seçilen katın bütün kirişleri tek dosyaya alınır. Model değişince eski sonuç indirilemez.
+
+Yerel farklar base68.js, sections157-test.js, report157-test.py, download157-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz, bağımsız çözüm ve diğer testler çalıştırılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef kat raporunda her bileşenin uç değerini yöneten kiriş ve kesiti göstermek ve tüm satırlarla karşılaştırmak.
+Node sections157, floors156, rows152, row153, same151 ve Chromium download157, panel156, report157, groups156, download155, report152 geçti. İlk download157 ölçümünde Playwright döndürülen sayaç fonksiyonunu çağırdı. Kurulumun dönüşü kaldırılınca model değişimi sonrası sıfır indirme doğrulandı. Dört TXT dosyasında 256 satır ekranla aynı.
+
+## v158 · G02 açık · Kat uç değerleri
+
+development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v157 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. limits158 yerel My, Mz, Vy, Vz için her yük ve sınırı ayrı karşılaştırır. Yuvarlama öncesi işaretli değerler kullanılır. Tam eşitlikte ilk kiriş gösterilir.
+2. Aktif model → gravity118 → foundation133 → summary152 → report157. R1 ve R2 sentetik modellerinde 192 ayrıntı satırı ve 48 uç değer Math.min ve Math.max ile tekil özetlerden kontrol edildi. Sapma yok. Bu kontrol çözümü bağımsız olarak doğrulamaz.
+3. panel156 → floorRows156 → limits158 → line158. G ve G+Q satırlarından ilgili kiriş kartına geçilir. Eksik sonuçta özet gösterilmez.
+
+Yerel farklar base68.js, limits158-test.js, report158-test.py, panel158-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz, bağımsız çözüm ve diğer testler çalıştırılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef kat uç değerinden doğrudan plan kesitine gitmek ve dönüşte kat ve filtreleri korumak.
+Node limits158, sections157, floors156, rows152, row153, same151 ve Chromium panel158, report158, download157, panel156, report157, groups156 geçti. Mobil görünümde 8 Mz Min satırı TXT ve odaklanan kirişle eşleşti.
 
 ## v159 · G02 açık · Kat uç değerinden plandaki kesite geçiş
 
@@ -1062,9 +1415,85 @@ development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v158 b�
 Yerel farklar base68.js, source159-test.js, plan159-test.py, export159-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz, bağımsız çözüm ve diğer testler çalıştırılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef plan görünümünden çıkmadan aynı kesitte G ve G+Q farkını incelemek ve tüm altı bileşeni kesit raporuyla karşılaştırmak.
 Node source159, limits158, sections157, floors156, rows152, row153 ve Chromium plan159, export159, panel158, report158, touch153 geçti. 8 geçiş ve kesit TXT karşılaştırması eşleşti. download155 paralel koşuda Vy etiketini okuyamadı, tek başına geçti. Aralıklı görünürlük sorununun nedeni kesinleşmedi.
 
-## MiniCad v168 · G02
+## v160 · G02 açık · Sabit kesitte düşey yük farkı
 
-[Güncel belge](MiniCad-v168/MASTER_PLAN.md) · [Bütünlük](MiniCad-v168/SHA256SUMS)
+development 3af89d609c9c974a23b4d6756b1be7d47bfcb8c4 doğrulandı. Yerel v159 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. offset160 kenar boşluğunu dikkate alır. Dört geometride yinelenen kaydırma sıfır.
+2. focus145 → frame160. Kesit açılırken ve ayrıntı paneli boyut değiştirirken görünürlük sağlanır. 8 zorlanmış ekran dışı durumda etiket çizildi. Önceki aralıklı hatanın tek nedeni olduğu doğrulanmadı.
+3. Aktif model → gravity118 → foundation133 → section154 → panel154. Kritik konum ve rapor referansı sabitken altı yerel bileşen için G, G+Q ve farkı izlenir.
+
+Yerel farklar base68.js, offset160-test.js, visible160-test.py, compare160-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef normal formdan düşey çözümde kat yük toplamlarını mesnet tepkileriyle karşılaştırmak ve denge sapmasını göstermek.
+Node offset160, matrix154, source159, row153, limits158 ve Chromium compare160, visible160, export159, panel154 geçti. 48 bileşen gösterimi tabloyla aynı, yuvarlanmış fark sapması 0,000151 birimden küçük. download155 paralel koşuda dönüşte satır odağı beklerken zaman aşımı verdi, tek başına geçti. Aralıklı dönüş riski açık. Diğer testler çalıştırılmadı.
+
+## v161 · G02 açık · Kat yükleri ve düşey denge
+
+development 3af89d609c9c974a23b4d6756b1be7d47bfcb8c4 doğrulandı. Yerel v160 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. loads161 etkin çözümün düşey düğüm yüklerini elemanın tanım katına göre gruplar. Temel ayrı tutulur. İki katlı elle hesaplanan örnekte G toplamları −9, −4, −12 kN, Q toplamları 0, −8, 0 kN ile tam eşleşti.
+2. gravity118 → balance161 → balance137. R1 ve R2 G ve G+Q için katlar ve temel toplamı ile çözücü yük farkı 1e-8 kN altında. Zemin ve kısıt tepkileri dahil en büyük mutlak kalan 6,25e-11 kN altında. 1 kN hata reddedildi. Mevcut bağıl 1e-6 sayısal tolerans korundu.
+3. panel118 → panel161. Seçilen yük durumu için +Z yukarı alınır. Bina dengesi katlar arası kuvvet aktarımını doğrulamaz.
+
+Yerel farklar base68.js, loads161-test.js, balance161-test.py, panel161-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözücü testi yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef kat yüklerini temel raporuna bağlamak ve TXT değerlerini iki yük durumunda ekranla eşleştirmek.
+Node balance137, mom140, loads161, offset160 ve Chromium panel161, balance161, visible160, report158 geçti. R2 toplamları G −626,33 ve G+Q −718,69 kN. Model değişince panel temizlendi. Diğer testler çalıştırılmadı.
+
+## v162 · G02 açık · Temel raporunda kat yükleri
+
+development 3af89d609c9c974a23b4d6756b1be7d47bfcb8c4 doğrulandı. Yerel v161 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. balanceText162 ekranda ve TXT içinde aynı işaret, birim ve hassasiyeti kullanır. −10 ve −20 kN için −30 kN toplam, +29 ve +1 kN tepkiyle sıfır kalan gösterildi.
+2. Aktif model → gravity118 → foundation133 → balance161 → soilReport133. R1 ve R2 sentetik modellerinde iki durumun sırası ile yük, yay ve kısıt toplamları denetlenir. Ters sıra reddedildi.
+3. table162 katları ve temeli ayrı gösterir. G ve G+Q sütunları, toplam ve ΣFz satırları ile TXT düğmesi uzun temas listesinin önüne alındı.
+
+Yerel farklar base68.js, text162-test.js, pair162-test.py, download162-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef kat yüklerinin eleman türüne göre dağılımını göstermek ve alt toplamları kat toplamlarıyla eşleştirmek.
+Node loads161, balance137, mom140, text162 ve Chromium download162, pair162, report137, panel161, balance161, report141 geçti. İki yük seçiminde ekran ile TXT eşleşti. Diğer testler çalıştırılmadı.
+
+## v163 · G02 açık · Eleman türüne göre düşey yükler
+
+development 3af89d609c9c974a23b4d6756b1be7d47bfcb8c4 doğrulandı. Yerel v162 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. loads161 → types163. Düşey yük vektöründeki her düğüm, sahibi olan elemanın tür ve tanım katıyla eşleştirilir. Elle oluşturulan örnekte G+Q kolon −6, kiriş −8, perde −3 ve döşeme −16 kN. İki parçalı kiriş tek sayıldı. Mesnet kuvveti veya katlar arası yük aktarımı bu yöntemle ölçülmez.
+2. Aktif model → gravity118 → balance161 → foundation133 → soilReport133 → report163. R1 ve R2 kat toplamlarına göre G ve G+Q mutlak farkları 1e-8 kN altında. İki yük durumunda uyuşmayan eleman dağılımı reddedildi.
+3. table163 açılır tablosunda adet, G, Q ve G+Q gösterilir. TXT satırlarında eleman kimlikleri yer alır.
+
+Yerel farklar base68.js, types163-test.js, report163-test.py, mobile163-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef tür satırından tekil eleman yüklerine inmek ve toplamların eşleşmesini doğrulamak.
+Node types163, loads161, text162, balance137 ve Chromium mobile163, report163, download162, panel161, balance161, pair162 geçti. Mobil görünümde iki yük seçiminde tablo satırları indirilen TXT ile eşleşti. Diğer testler çalıştırılmadı.
+
+## v164 · G02 açık · Tekil eleman yükleri
+
+development 3af89d609c9c974a23b4d6756b1be7d47bfcb8c4 doğrulandı. Yerel v163 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. loads161 → types163. Düşey düğüm yükleri eleman kimliğine göre toplandı. İki S1 için −1 ve −5 kN ayrı kaldı. İki parçalı kiriş −8 kN, perde −3 kN ve döşeme G+Q −16 kN elle beklenen değerlerle eşleşti.
+2. Aktif model → gravity118 → balance161 → foundation133 → soilReport133 → report163. R1 ve R2 için düğüm vektörlerinden tekrar toplanan G ve Q ile tekil değer farkları en fazla 1e-9 kN. Bu işlem bağımsız çözüm doğrulaması sağlamaz. Yükler elemana atanmış düğüm yükleridir.
+3. table163 tür düğmesi tekil kartları açar. TXT raporunda kat, tür, ad, kimlik, G, Q ve G+Q yer alır.
+
+Yerel farklar base68.js, members164-test.js, report164-test.py, mobile164-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef tekil yükten plandaki elemana geçmek ve dönüşte aynı kaydı korumak.
+Node members164, types163, loads161, text162 ve Chromium mobile164, report164, mobile163, report163, panel161, balance161 geçti. Mobil kartlar, adet ve TXT eşleşti. Diğer testler çalıştırılmadı.
+
+## v165 · G02 açık · Tekil yük kartından kalıp planına geçiş
+
+development 3af89d609c9c974a23b4d6756b1be7d47bfcb8c4 doğrulandı. Yerel v164 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. memberPlan165 eleman anahtarı, kaynak kimliği, tür ve katı denetler. Temel için kayıtlı plan katını kullanır. İki S1 doğru ayrıldı, bozuk referanslar reddedildi.
+2. Aktif çözüm → foundation133 → table163 → bind165 → openPlan145 → drawFocus125. Düğüm yükü kartından kalıp planına geçilir. R2 üzerinde G ve G+Q için vurgulanan nesne, kart ve TXT karşılaştırıldı.
+3. Sonuca dönüşte aynı kart odaklanır. Model değişirse plan yük özeti kaldırılır. Hesap motoru ve yük değerleri değişmedi.
+
+Yerel farklar base68.js, resolve165-test.js, plan165-test.py, stale165-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef aynı türdeki yükleri planda sırayla incelemek ve dönüşte son gösterilen kartı odaklamak.
+Node resolve165, members164, types163, loads161 ve Chromium stale165, plan165, mobile164, report164, plan159, focus125 geçti. Enter ve boşluk tuşu, bekleme, dönüş ve model değişimi sınandı. Diğer testler çalıştırılmadı.
+
+## v166 · G02 açık · Kalıp planında elemanlar arasında geçiş
+
+development 3af89d609c9c974a23b4d6756b1be7d47bfcb8c4 doğrulandı. Yerel v165 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. sequence166 aynı kat ve türdeki kartları kimlikleriyle eşler. Aynı ad, ters kart sırası ve yinelenen kimlik sınandı.
+2. Aktif model → gravity118 → foundation133 → table163 → bind165 → drawFocus125. Önceki ve Sonraki düğmeleri rapor sırasını izler. İlk nav166 denemesi gizli tabloyu bekledi. Referans değerler plan öncesinde alınarak test düzeltildi.
+3. Sonuca dön son gösterilen karta odaklanır. Model değişimi kontrolü aktif kartı izler. Yük ve çözüm hesabı değişmedi.
+
+Yerel farklar base68.js, sequence166-test.js, nav166-test.py, return166-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef kat ve tür içinde en büyük mutlak düşey yükü belirlemek ve G ile G+Q için tekil rapor satırlarıyla karşılaştırmak.
+Node sequence166, resolve165, members164, types163 ve Chromium return166, nav166, stale165, plan165, mobile164, report164 geçti. R2 iki yük seçiminde kart metinleri ve plan değerleri aynı. Diğer testler çalıştırılmadı.
+
+## v167 · G02 açık · Tür içinde en büyük mutlak düşey yükler
+
+development 3af89d609c9c974a23b4d6756b1be7d47bfcb8c4 doğrulandı. Yerel v166 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. peaks167 her kat ve tür içinde G ve G+Q için yuvarlanmamış mutlak değerleri karşılaştırır. −10 ve +10 kN eşitliğinde ilk kayıt −10 kN korunur. Sıfır ve geçersiz girdiler sınandı.
+2. Aktif model → gravity118 → foundation133 → types163 → report163 → line167. R1/R2 tekil kayıtları üzerinde Math.max ile seçilen kimlik, işaretli değer ve tam eşitlik sayısı eşleşti. Düğüm yükü büyüklüğü kapasite veya tasarım uygunluğu göstermez.
+3. table163 üzerinden her iki yük durumu için bind165 ile planda vurgulama ve son karta dönüş.
+
+Yerel farklar base68.js, peaks167-test.js, report167-test.py, mobile167-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef yük denetiminde eleman bazında öz ağırlık ile ek sabit yükün ayrıştırılabilirliğini kontrol etmek ve toplamları G vektörüyle karşılaştırmak.
+Node peaks167, sequence166, resolve165, members164, types163 ve Chromium mobile167, report167, mobile164, report164, stale165, nav166 geçti. Mobil düğmeler ve TXT aynı, plan vurgusu ve dönüş kimliği doğrulandı. Diğer testler çalıştırılmadı.
 
 ## v168 · G02 açık · Öz ağırlık ve ilave G
 
@@ -1075,3 +1504,121 @@ development 3af89d609c9c974a23b4d6756b1be7d47bfcb8c4 doğrulandı. Yerel v167 b�
 
 Yerel farklar build.py, base68.js, sources168-test.py, split168-test.js, mobile168-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef ilave G için nokta, çizgi ve yüzey kayıtlarını ayrı gösterip alt toplamları doğrulamak.
 Node split168, peaks167, members164, types163, loads161 ve Chromium sources168, mobile168, report167, balance161, mobile167, nav166 geçti. Ek kayıtlar olmadan aynı yük motoruyla hesaplanan öz ağırlıklar 1e-9 kN içinde eşleşti. Mobil ekran, plan ve indirme eşleşti. Diğer testler çalıştırılmadı.
+
+## v169 · G02 açık · İlave sabit yük kaynakları
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı. Onaylı v168 aktarımı tek commit ile tamamlandı. Yerel Git geçmişi ve ayrı manifesto yok. v169 yerelde.
+1. build.py → load52Build içinde düşey G katkıları kayıt türüyle biriktirilir. R1/R2 sentetik modellerinde +3 kN nokta ve −2 kN/m çizgi kontrol edildi. −7 kN/m Q sabit yüke alınmadı. Yüzey katkısı ayrı izlendi. Yük vektörü hesabı değişmedi.
+2. gravity118 → balance161 → split168 → report163. İlave G ile üç bileşenin toplamı 1e-8 × maks(1, |ilave G|) kN içinde olmalı. Eksik, sonsuz veya tutarsız kayıt reddedildi.
+3. table163 ve bind165 ile TXT aynı işaretli düşey bileşkeleri kN olarak gösterir. Bu değerler çizgi ve yüzey yüklerinin eleman üzerindeki toplamlarıdır.
+
+Yerel farklar build.py, base68.js, split168-test.js, mixed169-test.py, parts169-test.js, mobile169-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef hareketli yükleri aynı üç türde izlemek ve toplam Q ile eşleştirmek.
+Node parts169, split168, peaks167, members164, types163 ve Chromium mixed169, sources168, report167, balance161, nav166 geçti. mobile169 paralel çalışmada kart odağı beklerken zaman aşımı verdi. Tek başına geçti, aralıklı dönüş riski açık. Diğer testler çalıştırılmadı.
+
+## v170 · G02 açık · Hareketli yüklerin düşey bileşenleri
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı. Yerel v169 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. build.py → load52Build. G ve Q katkıları ayrı tutulur. R1 ve R2 üzerinde 29 elemanda +4 kN nokta, −7 kN/m çizgi ve yüzey yüklerini içeren modellerde Q vektörü ile alt toplam farkı 1e-9 kN altında. Çözüm vektörü değiştirilmedi.
+2. gravity118 → balance161 → split168 → live170 → report163. Üç bileşen toplamının Q ile fark sınırı 1e-8 × maks(1, |Q|) kN. Elle toplama örneği +4 −21 −10 = −27 kN. 1 kN hata ve eksik kayıt reddedildi.
+3. table163, bind165 ve TXT aynı işaretli düşey bileşkeleri kN olarak gösterir. Yük şiddetleri eleman üzerinde toplanmıştır.
+
+Yerel farklar build.py, base68.js, split168-test.js, parts169-test.js, mixed170-test.py, live170-test.js, mobile170-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef G ve Q kaynaklarını kat bazında karşılaştırmak ve bileşen toplamlarını kat yükleriyle doğrulamak.
+Node live170, parts169, split168, peaks167, members164, types163 ve Chromium mobile170, mixed170, mixed169, report167, balance161, nav166 geçti. Mobil görünümde Q kartı, plan ve TXT eşleşti. Diğer testler çalıştırılmadı.
+
+## v171 · G02 açık · Kat bazında düşey yük bileşenleri
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı. Yerel v170 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. floors171 elemanları tanım katında toplar. Temel ayrı tutulur. Elle G −23, Q −5, G+Q −28 kN örneği tam eşleşti. Yinelenen eleman ve 1 kN tutarsızlık reddedildi.
+2. Aktif model → gravity118 → foundation133 → balance161 → rows171 → soilReport133. R1 ve R2 için 3 kat ve 2 temel toplamlarında düğüm vektörlerine göre G ve Q farkı 1e-9 kN altında. Kabul sınırı 1e-8 × maks(1, |referans|) kN. Bu işlem bağımsız çözücü doğrulaması sağlamaz.
+3. table171 öz ağırlık, nokta, çizgi, yüzey ve toplamları G, Q, G+Q sütunlarıyla gösterir. İşaret +Z yukarıdır.
+
+Yerel farklar base68.js, floors171-test.js, report171-test.py, mobile171-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef kat bazındaki bileşenleri bina toplamlarıyla karşılaştırmak ve yük vektöründen sapmayı göstermek.
+Node floors171, live170, parts169, split168, types163, loads161 ve Chromium mobile171, report171, download162, panel161, mixed170, balance161 geçti. İki yük seçiminde mobil kat tabloları ile indirilen TXT aynı. Diğer testler çalıştırılmadı.
+
+## v172 · G02 açık · Bina ve temel yük toplamları
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı. Yerel v171 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. floors171 → building172. Elle G −23, Q −5, G+Q −28 kN sınandı. 1 kN tepki hatası yük kontrolünü etkilemeden dengeyi bozdu. 1 kN çözücü sapması yük kontrolünde yakalandı.
+2. Aktif model → gravity118 → foundation133 → balance161 → summary172 → soilReport133. R1/R2 için G ve G+Q çözücü yükü, Q ise bunların farkıdır. Ayrıca doğrudan düğüm vektörlerine göre fark 1e-9 kN altında. En büyük çözücü farkı <4,84e-13 kN, düşey kalan <6,22e-11 kN. Yük sınırı 1e-8 × maks(1, |referans|) kN, kuvvet dengesi balance137 toleransını kullanır. Bu işlem bağımsız çözücü doğrulaması sağlamaz.
+3. table172 G ve G+Q için kuvvet dengesini ayrı sunar. Q için bağımsız tepki çözümü yapılmaz.
+
+Yerel farklar base68.js, building172-test.js, report172-test.py, mobile172-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef kat yüklerinin orijine göre momentlerini düğüm kuvvet ve momentlerinden bulup çözücüyle doğrulamak.
+Node building172, floors171, live170, parts169, split168, loads161 ve Chromium mobile172, report172, mobile171, report171, panel161, balance161 geçti. İlk mobil beklenti değişmemiş R2 içindi. 65 cm kirişli modelin düğüm vektörleriyle tekrar doğrulandı. G −630,83, Q −92,36, G+Q −723,19 kN. Diğer testler çalıştırılmadı.
+
+## v173 · G02 açık · Kat momentleri ve bina dengesi
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı. Yerel v172 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. moments173 global orijine göre Σ(M + r × F) kullanır. Tanım katı ve temel ayrı tutulur. Elle G (−19,19,7), G+Q (−25,23,8) kN·m elde edildi. 1 kN·m hata ve tekrarlı serbestlik yakalandı.
+2. Aktif model → gravity118 → balance161 → moments173 → soilReport133. R1 ve R2 için NumPy ile aynı düğüm verilerinden fark ≤1e-9 kN·m. Çözücü yük farkı <9,1e-13, denge kalanı <1,68e-10 kN·m. Yük toleransı eksen başına 1e-8 × maks(1, |referans|), denge toleransı 1e-6 × maks(1, mutlak yük ve tepki momentleri). Bağımsız çözüm doğrulaması yapılmadı.
+3. table173 ve TXT, G ve G+Q için global Mx, My, Mz yüklerini ve bina tepkilerini gösterir. Bu değerler kat kesit tesirleri değildir.
+
+Yerel farklar base68.js, moments173-test.js, report173-test.py, mobile173-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz testi yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef orijin değişiminde moment dönüşümünü ve denge kalanını analitik örnekle sınamak.
+Node moments173, building172, floors171, mom140, balance137, loads161 ve Chromium mobile173, report173, mobile172, report172, panel161, balance161 geçti. Mobil tablo satırları TXT ile eşleşti. Diğer testler çalıştırılmadı.
+
+## v174 · G02 açık · Radye merkezine göre momentler
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı. Yerel v173 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. shift174 global O noktasından P noktasına M(P) = M(O) − OP × F dönüşümünü uygular. P=(1,−2,3) m için elle (−23,11,3) kN·m. Tepkide +1 kN X hatası (0,−3,−2) kN·m kalan üretti.
+2. Aktif model → gravity118 → foundation133 → audit140 → moments173 → soilReport133. Radye merkezinin X,Y koordinatları ve yay kotu kullanıldı. R1/R2 G ve G+Q kat momentleri aynı düğüm verileriyle NumPy karşılaştırmasında 1e-9 kN·m içinde. Dönüştürülen yük farkı <1,37e-12 ve denge kalanı <4,70e-11 kN·m. Bağımsız çözüm doğrulaması yapılmadı.
+3. table173 ayrı referans başlıkları ve kN·m birimiyle iki tablo grubu sunar. Merkez veya kot doğrulanmazsa uyarı verir.
+
+Yerel farklar base68.js, shift174-test.js, report174-test.py, mobile174-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz testi yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef kat yük bileşkelerinin plandaki konumlarını hesaplamak ve momentlerle doğrulamak.
+Node shift174, moments173, building172, floors171, mom140, balance137 ve Chromium mobile174, report174, mobile173, report173, mobile172, report172 geçti. Mobil tablolar ve TXT satırları eşleşti. Diğer testler çalıştırılmadı.
+
+## v175 · G02 açık · Kat yük bileşkeleri
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı. Yerel v174 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. center175 global X = −My/Fz, Y = Mx/Fz. Düğüm momentleri dahil, Mz ayrı. Net yatay kuvvet veya sıfıra yakın Fz için eşik 1e-9 × maks(1, Σ|Fz|) kN. Elle −10 kN altında (2,3) m ve +5 kN·m ek momentle (2,2.5) m.
+2. Aktif model → gravity118 → moments173 → centers175 → soilReport133. R1/R2 aynı düğüm verileriyle NumPy karşılaştırmasında 10 bileşke için moment farkı ≤1e-9 kN·m. Bağımsız çözüm doğrulaması yapılmadı.
+3. panel175 → openPlan145 → mark175. Katlar için sarı hedef, temel için sayısal sonuç. Bunlar tanım katına ait statik yük bileşkeleridir. Kütle merkezi hesabı kapsam dışıdır.
+
+Yerel farklar base68.js, center175-test.js, report175-test.py, mobile175-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz testi yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef aynı katta G ve G+Q bileşkelerini birlikte çizip aralarındaki mesafeyi koordinatlarla doğrulamak.
+Node center175, shift174, moments173, building172, floors171, mom140 ve Chromium mobile175, report175, mobile174, report174, mobile173, report173 geçti. 8 plan geçişinde konum ve dönüş doğrulandı. Diğer testler çalıştırılmadı.
+
+## v176 · G02 açık · G ve G+Q bileşkeleri
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı. Yerel v175 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. pair176 aynı katın G+Q koordinatlarından G koordinatlarını çıkarır. Mesafe düzlemde Öklid uzaklığıdır. Geçersiz sonuç için işaret konmaz.
+2. Aktif model → gravity118 → moments173 → centers175 → pairs176 → soilReport133. R1/R2 NumPy karşılaştırmasında ΔX, ΔY ve mesafe farkı ≤1e-12 m. Bağımsız çözüm doğrulaması yapılmadı.
+3. panel175 → openPlan145 → mark176. Aynı katta iki nokta çakışsa da halka ve artı ayırt edilebilsin. Temel için sayısal sonuç. Statik yük bileşkeleri, kütle merkezi kapsam dışı.
+
+Yerel farklar base68.js, pair176-test.js, report176-test.py, mobile176-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz testi yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef etkin kat kütle merkezi girdilerini denetlemek ve toplamları kütle matrisiyle doğrulamak.
+Node pair176, center175, shift174, moments173, building172, floors171 ve Chromium mobile176, report176, mobile175, report175, mobile174, report174 geçti. Diğer testler çalıştırılmadı.
+
+## v177 · G02 / BA07 açık · Eleman katına göre kütle merkezleri
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı, uzak v168. Yerel v176 SHA256 geçti. Git geçmişi ve ayrı manifesto yerelde yok. Uzak yazılmadı.
+1. modal84 → foundation133 → balance161.types → mass177. Eleman katı üzerinden tam köşegenin X bileşeni bir kez sayılır. XYZ eşitliği, sıfır dönme kütlesi, DOF tekilliği ve toplam (bağıl 1e-9) aranır. Σ(m·r)/Σm için 4 t el hesabında (4,−1) m sapma sıfır.
+2. report177 → soilReport133. R1/R2 temel dahil 54.426486 ve 66.693315 t. Aynı model Y köşegeni NumPy karşılaştırması ≤1e-9 t ve m. Bağımsız fiziksel model doğrulaması yok.
+3. panel175 → openPlan145 → mark175. Kat satırı plana gider, temel sayısaldır. Düşey elemanların kayıt katı esas alındığından diyafram veya etkin modal kütle kabulü yapılamaz. Normatif kabul, fiziksel cihaz ve mühendis onayı açık. Kesin tasarım kilitli.
+Yerel farklar base68.js, mass177-test.js, report177-test.py, mobile177-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Sonraki adım iki katlı modelde düğüm kotuna dağıtımı bağımsız el hesabıyla karşılaştırmak ve temel dahil kütle korunmasını göstermek.
+Node mass177, pair176, center175, shift174, moments173, building172, floors171 ve Chromium mobile177, report177, mobile176, report176, mobile175, report175 geçti. Diğer testler çalıştırılmadı.
+
+## v178 · G02 / BA07 açık · Gerçek düğüm kotları
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı, uzak v168. Yerel v177 SHA256 geçti. Git geçmişi ve ayrı manifesto yerelde yok. Uzak yazılmadı.
+1. modal84 → foundation133 → balance161.types → mass177. Tam öteleme köşegeninde X kütlesini gerçek Z değerine göre bir kez say. Yakın kotları birleştirme. İki katlı el örneğinde varsayılan uç kütleleriyle −1, 2, 5 m kotlarında 5, 8, 4 t ve merkezler (0,0), (3,1.5), (−3,3) m. Sapma sıfır. Boş ara kotun merkezi tanımsız.
+2. levels178 → soilReport133. R1/R2 temel dahil toplam farkları −7.11e−15 ve 0 t, bağıl sınır 1e−9. NumPy aynı model Y yönü üzerinden merkez ve kütle karşılaştırması ≤1e−9 m ve t. Bağımsız fiziksel model doğrulanmadı.
+3. Temel teması → Düğüm kotlarına göre kütle. Ara kotlar grafik katı sayılmaz. Diyafram kabulü, fiziksel cihaz, normatif ve mühendis doğrulaması açık. Tasarım kilitli.
+Yerel farklar base68.js, levels178-test.js, report178-test.py, mobile178-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Sonraki hedef her kotun kaynağını eleman bazında açmak ve katkı toplamlarını kot satırıyla bağıl 1e−9 içinde doğrulamak.
+Node levels178, mass177, pair176, center175, shift174, moments173, building172, floors171 ve Chromium mobile178, report178, mobile177, report177, mobile176, report176 geçti. Diğer testler çalıştırılmadı.
+
+## v179 · G02 / BA07 açık · Kot kütlesine eleman katkıları
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı, uzak v168. Yerel v178 SHA256 geçti. Git geçmişi ve ayrı manifesto yerelde yok. Uzak yazılmadı.
+1. modal84 → foundation133 → mass177 → parts179. Aynı elemanın aynı kottaki düğümlerini birleştir. Σm katkı farkı sınırı kot kütlesinin 1e−9 katı. 8 t el örneğinde 6, 1 ve 1 t için %75, %12.5 ve %12.5 sapma sıfır. Sıfır toplamda pay tanımsız.
+2. levels178 → soilReport133. R1/R2 tam Y köşegeni üzerinden Python ile yeniden gruplamada her katkı farkı <1e−9 t. Aynı model kullanıldı, fiziksel model bağımsız doğrulanmadı.
+3. Temel teması → Düğüm kotlarına göre kütle → kot satırı. Kayıt katını gerçek Z kotundan ayrı göster. Diyafram, fiziksel cihaz, normatif ve mühendis doğrulaması açık. Tasarım kilitli.
+Yerel farklar base68.js, parts179-test.js, report179-test.py, mobile179-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Sonraki hedef katkıdan kaynak elemana planda gitmek, dönüşte aynı kot ve eleman odağını korumak ve değişmiş modeli engellemek.
+Node parts179, levels178, mass177, pair176, center175, shift174, moments173, building172, floors171 ve Chromium mobile179, report179, mobile178, report178, mobile177, report177 geçti. Diğer testler çalıştırılmadı.
+
+## v180 · G02 / BA07 açık · Kütle katkısından plana
+
+development e8359662771fe71701922ce855545d6a1af87364 doğrulandı, uzak v168. Yerel v179 SHA256 geçti. Git geçmişi ve ayrı manifesto yerelde yok. Uzak yazılmadı.
+1. levels178 → parts179 → target180 → memberPlan165. Kot ile kaynak katını karıştırmamak için satır, anahtar ve plan nesnesi doğrulanır. Aynı ad, yanlış kot ve çift kimlik sınandı.
+2. Temel teması → Düğüm kotlarına göre kütle → kot → katkı düğmesi. bind165 ve openPlan145 ile sarı vurgu, Z, ton ve pay. Sonuca dön ile aynı satır odağı.
+3. Kaynak model kimliği açılışta, içerik ve analiz durumları planda da denetlenir. Hesap yöntemi değişmedi. Fiziksel cihaz, normatif ve bağımsız mühendis doğrulaması açık. Tasarım kilitli.
+Yerel farklar base68.js, target180-test.js, mobile180-test.py, stale180-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Sonraki hedef aynı elemanın tüm kotlardaki katkılarını toplamak ve eleman kütlesiyle bağıl 1e−9 içinde karşılaştırmak.
+Node target180, resolve165, parts179, levels178, mass177, pair176, center175 ve Chromium stale180, mobile180, mobile179, report179, plan165, stale165 geçti. Diğer testler çalıştırılmadı.
+
+Kullanıcı onaylı v180 aktarımı · development tabanı e8359662771fe71701922ce855545d6a1af87364. Etkin klasör MiniCad-v180. G02 ve BA07 açık. Sonraki ürün önceliği tek işlemle statik ön inceleme.

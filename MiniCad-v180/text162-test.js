@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const fmt=vm.runInNewContext(source.slice(source.indexOf('function balanceText162('))+';balanceText162');
+const data={name:'G',rows:[{floor:-1,value:-10},{floor:0,value:-20}],total:-30,delta:0,residual:0,t:{force:29,constraints:1,tol:0.00003},ok:true};
+const text=fmt(data,[{name:'Zemin'}]);
+assert.ok(text.includes('Temel · -10 kN\n1 · Zemin · -20 kN\nToplam yük · -30 kN'));
+assert.ok(text.includes('ΣFz · 0 kN'));
+assert.match(fmt({...data,ok:false,residual:1},[{name:'Zemin'}]),/DENGE HATASI/);
