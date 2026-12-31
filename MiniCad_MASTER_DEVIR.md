@@ -1,5 +1,5 @@
-> **Güncel sürüm [MiniCad-v159](MiniCad-v159/) · [Uygulama](MiniCad-v159/minicad/index.html) · [Devir](MiniCad-v159/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v159/plan/G01.md)**
-> G02 açık. Kat uç değerleri, kritik kesitlerin planda incelenmesi ve TXT raporları ön inceleme içindir. Kesin tasarım kilitli.
+> **Güncel sürüm [MiniCad-v168](MiniCad-v168/) · [Uygulama](MiniCad-v168/minicad/index.html) · [Devir](MiniCad-v168/MiniCad_MASTER_DEVIR.md) · [Testler](MiniCad-v168/plan/G01.md)**
+> G02 açık. Düşey yükler, öz ağırlık ve ilave G ön inceleme içindir. Kesin tasarım kilitli.
 
 # Devir ve kaldığımız nokta — 15.12.2026
 **Aktif kaynak:** `v69j-vertical-review/index.html`; modül ve build aynı klasörde. `01_Guncel_Uygulama/index.html` aynı baytlar. Son sürüm kaydı `Son_Teknik_Surum_Kaydi.md`. `v69j` önceki zarf aşaması; `v69j-story` sonraki tam ağırlık aşaması. Geriye giderek önceki adımları tekrarlama. Otomasyonun yeni sürümü varsa doğrulanmış dosya, test ve kaynak karşılaştırması yap; sadece sürüm adına güvenme.
@@ -935,3 +935,17 @@ development bb3ca271abb5673588794c89895dfab794d922f6 doğrulandı. Yerel v158 b�
 
 Yerel farklar base68.js, source159-test.js, plan159-test.py, export159-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz, bağımsız çözüm ve diğer testler çalıştırılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef plan görünümünden çıkmadan aynı kesitte G ve G+Q farkını incelemek ve tüm altı bileşeni kesit raporuyla karşılaştırmak.
 Node source159, limits158, sections157, floors156, rows152, row153 ve Chromium plan159, export159, panel158, report158, touch153 geçti. 8 geçiş ve kesit TXT karşılaştırması eşleşti. download155 paralel koşuda Vy etiketini okuyamadı, tek başına geçti. Aralıklı görünürlük sorununun nedeni kesinleşmedi.
+
+## MiniCad v168 · G02
+
+[Güncel belge](MiniCad-v168/MiniCad_MASTER_DEVIR.md) · [Bütünlük](MiniCad-v168/SHA256SUMS)
+
+## v168 · G02 açık · Öz ağırlık ve ilave G
+
+development 3af89d609c9c974a23b4d6756b1be7d47bfcb8c4 doğrulandı. Yerel v167 bütünlüğü geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazma yapılmadı.
+1. build.py üzerinden load52Build düğüm yükü eklenirken eleman bazında düşey G katkılarını öz ağırlık ve açık yük kayıtları olarak ayırır. Çözücüye verilen toplam vektör değişmedi. R1/R2 toplam 29 elemanda G sapması 1e-9 kN altında.
+2. gravity118 → balance161 → split168 → report163. Elle hesaplanan 0,30 × 0,60 × 4 m çubuk için 25 kN/m³ ile −18 kN, ek −2 kN/m ve +1 kN ile −7 kN, toplam −25 kN kontrol edildi. Eksik, fazla ve tutarsız kaynaklar reddedildi.
+3. table163 ve bind165 eleman özetinde ve planda aynı işaretli yükleri kN olarak gösterir.
+
+Yerel farklar build.py, base68.js, sources168-test.py, split168-test.js, mobile168-test.py, minicad/index.html, README, AGENTS, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. Tekrarlı derleme SHA256 eşit. Fiziksel cihaz ve bağımsız çözüm yapılmadı. Normatif kabul ve mühendis onayı açık, kesin tasarım kilitli. Sonraki hedef ilave G için nokta, çizgi ve yüzey kayıtlarını ayrı gösterip alt toplamları doğrulamak.
+Node split168, peaks167, members164, types163, loads161 ve Chromium sources168, mobile168, report167, balance161, mobile167, nav166 geçti. Ek kayıtlar olmadan aynı yük motoruyla hesaplanan öz ağırlıklar 1e-9 kN içinde eşleşti. Mobil ekran, plan ve indirme eşleşti. Diğer testler çalıştırılmadı.

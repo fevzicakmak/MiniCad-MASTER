@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const src=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const limits=vm.runInNewContext(src.slice(src.indexOf('function limits158('))+';limits158');
+const pair=(lo,hi)=>[{key:'My',name:'G',side:'min',value:lo},{key:'My',name:'G',side:'max',value:hi}];
+const a=pair(-15,-2.00002),b=pair(-15,-2.00001);
+const result=limits([a,b.reverse()]);
+assert.equal(result[0],a[0]);
+assert.equal(result[1],b[0]);
+for(const bad of [[],[a[0],a[0]],pair(NaN,1),pair(0,Infinity)])assert.throws(()=>limits([a,bad]));

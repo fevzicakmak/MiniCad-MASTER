@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const sequence=vm.runInNewContext(source.slice(source.indexOf('function memberPlan165('))+';sequence166');
+const floors=[{e:[0,1].map(id=>({name:'S1',type:'Kolon',id}))}];
+const refs=floors[0].e.map(({id,type})=>({floor:0,key:'k'+id,sourceIndex:id,type,id}));
+const members=refs.map(r=>({id:r.key})),group={floor:0,type:'Kolon',members};
+const cards=members.map(m=>({dataset:{member164:m.id}})).reverse();
+const {list,start}=sequence(refs,floors,group,members[1],cards);
+assert.equal(start,1);
+assert.equal(list[0].host,cards[1]);
+assert.equal(list[1].plan.column,floors[0].e[1]);
+assert.throws(()=>sequence(refs,floors,group,members[0],[cards[1],cards[1]]));
