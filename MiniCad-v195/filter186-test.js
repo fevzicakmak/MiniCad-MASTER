@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const {index186,filter186}=require('vm').runInNewContext(src.slice(src.indexOf('function index186('))+';({index186,filter186})');
+const floors=[{name:'Kat'},{name:'Kat'}];
+const types=[{floor:0,type:'Kiriş',ids:['a']},{floor:1,type:'Kolon',ids:['b']}];
+const frames=['a','a','b'].map(element=>({frame:{element},type:element==='a'?'Kiriş':'Kolon'}));
+const items=index186(frames,types,floors);
+assert.equal(filter186(items,0,'Kiriş').length,2);
+assert.equal(filter186(items,0,'Kolon').length,0);
+assert.equal(filter186(items,null,'Kolon')[0].floor,1);
+assert.equal(filter186(items,null,'').length,3);
+assert.throws(()=>index186(frames,types.slice(1),floors));
+assert.throws(()=>index186(frames,types.concat(types),floors));

@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const pair=vm.runInNewContext(source.slice(source.indexOf('function pair176('))+';pair176');
+const g={floor:0,label:'Zemin',x:2,y:3},q={...g,x:-1,y:7};
+const p=pair(g,q);
+assert.equal(p.dx,-3);assert.equal(p.dy,4);assert.equal(p.d,5);
+assert.equal(pair(g,g).d,0);
+assert.equal(pair(g,{...q,reason:'Eksik'}).d,undefined);
+assert.throws(()=>pair(g,{...q,floor:1}));
+assert.throws(()=>pair(g,{...q,x:Infinity}));

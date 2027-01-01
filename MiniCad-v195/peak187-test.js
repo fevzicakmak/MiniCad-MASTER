@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const peak=require('vm').runInNewContext(src.slice(src.indexOf('function peak187('))+';peak187');
+const a={values:Array.from({length:12},(_,i)=>({g:i,q:-i,delta:-2*i}))};
+const b=structuredClone(a);
+b.values[7].q=-20;
+b.values[0].g=500;
+const p=peak([a,b],1);
+assert.equal(p.entry,b);assert.equal(p.end,1);assert.equal(p.key,'q');
+assert.deepEqual([...p.vector],[-6,-20,-8,-9,-10,-11]);
+assert.equal(peak([a],1).ties,2);
+assert.equal(peak([a],1).key,'g');
+assert.equal(peak([],0),null);
+assert.throws(()=>peak([a],6));
+a.values[0].g=NaN;
+assert.throws(()=>peak([a],1));

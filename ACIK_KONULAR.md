@@ -1606,3 +1606,104 @@ Yerel farklar base68.js, steps182-test.js test modeli, forces184-test.py, table1
 Node ends144, steps182, target180, resolve165, parts179, levels178, mass177 ve Chromium report184, forces184, table184, stale183, plan183, flow182, inputs182, stale181, static181 geçti. report184 ve table184 başlık seçicisi düzeltildikten sonra tekrarlandı. Diğer testler çalıştırılmadı.
 
 Kullanıcı onaylı v184 aktarımı · development tabanı 7accc2ce642c13088d2a7ba492153b5d781776f2. Etkin klasör MiniCad-v184. G02 açık, kesin tasarım kilitli. Derleme ve bütünlük yeniden doğrulandı.
+
+## v185 · G02 açık · Otomatik sonuçtan uç düğümlerine geçiş
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c doğrulandı. Uzak v184. Yerel v184 SHA256 geçti. Yerelde Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. static181 → panel184 → stations185 → nodes145. Her uç için tek kimlik, aynı eleman ve XYZ tam eşleşmesi aranır. Hatalı kot ve çift kayıt reddedildi.
+2. focus145 → values146. R2 mobil kiriş ve kolonda A/B eksenel kuvvetleri G, G+Q ve Δ için dört ondalıkta tabloyla aynı. Ek gravity118 çağrısı sıfır. Dönüşte kart odağı ve rapor korunur.
+3. Model değiştiğinde plan ve rapor geçersizleşir. Hesap yöntemi ve toleranslar değişmedi. Fiziksel cihaz, bağımsız mühendis ve normatif kabul açık. Tasarım kilitli.
+Yerel farklar base68.js, stations185-test.js, plan185-test.py, stale185-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef otomatik uç sonuçlarını kat ve türle süzmek ve filtre değişiminde eski seçim taşınmadığını doğrulamak.
+Node stations185, nodes145, values146, ends144, steps182, target180, resolve165 ve Chromium stale185, plan185, forces184, table184, report184, stale183, plan183, flow182 geçti. Diğer testler çalıştırılmadı.
+
+## v186 · G02 açık · Kat ve türe göre uç kuvvetleri
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c doğrulandı. Uzak v184. Yerel v185 SHA256 geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. static181 → panel184 → index186. Eleman kimliği ile yükün kayıt katı eşleşir. Aynı kat adı, çok parçalı kiriş, eksik ve çift kimlik sınandı.
+2. filter186. R2 iki kat ve iki türde her seçim 4 çubuk, sıfırlama 16 çubuk. Eski kart kapanır. G ve G+Q dışında ek çözüm yok.
+3. report144 → filtreli TXT. Ana rapor tüm çubukları içerir. Yöntem ve toleranslar değişmedi. Fiziksel cihaz, bağımsız mühendis ve normatif kabul açık. Tasarım kilitli.
+Yerel farklar base68.js, filter186-test.js, mobile186-test.py, export186-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef seçilen bileşende en büyük mutlak uç değerini işareti, yük durumu ve eşzamanlı altı bileşenle göstermek ve ayrı taramayla karşılaştırmak.
+Node filter186, stations185, nodes145, values146, ends144, steps182, target180, resolve165 ve Chromium export186, mobile186, stale185, plan185, forces184, table184, report184, flow182 geçti. Diğer testler çalıştırılmadı.
+
+## v187 · G02 açık · Kritik yerel uç bileşeni
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c doğrulandı. Uzak v184. Yerel v186 SHA256 geçti. Yerelde Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. static181 → frames184 → peak187. G ve G+Q altında her iki uçta en büyük mutlak bileşenin işareti ve aynı altı değer tutulur. Eşitlikte liste sırasıyla ilk çubuk, A sonra B, G sonra G+Q. Δ taranmaz.
+2. peakText187 → ana ve filtreli TXT. R1/R2 toplam 24 çubuk, 12 seçim. Ayrı çözüm çıktılarını Python ile taramada kimlikler aynı, altı değer mutlak 1e−9 kN veya kN·m içinde. Aynı motor kullanıldı. Fiziksel cihaz ve bağımsız model doğrulaması yapılmadı. Ara kesitler ve diğer birleşimler kapsam dışı. Tasarım kilitli.
+3. panel184 → kritik uç özeti ve tablo hücresi. Filtre değişince vurgu temizlenir. Ek çözüm beklenmez.
+Yerel farklar base68.js, peak187-test.js, scan187-test.py, mobile187-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef kritik uca tek dokunuşla gidip planda seçili yük, bileşen ve ucu tabloyla doğrulamak.
+Node peak187, filter186, stations185, nodes145, values146, ends144, steps182, target180 ve Chromium mobile187, scan187, export186, mobile186, stale185, plan185, forces184, report184 geçti. Diğer testler çalıştırılmadı.
+
+## v188 · G02 açık · Kritik ucu planda göster
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c doğrulandı. Uzak v184. Yerel v187 SHA256 geçti. Yerelde Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. static181 → frames184 → peak187 → selection188. Aynı uçtaki altı değer ve seçilen büyüklük eşleşmelidir. 24 sentetik seçim ve değiştirilmiş değerlerin reddi.
+2. panel184 → focus145 → values146. R2 ikinci katta kiriş ve kolon için altı bileşenin uç, yük ve işaretli değeri özetle karşılaştırıldı. Mutlak fark <0.0001 kN veya kN·m. Ek gravity118 çağrısı sıfır.
+3. Filtre değişiminden önceki seçim engellenir. Model değişiminde açık plan işaretleri ve rapor kaldırılır. Yalnız G ve G+Q yerel uç değerleri. Ara kesit, tam birleşim zarfı, fiziksel cihaz ve bağımsız mühendislik doğrulaması açık. Tasarım kilitli.
+Yerel farklar base68.js, selection188-test.js, plan188-test.py, stale188-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef kiriş açıklığındaki kritik kesitleri otomatik sonuçlara bağlamak ve açıklık momenti uçlardan büyük olan basit kirişle doğrulamak.
+Node selection188, peak187, filter186, stations185, nodes145, values146, ends144, steps182 ve Chromium stale188, plan188, mobile187, scan187, export186, mobile186, stale185, plan185 geçti. Diğer testler çalıştırılmadı.
+
+## v189 · G02 açık · Açıklık ve uçlarda kiriş kritik kesitleri
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c doğrulandı. Uzak v184. Yerel v188 SHA256 geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. critical119 · basit mesnet, sabit EI, düzgün yayılı yük, analitik uç dönmeleri ±wL³/(24EI). L/2 noktasında wL²/8. 4 m ve 12 kN/m için 24, 5.7 m ve 7 kN/m için 28.42875 kN·m. Sapma ≤7.11e−15 kN·m, mutlak tolerans 1e−8. Tüm model çözümü doğrulanmadı.
+2. static181 → spans189 → summary152 → peaks150 → TXT. R1/R2 toplam 12 kiriş ve 192 satırda seçilen değer ve aynı kesit bileşeni farkı <0.0001. Yalnız G ve G+Q, yerel My, Mz, Vy, Vz sınırları. Eşitlikte tek konum. Başarısız kiriş ayrıca belirtilir.
+3. panel189 tek çözüm akışındaki sonuçları kullanır. Fiziksel cihaz, tam birleşim zarfı ve bağımsız mühendis doğrulaması açık. Tasarım kilitli.
+Yerel farklar base68.js, steps182-test.js, simple189-test.py, report189-test.py, mobile189-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef otomatik kritik kesit kartından planda gerçek kesit konumuna gidip mesafeyi ve dönüş odağını doğrulamak.
+Node selection188, peak187, filter186, stations185, nodes145, values146, ends144, steps182 ve Chromium mobile189, report189, simple189, analytic119, plan188, stale188, scan187, export186, flow182 geçti. Diğer testler çalıştırılmadı.
+
+## v190 · G02 açık · Kritik kesitin plandaki konumu
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c doğrulandı. Uzak v184. Yerel v189 SHA256 geçti. Yerelde Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. spans189 → chain120 → position190. Parça başlangıcına uzaklık ve x toplamı ile uçlar arası doğrusal XYZ hesabı mutlak 1e−7 m içinde aranır. 3-4-5 eğik parçada x=2.5 m, toplam 6.5 m, XYZ sapması sıfır.
+2. panel189 → row153 → section154 → focus145. R2 ilk kirişte 16 kartın yük ve bileşenleri, görünür konum, mesafe ve işaretli değerleri doğrulandı. Yuvarlatılmış değer farkı <0.0001 m, kN veya kN·m. Ek çözüm yok.
+3. Global XYZ gösterimi ve aynı kesitte bileşen değişimi. G ve G+Q ön incelemesi. Fiziksel cihaz, tam tasarım zarfı ve bağımsız mühendis doğrulaması açık. Tasarım kilitli.
+Yerel farklar base68.js, position190-test.js, plan190-test.py, stale190-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef aynı kirişin G ve G+Q kritik kesitlerini tek planda karşılaştırmak ve farklı konumlar ile çakışan konumları sınamak.
+Node position190, selection188, peak187, filter186, stations185, nodes145, values146, ends144, steps182 ve Chromium stale190, plan190, mobile189, report189, simple189, plan188, stale188 geçti. Diğer testler çalıştırılmadı.
+
+## v191 · G02 açık · İki kritik konumun karşılaştırılması
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c doğrulandı. Uzak v184. Yerel v190 SHA256 geçti. Yerelde Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. spans189 → compare191 → same151 ve position190. Aynı eleman, bileşen ve sınır için kiriş boyunca |s(G+Q)−s(G)|. Ortak düğümde 0 m ve ayrı konumda 2 m el hesabı tam eşleşti. Eşit uç değerlerinde seçilmiş birer konum gösterilir.
+2. panel189 → focus145 → draw150. R2 mobil ilk kirişte dört bileşen, iki sınır, G ve G+Q konumları ekran içinde, kart mesafe farkı <0.0001 m. Ek çözüm sıfır.
+3. Ana TXT raporu ve model değişiminde geçersizleştirme. Fiziksel cihaz, tam tasarım zarfı ve bağımsız mühendis doğrulaması açık. Tasarım kilitli.
+Yerel farklar base68.js, compare191-test.js, plan191-test.py, report191-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef seçilen katın kritik kirişlerini otomatik sonuçlarda sıralamak ve her sınırı ayrı taramayla doğrulamak.
+Node compare191, markers150, position190, selection188, peak187, filter186, stations185, nodes145, steps182 ve Chromium report191 (test kapanışı düzeltildikten sonra), plan191, analytic150, stale190, plan190, mobile189, report189, simple189 geçti. Diğer testler çalıştırılmadı.
+
+## v192 · G02 açık · Kat bazında kritik kiriş sıralaması
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c doğrulandı. Uzak v184. Yerel v191 SHA256 geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. spans189 → rank192. Minimum artan, maksimum azalan işaretli değerlerle sıralanır. Eşitlikte model sırası korunur.
+2. floors192 → ana TXT. Eksik kiriş varsa ilgili kat sınırı verilmez. R1/R2 üç katta G ve G+Q, My, Mz, Vy, Vz, min ve maks için 48 seçim aynı sonuçlar üzerinde Python taramasıyla eşleşti. Bağımsız fiziksel model doğrulaması yapılmadı.
+3. panel189 kat ve sıralama seçimi. Hesap motoru ve toleranslar değişmedi. Fiziksel cihaz, tam tasarım zarfı ve mühendis onayı açık. Tasarım kilitli.
+Yerel farklar base68.js, rank192-test.js, report192-test.py, mobile192-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef katın yönetici kesitini doğrudan planda açmak ve yük, konum, bileşen ile rapor eşleşmesini doğrulamak.
+Node rank192, compare191, markers150, position190, selection188, peak187, filter186, stations185, steps182 ve Chromium mobile192, report192, report191, plan191, stale190, plan190, mobile189, simple189 geçti. Diğer testler çalıştırılmadı.
+
+## v193 · G02 açık · Katın kritik kiriş kesitinden plana
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c doğrulandı. Uzak v184. Yerel v192 SHA256 geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. rank192 → leader193 → floors192. Aynı kat, işaretli min/maks, yük ve eleman kimliği aranır. Eşitlikte model sırası korunur. Eksik kiriş varsa kat sınırı gösterilmez.
+2. panel189 → bindSection → focus145. R2 iki kat, dört bileşen, iki yük ve iki sınır için 32 seçimde kat ve TXT satırı eşleşti. Ek çözüm yok.
+3. Altı eşzamanlı değer, eski seçim ve model değişimi kontrolü. G ve G+Q ön incelemesi. Fiziksel cihaz, tam tasarım zarfı ve bağımsız mühendis doğrulaması açık. Tasarım kilitli.
+Yerel farklar base68.js, leader193-test.js, plan193-test.py, stale193-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef G ve G+Q için katın kritik kirişinin değişip değişmediğini göstermek ve farklı kirişleri aynı kesit gibi değerlendirmemek.
+Node leader193, rank192, compare191, markers150, position190, selection188, peak187, filter186, steps182 ve Chromium stale193, plan193, mobile192, report192, report191, plan191, stale190, plan190 geçti. Diğer testler çalıştırılmadı.
+
+## v194 · G02 açık · Kritik kiriş değişimi
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c doğrulandı. Uzak v184. Yerel v193 SHA256 geçti. Yerel Git geçmişi ve ayrı manifesto yok. Uzak yazılmadı.
+1. rank192 → leader193 → change194. G ve G+Q için eleman kimliğini, aynı kirişte başlangıçtan mesafeyi karşılaştır. Tam eşitlikte ilk elemanı göster ve kesin değişim yorumu verme.
+2. static181 → floors192 → TXT. R1/R2 üç katta My, Mz, Vy, Vz için iki uç değerin kiriş, birim ve konumlarını Python ile satır bazında karşılaştır. Yeni mühendislik hesabı yok.
+3. panel189 → bindSection → focus145. Diğer yükün kesitini planda aç. Fiziksel cihaz, tam tasarım zarfı ve bağımsız mühendis doğrulaması açık. Tasarım kilitli.
+Yerel farklar base68.js, change194-test.js, report194-test.py, mobile194-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256. Sonraki hedef eşit kritik değerli tüm kirişleri seçebilmek. Kabul için iki eşit kiriş doğru katta ayrı ayrı açılmalı ve değişen modelde eski seçim engellenmeli.
+Node change194, leader193, rank192, compare191, markers150, position190, selection188, peak187, steps182 ve Chromium mobile194, report194, stale193, plan193, mobile192, report192, report191 geçti. Diğer testler çalıştırılmadı.
+
+## v195 · G02 açık · Eşit kritik kirişler
+
+development 4a15364116a1e025d8b43f61fb9732204e3ea18c, uzak v184. Yerel v194 bütünlüğü geçti, geçmiş ve ayrı manifesto yoktu. Yerel başlangıç 54b9ab7, uzakla birleştirilmedi.
+1. rank192 → leader193 aynı kat, yük, bileşen ve uç için tam eşit değerleri toplar. Yuvarlama ile yaklaşık eşit olanları katmaz. Kimlik uyuşmazlığında durur.
+2. static181 → floors192 ve change194 her eşit kirişin değer, birim, kimlik ve konumunu TXT rapora taşır. Üç kirişli sentetik tabloda 32/32 satır sayısı, kimlik kontrolleri geçti.
+3. panel189 → bindSection → focus145. R2 modelinde sıralama eşitliği testte yapay olarak zorlandı. 12/12 mobil Chromium geçişinde gerçek kesit kimliği, kat, yük ve dönüş odağı eşleşti. Eski seçim reddedildi.
+Yerel farklar base68.js, ties195-test.js, mobile195-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Hesap yöntemi değişmedi. G ve G+Q ön incelemesi. Fiziksel cihaz ve bağımsız mühendis onayı açık, tasarım kilitli. Sonraki adım gerçek çözümde eşitlik üreten simetrik modelle plan ve rapor kimliklerinin birebir doğrulanması.
+Node ties195, change194, leader193, rank192, compare191, markers150, position190, selection188, peak187, steps182 ve Chromium mobile195, mobile194, report194, stale193, plan193, mobile192, report192, report191 geçti. Diğer testler çalıştırılmadı.
+Kullanıcı onaylı v195 aktarımı · development tabanı 4a15364116a1e025d8b43f61fb9732204e3ea18c · Etkin klasör MiniCad-v195/.

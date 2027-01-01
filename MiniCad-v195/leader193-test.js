@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const first=require('vm').runInNewContext(src.slice(src.indexOf('function rank192('))+';leader193');
+const beam=(element,value,floor=0)=>({element,floor,lines:[{peak:{key:'My',side:'min',name:'G',value,f:{element}}}]});
+const pick=(...rows)=>first(rows,'My','min','G');
+const a=beam(1,-4),b=beam(2,-9);
+assert.equal(pick(a,b,beam(3,-9)).beam,b);
+assert.equal(pick(b,{error:'eksik'}),null);
+assert.throws(()=>pick(a,beam(3,-10,1)));
+b.lines[0].peak.f.element=1;
+assert.throws(()=>pick(a,b));
