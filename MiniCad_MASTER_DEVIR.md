@@ -1681,3 +1681,144 @@ Yerel farklar base68.js, ties195-test.js, mobile195-test.py, minicad/index.html,
 Hesap yöntemi değişmedi. G ve G+Q ön incelemesi. Fiziksel cihaz ve bağımsız mühendis onayı açık, tasarım kilitli. Sonraki adım gerçek çözümde eşitlik üreten simetrik modelle plan ve rapor kimliklerinin birebir doğrulanması.
 Node ties195, change194, leader193, rank192, compare191, markers150, position190, selection188, peak187, steps182 ve Chromium mobile195, mobile194, report194, stale193, plan193, mobile192, report192, report191 geçti. Diğer testler çalıştırılmadı.
 Kullanıcı onaylı v195 aktarımı · development tabanı 4a15364116a1e025d8b43f61fb9732204e3ea18c · Etkin klasör MiniCad-v195/.
+
+## v196 · G02 açık · Sayısal olarak yakın kritik kirişler
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel v195 SHA256 uzak paketle eşleşti. Ayrı manifesto yok. Uzak yazılmadı.
+1. static181 → leader193. Tam eşitlik ve ham uç değişmez. Fark sıfırdan büyük ve 1e-12 × max(1, |uç|) sınırını aşmıyorsa yalnız gösterimde ≈ kullan. Bu bir yönetmelik toleransı değildir.
+2. change194 → floors192. TXT içinde fark ve birim. R1 ve R2 için Python ile üç kat, 24 satır. R1 G Vz maksimumları 7,5 kN değerinden en çok 3,06e-13 kN ayrıldı (test sınırı 1e-10). Tam eşitlik bu çözümde görülmedi.
+3. panel189 → bindSection. R2 simetrik modelin gerçek form çözümünde iki katta G ve G+Q yakın Vz uçları rapor, plan, geri dönüş ve değişiklik engeliyle sınandı. İlk test kiriş adındaki ayracı yanlış okudu, düzeltilip geçti.
+Yerel farklar base68.js, near196-test.js, report196-test.py, mobile196-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Fiziksel cihaz, bağımsız çözüm ve mühendis onayı açık. Kesin tasarım kilitli. Sonraki hedef seçilen katın mesnet tepkileriyle düşey dengeyi incelemek. Kabul için G ve G+Q yüklerinin ayrı denge farkını bağımsız toplamla doğrula.
+Node near196, ties195, change194, leader193, rank192, compare191, markers150, position190, selection188, peak187, steps182 ve Chromium mobile196, report196, mobile195, mobile194, report194, stale193, plan193, mobile192, report192, report191 geçti. Diğer testler çalıştırılmadı.
+
+## v197 · G02 açık · Kat düşey dengesi
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v196 9c04270 SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. gravity118 → transfer197. Kayıtlı eleman katına göre düşey serbestliklerde yük vektörü + kısıt tepkisi + temas yayı. Yukarı pozitif kN. Aynı binada birbirini götüren iki kat hatası testte yakalandı.
+2. static181 → report197. G ve G+Q için mutlak fark 1e-6 × max(1, |yük|, |net bağlantı|, |yay|) kN sınırını aşarsa ön inceleme durur. Sayısal kontrol, yönetmelik toleransı değildir. Sabit referans yüklerden ayrı toplamla R1/R2 kontrolü 1e-8 kN içinde. En büyük artık R1 6,24e-11 ve R2 4,37e-11 kN.
+3. panel197. R2 dokunmatik Chromium testi iki kat ve temel seçiminde indirilen TXT ile eşleşti. Ek çözüm yok, girdi değişince sonuç silindi.
+Yerel farklar base68.js, steps182-test.js, transfer197-test.js, report197-test.py, mobile197-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Net bağlantı toplamı tekil kolon doğrulaması sağlamaz. R1 G kolon alt uç toplamı yaklaşık 162,61 kN, kat yük büyüklüğü 173,03 kN. Sonraki adım 10,42 kN farkı çubuk, kabuk ve kısıt katkıları üzerinden izlemek ve dengeyi bağımsız doğrulamak. Fiziksel cihaz ve mühendis onayı açık, tasarım kilitli.
+Node transfer197, loads161, building172, steps182, ends144, near196, ties195 ve Chromium mobile197, report197, static181, batch181, stale181, balance161, report172, mobile196 geçti. Diğer testler çalıştırılmadı.
+
+## v198 · G02 açık · Kolon alt ucu ve temel tepkisi
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v197 f0ebc80 SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. gravity118 → transfer62vRecover → column198. Düşey, aşağıdan yukarı tanımlı kolonların alt düğümünde alan bağlantısı, ara bağlantı ve diğer kısıtların katsayı × çarpan toplamları. Net tepkiyle fark sınırı 1e-6 × max(1, |net|) kN. Uç farkı ayrı tutulur.
+2. report198. R1 G için bağımsız ara katkı −(60+65,0275)×0,25/3 = −10,41895833 kN. Temel bağlantısı 173,0275 kN, alt uç 162,60854167 kN. R1 ve R2 G ve G+Q için temel bağlantıları toplamı üst yapı yük büyüklüğüyle 1e-8 kN içinde eşleşti. R2 ilk denemede eksen tam eşitliği nedeniyle dışlandı. Düşey eksen kontrolünde 1e-12 tolerans kullanıldı.
+3. panel198. R2 mobil Chromium yük seçimi, TXT uyumu ve model değişikliği kontrolü. Ayrıştırma başarısızlığı ayrıca gösterilir.
+Yerel farklar base68.js, column198-test.js, report198-test.py, mobile198-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Hesap motoru değiştirilmedi. Tam bağımsız model doğrulaması, fiziksel cihaz ve mühendis onayı açık. Tasarım kilitli. Sonraki hedef ara bağlantı katkılarını kaynak kirişlere ayırmak ve her kolonda toplamlarını doğrulamak.
+Node column198, transfer197, loads161, building172, steps182, ends144, near196, ties195 ve Chromium mobile198, report198, mobile197, report197, static181, batch181, stale181, balance161 geçti. Diğer testler çalıştırılmadı.
+
+## v199 · G02 açık · Kirişlerden kolon alt düğümüne katkılar
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v198 e9b86e1 SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. gravity118 → column198 → sources199. Alan bağlantılı düşey kolonların ara bağlantılarında kiriş düğümü ve kolon kimliğini izle. Kiriş Z tepkisi × kolon/kiriş kısıt katsayısı oranı. Tekil kaynak bulunamazsa ayrıştırma hatası göster. Kolon ara toplamı sınırı 1e-8 × max(1, |ara toplam|) kN.
+2. lines199 → TXT. R1 ve R2, G ve G+Q toplam 32 katkı satırı. Python ile kot oranı kontrolü 1e-8 kN içinde. R1 G simetrik uç başına −125,0275/8 × 0,25/3 = −1,30236979 kN. Bu değer yalnız alt düğüm payıdır.
+3. panel199. R2 form çözümünde dört kolon filtresi, indirilen rapor, ek çözüm sayısı ve girdi değişimi kontrolü.
+Yerel farklar base68.js, sources199-test.js, mobile199-test.py, report199-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Hesap yöntemi değişmedi. Tam model doğrulaması, fiziksel cihaz ve mühendis onayı açık. Tasarım kilitli. Sonraki hedef aynı bağlantının üst düğüm payını da göstermek ve iki payın kiriş tepkisiyle dengesini sınamak.
+Node sources199, column198, transfer197, loads161, building172, steps182, ends144 ve Chromium mobile199, report199, mobile198, report198, mobile197, report197, static181, batch181, stale181 geçti. Diğer testler çalıştırılmadı.
+
+## v200 · G02 açık · Alt ve üst düğüm payları
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v199 016bf83 SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. gravity118 → sources199 → joint200. Alan bağlantılı düşey kolonun aynı ara bağlantı denklemindeki iki Z katsayısını kiriş katsayısına oranla. Kiriş tepkisi + alt pay + üst pay. Sınırlar 1e-8 × max(1, |kiriş tepkisi|) kN ve normalize katsayılar toplamı için 1e-10. Sıfır kuvvette yanlış katsayı testi geçti.
+2. lines199 → text200 → TXT. R1/R2 G ve G+Q toplam 32 satır. Üst payın kot oranıyla ayrı hesabı 1e-8 kN içinde. En büyük düşey artık R1 1,78e-15, R2 7,11e-15 kN.
+3. panel199. Kolon ve yük durumuna göre denge sayıları, kontrol dışı satır ve hata gösterimi. R2 Chromium filtreleri ve rapor karşılaştırması.
+Yerel farklar base68.js, joint200-test.js, mobile200-test.py, report200-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Kısıt denklemi iç tutarlılık kontrolüdür. Tek başına yük yolunu veya birleşim dayanımını doğrulamaz. Fiziksel cihaz ve mühendis onayı açık. Tasarım kilitli. Sonraki hedef seçilen satırdan kaynak kiriş ve kolonun planda açılması, kimlik ve eski sonuç engelinin sınanması.
+Node joint200, sources199, column198, transfer197, loads161, building172, steps182, ends144 ve Chromium mobile200, report200, mobile199, report199, mobile198, report198, mobile197, report197, static181, stale181 geçti. Diğer testler çalıştırılmadı.
+
+## v201 · G02 açık · Bağlantı satırından kalıp planına
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v200 479c89b SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. lines199 → target201. Eleman türü, kimlik ve düğüm eşleşmesi tekil değilse geçiş reddedilir. Aynı isim ve belirsizlik test edildi.
+2. panel199 → buttons201 → stations185 → focus145. R2 dokunmatik Chromium testinde iki kiriş, G ve G+Q, kiriş ucu ve iki kolon düğümü için 12 geçiş. İlk testte rapor ayracı düzeltildi. Kimlik, yük, geri odak ve ek çözüm olmaması kontrol edildi.
+3. Bağlantı durumu filtresi. Eski satırın tıklanması ve plan açıkken modelin değişmesi sınandı.
+Yerel farklar base68.js, target201-test.js, mobile201-test.py, stale201-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Hesap değişmedi. Fiziksel cihaz ve bağımsız mühendis onayı açık. Tasarım kilitli. Sonraki hedef bağlantı başına kiriş ve kolon düğüm kotlarını raporda göstermek ve ara kot oranını geometriden doğrulamak.
+Node target201, joint200, sources199, column198, transfer197, steps182, ends144, selection188 ve Chromium stale201, mobile201, mobile200, report200, mobile199, report199, plan185, stale181 geçti. Diğer testler çalıştırılmadı.
+
+## v202 · G02 açık · Ara bağlantı kotları
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v201 810f861 SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. sources199 → geometry202. Düşey kolonun ara bağlantısında alt pay (üst kot − kiriş kotu)/boy, üst pay (kiriş kotu − alt kot)/boy. İşaretli kısıt katsayıları ile bu payların toplamlarının en büyük mutlak değeri için sayısal sınır 1e-10. Ters katsayılar, negatif kot, sıfır boy ve eksik veri denendi.
+2. lines199 → text202. TXT satırında üç Z kotu (m), geometrik paylar ve katsayı sapması. Python ile R1 ve R2 referans kotları ve 32 satır denetlendi. En büyük sapma 4,45e-16 altında.
+3. panel199 → status202. R2 mobil Chromium rapor eşleşmesi ve ayrı yapay hatalı/eksik örneklerde filtre sınandı.
+Yerel farklar base68.js, geometry202-test.js, mobile202-test.py, report202-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Kontrol aynı analitik modelin düğüm koordinatlarına dayanır. Fiziksel cihaz ve bağımsız mühendis onayı açık. Tasarım kilitli. Sonraki hedef düğüm kotunu aktif modeldeki kat yüksekliği ve kiriş derinliğiyle karşılaştırmak. Kabul için farklı derinlikte iki kirişte ve değiştirilmiş kotta doğrulama gerekir.
+Node geometry202, target201, joint200, sources199, column198, transfer197, steps182, ends144 ve Chromium mobile202, report202, stale201, mobile201, mobile200, report200, mobile199, report199, static181, stale181 geçti. Diğer testler çalıştırılmadı.
+
+## v203 · G02 açık · Proje kotu karşılaştırması
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v202 138f4fa SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. sources199 → project203. Aktif proje datum ve zemin katından kat yüksekliklerini topla. Kolon için taban ve tavan, kiriş için tavan eksi yarı kesit yüksekliği. cm → m. Eleman anahtarı kat, sıra ve kimlikle doğrulanır. Bodrum, üst kat, yanlış kimlik ve 1 cm ötelenme sınandı.
+2. lines199 → text203. Beklenen üç kot, kiriş yüksekliği ve en büyük mutlak fark. Sayısal eşik 1e-7 m. İki sentetik modelde aynı katta 50 ve 65 cm kirişler, G ve G+Q için 32 satırda en büyük fark 0 m.
+3. panel199 → status202. Proje kotu denetimi filtreye dahil. R2 mobil rapor ve yapay 1 cm ortak ötelenme örneği. Eski mobile202 testinin yapay verisine proje bilgisi eklendi.
+Yerel farklar base68.js, project203-test.js, mobile203-test.py, report203-test.py, mobile202-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Kapsam alan bağlantılı düşey kolonlardaki ara kiriş kayıtları. Bağımsız mühendis onayı ve fiziksel cihaz testi açık. Kesin tasarım kilitli. Sonraki hedef eksik bağlantıları görünür kılmak için proje kiriş uçları ile rapora alınan uçların kapsamını karşılaştırmak. Uygulanmaz ve eksik ayrı sayılmalı.
+Node project203, geometry202, target201, joint200, sources199, column198, transfer197, steps182, ends144 ve Chromium mobile203, report203, mobile202, report202, stale201, mobile201, mobile200, report200, static181, stale181 geçti. Diğer testler çalıştırılmadı.
+
+## v204 · G02 açık · Kiriş uç kayıtları
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v203 5f2d9a2 SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. Aktif proje → coverage204 → chain120. Kiriş başına iki dış uç, eleman ve düğüm kimliğiyle düşey kısıt ve G/G+Q kayıt karşılaştırması. Birim testinde bölünmüş kiriş, eksik kayıt ve serbest uç adayı ayrıldı.
+2. static181 → summary204 → TXT. R1 ve R2 toplam 24 uç, 16 eşleşme ve 8 üst kat ucu alan bağlantılı kolon kontrolü dışında. Kimlik ve sayı farkı sıfır.
+3. panel204. Mobil Chromium durum filtresi, indirilen TXT, ek çözüm ve değişiklik sonrası sonuç temizliği.
+Yerel farklar base68.js, steps182-test.js, coverage204-test.js, mobile204-test.py, report204-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Yalnız ön inceleme sonuç üretirse gösterilir. Eşleşme kayıt varlığıdır. Mesnet yeterliliği, dayanım veya bütün yük yolunu doğrulamaz. Fiziksel cihaz ve bağımsız mühendis onayı açık, tasarım kilitli. Sonraki hedef üst kat kolonlarının bağlantılarını alan bağlantısı gerektirmeden ayrı izlemek. R2 üst kat sekiz uçta kaynak düğüm doğrulanmalı.
+Node coverage204, project203, geometry202, target201, joint200, sources199, column198, transfer197, steps182 ve Chromium mobile204, report204, mobile203, report203, mobile201, static181, batch181, stale181 geçti. Diğer testler çalıştırılmadı.
+
+## v205 · G02 açık · Dolaylı kolon bağlantıları
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v204 2fe23a5 SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. gravity118 → column198 → sources199. Alan bağlantısı olmayan düşey kolonların ara bağlantılarını ayrı topla. Temel tepkisi toplamına katma. Birim testinde sıfır yük, bozuk denge ve doğrudan kolon ayrımı sınandı.
+2. coverage204 → upperLines205. İlk denemede rapor değişken kapsamı düzeltildi. R1 ve R2 toplam 24 uç eşleşti. R2 üst katın 8 ucunda G ve G+Q için 16 satır. Python ile 3,30 / 5,85 / 6,10 m kotları ve 0,25/2,80 alt payı kontrol edildi. Farklar 1e-8 m ve 1e-8 kN altında.
+3. panel205 → buttons201. R2 mobil Chromium iki yük, altı plan geçişi, yük ve kat kimliği, geri odak ve ek çözüm olmaması geçti.
+Yerel farklar base68.js, upper205-test.js, report205-test.py, mobile205-test.py, mobile204 ve report199/200/202/203/204 kapsam beklentileri, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Eşleşme iki yükün kayıt varlığıdır. Kolon sürekliliği ve birleşim dayanımı doğrulanmadı. Fiziksel cihaz ve mühendis onayı açık, tasarım kilitli. Sonraki hedef üst kolonun alt kattaki taşıyıcıyla bağlantısını izlemek ve düşey süreksizliği ayırmak.
+Node upper205, coverage204, project203, geometry202, target201, joint200, sources199, column198, transfer197, steps182 ve Chromium mobile205, report205, mobile204, report204, report203, report202, report200, report199, report198, mobile201, stale181 geçti. Diğer testler çalıştırılmadı.
+
+## v206 · G02 açık · Katlar arası kolon bağlantıları
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v205 c60fb7b SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. static181 → continuity206. Komşu kat kolonlarının uç koordinatları arasındaki 3B mesafe ≤ 1e-7 m ve tekil eşleşme aranır. Üç öteleme (m), üç dönme (rad), sıfır sağ taraf ve zıt katsayı kontrolü. Ters işaret, eksik Rz ve 1 cm kaçıklık testleri geçti.
+2. summary206 → TXT. R1 tek kat, R2 3,30 m kotunda dört çift ve 24 kısıt. Beklenen kimliklerden sapma yok. R2 kontrol kopyasından dönme denklemleri çıkarılınca 12 eksik kısıt saptandı.
+3. panel206 → focus145. R2 filtre, indirilen rapor, üst ve alt uç geçişleri, odak, ek çözüm sayısı ve değişiklik sonrası sonuç temizliği.
+Yerel farklar base68.js, steps182-test.js, continuity206-test.js, mobile206-test.py, report206-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Yalnız ön inceleme sonuç üretirse gösterilir. Doğrudan eşleşme bulunmaması tek başına süreksizlik kanıtı değildir. Eksantrik, kiriş ve perde aktarımları, fiziksel cihaz ve mühendis onayı açık. Kesin tasarım kilitli. Sırada doğrudan eşleşen düğümlerin G ve G+Q altında düşey kuvvet katkılarını ayırmak ve denge farkını bağımsız toplamla sınamak var.
+Node continuity206, upper205, coverage204, project203, geometry202, target201, joint200, sources199, column198, transfer197, steps182 ve Chromium mobile206, report206, mobile205, report205, mobile204, report204, static181, batch181, stale181 geçti. Diğer testler çalıştırılmadı.
+
+## v207 · G02 açık · Katlar arası düşey kuvvetler
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v206 dfeea56 SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. gravity118 → forces207 → pair207. Z serbestliğinde doğrudan kolon kısıtı ve diğer kısıt katkıları, katsayı × çarpan olarak ayrılır. Karşılıklı kuvvet toplamı ve iki uçtaki katkı toplamı eksi net tepki ayrı değerlendirilir. Her artık için sınır 1e-8 × max(1, ilgili kuvvet büyüklükleri) kN. İşaret, eksik veri ve birbirini götüren iki hata sınandı.
+2. continuity206 → line207 → TXT. R1 tek kat. R2 dört üst kolonda G 157,29 ve G+Q 180,97 kN. Referans toplamlarından sapma 5e-12 kN altında. Python toplamları ve sekiz yük satırında en büyük artık 2,39e-12 kN.
+3. panel206 → focus145. R2 mobil Chromium seçili yük, plan, TXT, çözüm sayısı ve sonuç geçersizleştirme denetimi.
+Yerel farklar base68.js, pair207-test.js, mobile207-test.py, report207-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Çarpanlar aynı çözümün tepkilerinden elde edilir. Bu tutarlılık kontrolü bağımsız yapı çözümü veya birleşim dayanımı onayı değildir. Fiziksel cihaz ve mühendis onayı açık. Kesin tasarım kilitli. Sonraki hedef kat bazında doğrudan aktarım toplamını üst kat yükleriyle karşılaştırmak ve diğer yük yolları varsa farkı ayrı göstermek.
+Node pair207, continuity206, upper205, coverage204, project203, geometry202, joint200, sources199, column198, transfer197, steps182 ve Chromium mobile207, report207, mobile206, report206, mobile205, report205, static181, batch181, stale181 geçti. Diğer testler çalıştırılmadı.
+
+## v208 · G02 açık · Kat sınırında düşey aktarım
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v207 7c999cf SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. transfer197 ve continuity206 → cuts208. Seçilen kat ve üzeri için aşağı yöndeki yük, yukarı net bağlantı ve yay toplamları. Yalnız sınırdaki doğrulanan kolon çiftleri doğrudan katkı sayılır. Sayısal eşik 1e-6 × max(1, mutlak toplamlar) kN. Üç katlı yapay sayısal testte 100 − 80 = 15 + 5 kN ve denge artığı sıfır. Eksik veri ve bozuk denge ayrıldı.
+2. static181 → text208. R1 tek kat uygulanmaz. R2 G 157,29 ve G+Q 180,97 kN için Python toplam kontrolü. Kolon farkı en çok 4,58e-12 kN, denge artığı en çok 2,85e-14 kN. Test sınırı 1e-8 kN.
+3. panel208. Mobil Chromium R2 iki yük satırı, indirilen TXT, çözüm sayısı ve model değişikliği kontrolü.
+Yerel farklar base68.js, steps182-test.js, cuts208-test.js, mobile208-test.py, report208-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Kalan katkı diğer yük yollarıyla doğrulanmamış kolonları birlikte içerebilir. Fiziksel cihaz ve mühendis onayı açık. Kesin tasarım kilitli. Sonraki hedef kalan katkıyı kat sınırından geçen kısıt türlerine göre ayrıştırmak ve net tepki ile karşılaştırmak.
+report197-test.py satır seçimi düzeltildi. Node cuts208, pair207, continuity206, upper205, coverage204, project203, geometry202, joint200, sources199, column198, transfer197, steps182 ve Chromium mobile208, report208, mobile207, report207, mobile206, report206, report197, static181, batch181, stale181 geçti. Diğer testler çalıştırılmadı.
+
+## v209 · G02 açık · Sınırdan geçen düşey kısıt kuvvetleri
+
+development 42c52cdd7bef366d487270b7623ee312a0cde10e, uzak v195. Yerel başlangıç v208 da6833f SHA256 geçti. Ayrı manifesto yok. Uzak yazılmadı.
+1. transfer62vRecover → crossings209. Çubuk ve kabuk düğümlerinin eleman katlarına göre sınırı geçen Z kısıtlarında üst taraftaki katsayı × çarpan toplamını tür bazında ayır. Üç katlı yapay testte 80 + 20 kN ve 10 + 20 kN. Kat içi 999 kN dışarıda. Net toplam değişmeden 2 kN karşılıklı hata yakalandı.
+2. cuts208 → reconcile209 → lines209. Net tepki farkı ve her denklemin iki tarafındaki kuvvet toplamlarının mutlak değerleri toplamı için v208 sayısal sınırı. R1 tek kat. R2 dört kolon bağlantısı G 157,29 ve G+Q 180,97 kN. En büyük net fark 4,55e-12 kN altında, karşılıklı fark 0 kN.
+3. panel208. Mobil Chromium yük satırları, indirilen TXT ve girdi değişikliği.
+Yerel farklar base68.js, crossings209-test.js, mobile209-test.py, report209-test.py, minicad/index.html, AGENTS, README, ana plan, açık konular, devir, sürüm, plan/ISLER ve G01, SHA256SUMS. İki derleme aynı SHA256.
+Kontrol aynı çözümden türetilir. Karma taşıyıcıların gerçek çözümü, fiziksel cihaz ve mühendis onayı açık. Kesin tasarım kilitli. Sonraki hedef karma modelde kat sınırındaki kolon dışı kısıtların eleman kimliklerini gösterip toplamlarını doğrulamak.
+Node crossings209, cuts208, pair207, continuity206, upper205, coverage204, project203, geometry202, joint200, sources199, column198, transfer197, steps182 ve Chromium mobile209, report209, mobile208, report208, mobile207, report207, report197, static181, batch181, stale181 geçti. Diğer testler çalıştırılmadı.
+Kullanıcı onaylı v209 aktarımı · development tabanı 42c52cdd7bef366d487270b7623ee312a0cde10e · Etkin klasör MiniCad-v209/.

@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const run=require('vm').runInNewContext(src.slice(src.indexOf('function mass177('))+';mass177');
+const m=[1,3,0].flatMap(w=>[w,w,w,0,0,0]);
+const nodes=[[-2,2,0],[6,-2,3],[0,0,0]].map((xyzM,i)=>({xyzM,element:i,dofs:Array.from({length:6},(_,j)=>6*i+j+1)}));
+const model={mesh89:{b61:{loads:{massDiagonalT:m,totalMassT:4,liveMassFactor:.3}}},d:{fullMassDiagonal:m.slice()},system90:{stations:nodes,shellNodes:[]}};
+const types=[{floor:0,ids:[0,1]},{floor:1,ids:[2]}];
+const {data}=run(model,types);
+assert.equal(data[0].x,4);assert.equal(data[0].y,-1);assert.ok(data[1].reason);
+assert.throws(()=>run(model,types.slice(1)));
+model.d.fullMassDiagonal[1]=2;
+assert.throws(()=>run(model,types));

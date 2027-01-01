@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const run=require('vm').runInNewContext(src.slice(src.indexOf('function sources199('))+';sources199');
+const stations=[1,2,3,4,5].map(id=>({id,element:id===1?'C':id<4?'A':'B',dofs:[0,0,id]}));
+const constraints=[2,5].map(dof=>({kind:'documented-timoshenko-collocation',terms:[{dof:1,coef:-.25},{dof,coef:2}]}));
+const frames=[{type:'Kolon',element:'C',from:1},...[2,4].map(from=>({type:'Kiriş',name:'K1',element:from===2?'A':'B',from,to:from+1}))];
+const test=offset=>run({stations,constraints},{frames},[12,-4],[{id:'C',offset}]);
+const [r]=test(-2);
+assert.deepEqual(Array.from(r.parts,p=>[p.id,p.node,p.value]),[['A',2,-3],['B',5,1]]);
+assert.throws(()=>test(2));
+constraints[0].terms.push({dof:5,coef:1});
+assert.throws(()=>test(-2));

@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const check=require('vm').runInNewContext(src.slice(src.indexOf('function geometry202('))+';geometry202');
+const n=z=>({xyzM:[0,0,z]});
+const test=(z,a,b)=>check(n(-2),n(z),n(2),a,b);
+assert.equal(test(1,-.25,-.75).diff,0);
+assert.equal(test(1,-.75,-.25).ok,false);
+assert.equal(test(3,.25,-1.25).ok,false);
+assert.equal(test(-2,-1,0).ok,true);
+assert.equal(test(NaN,0,-1).ok,undefined);
+assert.equal(check(n(2),n(2),n(2),0,-1).ok,false);

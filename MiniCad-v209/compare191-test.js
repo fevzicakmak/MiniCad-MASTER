@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const run=require('vm').runInNewContext(src.slice(src.indexOf('function same151('))+';compare191');
+const line=(name,x,offset=0)=>({offset,peak:{key:'My',side:'max',name,x,distance:offset+x,xyz:[offset+x,0,0],f:{element:'K1',id:offset,start80:[offset,0,0],end80:[offset+4,0,0],lengthM:4}}});
+const check=(...lines)=>run(lines,'My','max');
+const a=line('G',4),b=line('G+Q',0,4);
+assert.equal(check(a,b).distance,0);
+assert.equal(check(a,line('G+Q',2,4)).distance,2);
+assert.throws(()=>check(a));
+assert.throws(()=>check(a,a));
+b.peak.f.element='K2';
+assert.throws(()=>check(a,b));

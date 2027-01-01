@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const calc=vm.runInNewContext(source.slice(source.indexOf('function moments173('))+';moments173');
+const node={element:1,xyzM:[2,3,4],dofs:[1,2,3,4,5,6]};
+const model={system90:{stations:[node],shellNodes:[]},mesh89:{b61:{loads:{loadVectors:{G:[1,2,-5,4,5,6],Q:[0,0,-2,0,0,1]}}}}};
+const actions=[{force:[1,2,-5],moment:[-19,19,7]},{force:[-1,-2,5],moment:[19,-19,-7]},{force:[0,0,0],moment:[0,0,0]}];
+const run=o=>calc(model,[{floor:1,ids:[1]}],'G',actions,o);
+assert.equal(run([1,-2,3]).total.join(),'-23,11,3');
+assert.equal(run(node.xyzM).load.join(),'4,5,6');
+assert.ok(run([1,-2,3]).ok);
+assert.throws(()=>run([1,NaN,3]));
+actions[1].force[0]++;
+assert.equal(run([1,-2,3]).residual.join(),'0,-3,-2');
+assert.ok(!run([1,-2,3]).ok);
