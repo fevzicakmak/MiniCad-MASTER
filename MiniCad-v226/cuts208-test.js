@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const run=require('vm').runInNewContext(src.slice(src.indexOf('function cuts208('))+';cuts208');
+const floors=['A','B','C'].map(name=>({name}));
+const transfer197=[{floor:2,load:-30,link:30,spring:0},{floor:1,load:-70,link:65,spring:5}];
+const pairs=[2,1].map(floor=>({floor,upper:floor,lower:floor-1,ok:true,loads:[{name:'G',ok:true,u:{direct:floor===2?30:80}}]}));
+const test=()=>run(floors,[{name:'G',transfer197}],pairs);
+const [a,b,c]=test();
+assert.equal(a.status,'Toplamlar eşleşti');
+assert.equal(b.direct,80);assert.equal(b.demand,100);assert.equal(b.gap,20);
+assert.equal(b.other,15);assert.equal(b.residual,0);assert.ok(c.error);
+pairs[1].ok=false;
+assert.equal(test()[1].status,'Eksik kolon doğrulaması');
+transfer197[1].link++;
+assert.equal(test()[1].status,'Denge hatası');
+transfer197.shift();
+assert.ok(test()[1].error);

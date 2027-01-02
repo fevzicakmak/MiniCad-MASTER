@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const check=require('vm').runInNewContext(src.slice(src.indexOf('function continuity206('))+';continuity206');
+const floors=[0,1].map(i=>({name:'Kat'+i,e:[{type:'Kolon',id:'A',name:'S1'}]}));
+const frames=[0,1].map(i=>({type:'Kolon',element:i+':0:A',from:2*i,to:2*i+1}));
+const stations=frames.map((f,i)=>({id:i+1,element:f.element,xyzM:[0,0,3],dofs:Array.from({length:6},(_,j)=>6*i+j+1)}));
+const constraints=stations[0].dofs.map((d,i)=>({kind:'continuity-column-column',unit:i<3?'m':'rad',rhs:0,terms:[{dof:d,coef:1},{dof:d+6,coef:-1}]}));
+const run=()=>check({floors},frames,{stations,constraints})[0];
+assert.ok(run().ok);
+constraints[2].terms[1].coef=1;
+assert.equal(run().missing.join(),'Z');
+constraints[2].terms[1].coef=-1;
+constraints.pop();
+assert.equal(run().missing.join(),'Rz');
+stations[1].xyzM[0]=.01;
+assert.equal(run().lower,undefined);
+assert.equal(run().ok,false);

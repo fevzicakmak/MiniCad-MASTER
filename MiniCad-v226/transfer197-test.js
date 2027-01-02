@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const loads=vm.runInNewContext(source.slice(source.indexOf('function loads161('))+';loads161');
+const G=Array(24).fill(0),Q=G.slice();
+const stations=['b','a','a','f'].map((element,i)=>({element,dofs:[0,0,i*6+3]}));
+const model={mesh89:{d61:{elements:[{key:'a',floor:0},{key:'b',floor:1}],foundations:[{element:'f'}]},b61:{loads:{loadVectors:{G,Q}}}},system90:{stations,shellNodes:[],dofCount:24}};
+[-12,-6,2,-9].forEach((v,i)=>G[i*6+2]=v);Q[8]=-8;
+const run=vm.runInNewContext(source.slice(source.indexOf('function loads161('))+';transfer197');
+const r={reaction197:G.map(()=>0),contacts:[{dof:21,reactionKN:25}]};
+r.reaction197[2]=12;r.reaction197[8]=4;r.reaction197[20]=-16;
+assert.ok(run(model,r,'G').every(x=>x.ok));
+assert.equal(run(model,r,'G+Q')[1].residual,-8);
+r.reaction197[2]++;r.reaction197[8]--;
+assert.equal(run(model,r,'G').filter(x=>!x.ok).length,2);
+r.contacts[0].dof=23;
+assert.throws(()=>run(model,r,'G'));

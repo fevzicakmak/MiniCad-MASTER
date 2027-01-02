@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const resolve=vm.runInNewContext(source.slice(source.indexOf('function memberPlan165('))+';memberPlan165');
+const floors=[0,1].map(id=>({e:[{name:'S1',type:'Kolon',id}]}));
+const refs=floors.map((_,floor)=>({floor,key:'k'+floor,sourceIndex:0,type:'Kolon',id:floor}));
+const group={floor:1,type:'Kolon'},m={id:'k1'};
+assert.equal(resolve(refs,floors,group,m).column,floors[1].e[0]);
+assert.throws(()=>resolve(refs,floors,group,{id:'k0'}));
+assert.throws(()=>resolve([...refs,refs[1]],floors,group,m));
+assert.throws(()=>resolve(refs,floors,{...group,type:'Perde'},m));

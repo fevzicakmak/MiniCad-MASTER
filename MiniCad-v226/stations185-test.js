@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const src=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const start=src.indexOf('function nodes145(');
+assert.ok(start>=0);
+const pair=require('node:vm').runInNewContext(src.slice(start)+'\nstations185');
+const f={element:'S1',from:1,to:2,start80:[1,2,0],end80:[1,2,3]};
+const a={id:1,element:'S1',xyzM:f.start80},b={id:2,element:'S1',xyzM:f.end80};
+assert.equal(pair(f,[b,a,{id:3}]).length,2);
+assert.throws(()=>pair(f,[a,{...b,element:'S2'}]));
+assert.throws(()=>pair(f,[a,a,b]));
+assert.throws(()=>pair(f,[a,{...b,xyzM:[1,2,4]}]));

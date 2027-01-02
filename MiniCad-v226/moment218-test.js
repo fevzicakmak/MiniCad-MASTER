@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),s=require('fs').readFileSync('base68.js','utf8');
+const moment=require('vm').runInNewContext(s.slice(s.indexOf('function moment218('))+';moment218');
+const audit={nodes:[{element:1,dofs:[1,2,3,4,5,6],xyzM:[2,3,4]}],G:[1,2,-10,3,-1,5],Q:Array(6).fill(0)};
+const c={g:1,q:1,result:{constraintReaction:audit.G.map(x=>-x)}};
+const run=()=>moment(audit,new Map([[1,{floor:1}]]),c,1);
+assert.deepEqual(Array.from(run(),x=>x.load),[-35,23,6]);
+assert.ok(run().every(x=>x.ok));
+c.result.constraintReaction[3]+=1;
+assert.equal(run()[0].ok,false);
+audit.nodes[0].dofs[5]=1;
+assert.throws(run);
