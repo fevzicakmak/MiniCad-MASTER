@@ -1,0 +1,27 @@
+from playwright.sync_api import sync_playwright
+import numpy as np
+import json,sys
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--no-proxy-server'])
+ p=b.new_page(viewport={'width':390,'height':699},has_touch=True)
+ p.set_default_timeout(5000)
+ p.goto('http://127.0.0.1:3000')
+ p.wait_for_selector('#mcLaunch',state='detached')
+ p.on("console",lambda msg: print(msg.text) if msg.text.startswith("[[") else None)
+ for name in ['R1','R2']:
+  result=p.evaluate("""name=>{
+   M=validateProject(reference68a.project(name));fi=0;
+   const m=modal84(reference68a.inputs(),true),r=gravity118(m);
+   const soil=foundation133(m,'G+Q',r,()=>true),rows=soil.contacts(),totals=soil.totals(),balances=soil.balances();
+   const txt=soilReport133(rows,totals,balances);
+   const nodes=[...m.system90.stations,...m.system90.shellNodes];
+   const {G,Q}=m.mesh89.b61.loads.loadVectors;
+   return balances.map((b,i)=>[b.raft174.origin,b.raft174.moments,report173(b.raft174,M.floors).every(s=>txt.includes(s)),nodes.map(n=>[b.types.find(t=>t.ids.includes(n.element)).floor,n.xyzM,n.dofs.map(d=>G[d-1]+i*Q[d-1])])])
+  }""",name)
+  for origin,data,shown,nodes in result:
+   assert shown and data['ok']
+   for row in data['rows']:
+    ref=sum(np.cross(np.array(x)-origin,v[:3])+v[3:] for floor,x,v in nodes if floor==row['floor'])
+    np.testing.assert_allclose(row['values'],ref,rtol=0,atol=1e-9)
+   print(name,max(map(abs,data['delta'])),max(map(abs,data['residual'])))
+ b.close()

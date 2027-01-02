@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const center=vm.runInNewContext(source.slice(source.indexOf('function center175('))+';center175');
+const a={force:[0,0,-10],scale:10,values:[-30,20,7]};
+assert.equal(JSON.stringify(center(a)),JSON.stringify({x:2,y:3,mz:7}));
+assert.equal(center({...a,values:[-25,20,7]}).y,2.5);
+assert.ok(center({...a,force:[0,0,1e-12]}).reason);
+assert.ok(center({...a,force:[2,0,-10]}).reason);
+assert.throws(()=>center({...a,scale:NaN}));

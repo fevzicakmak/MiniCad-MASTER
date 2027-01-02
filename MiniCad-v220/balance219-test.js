@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),s=require('fs').readFileSync('base68.js','utf8');
+const balance=require('vm').runInNewContext(s.slice(s.indexOf('function moment218('))+';((a,o,c,f)=>balance219(a,o,c,f,moment218(a,o,c,f)))');
+const audit={nodes:[[2,0,3],[6,4,7]].map((xyzM,i)=>({xyzM,element:1,dofs:Array.from({length:6},(_,j)=>6*i+j+1)})),G:[0,0,0,0,0,0,3,4,-10,1,2,3],Q:Array(12).fill(0)};
+const c={g:1,q:0,result:{constraintReaction:audit.G.map(x=>-x)}};
+const run=()=>balance(audit,new Map([[1,{floor:1}]]),c,1);
+assert.deepEqual([...run().origin],[4,2,3]);
+assert.deepEqual(Array.from(run().moments,m=>m.load),[-35,34,5]);
+assert.ok(run().ok);
+c.result.constraintReaction[0]+=2;
+assert.equal(run().forces[0].residual,2);
+assert.ok(!run().ok);
+c.result.constraintReaction[0]-=2;
+for(const n of audit.nodes)n.xyzM=n.xyzM.map((v,i)=>v+[10,-5,8][i]);
+assert.deepEqual(Array.from(run().moments,m=>m.load),[-35,34,5]);
+assert.ok(run().moments.every(m=>m.shiftError===0));
+// Net zero force with a nonzero couple must still fail.
+c.result.constraintReaction[0]+=1;
+c.result.constraintReaction[6]-=1;
+assert.ok(run().forces.every(f=>f.ok));
+assert.equal(run().ok,false);
+assert.equal(run().moments[1].residual,-4);
+assert.equal(run().moments[2].residual,4);

@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const run=require('vm').runInNewContext(src.slice(src.indexOf('function joint200('))+';joint200');
+const n=id=>({id,element:'S',dofs:[0,0,id]});
+const test=(coef,force=16)=>run({terms:[{dof:1,coef:-.5},{dof:2,coef}]},n(1),n(2),{coef:2},{force,value:-force/4,factor:-.25});
+assert.equal(test(-1.5).value,-12);
+assert.equal(test(-1.5,-8).value,6);
+assert.ok(test(-1.5).ok);
+assert.equal(test(-1).ok,false);
+assert.equal(test(-1,0).ok,false);
+assert.ok(test(NaN).error);
+assert.ok(run({},n(1),null).error);

@@ -1815,3 +1815,81 @@ Yerel farklar base68.js, crossings209-test.js, mobile209-test.py, report209-test
 Kontrol aynı çözümden türetilir. Karma taşıyıcıların gerçek çözümü, fiziksel cihaz ve mühendis onayı açık. Kesin tasarım kilitli. Sonraki hedef karma modelde kat sınırındaki kolon dışı kısıtların eleman kimliklerini gösterip toplamlarını doğrulamak.
 Node crossings209, cuts208, pair207, continuity206, upper205, coverage204, project203, geometry202, joint200, sources199, column198, transfer197, steps182 ve Chromium mobile209, report209, mobile208, report208, mobile207, report207, report197, static181, batch181, stale181 geçti. Diğer testler çalıştırılmadı.
 Kullanıcı onaylı v209 aktarımı · development tabanı 42c52cdd7bef366d487270b7623ee312a0cde10e · Etkin klasör MiniCad-v209/.
+
+## v210 · G02 açık · Kat sınırında eleman katkıları
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · Yerel v210, GitHub v209. base68.js → minicad/index.html, elements210-test.js, mobile210-test.py, AGENTS.md, plan ve devir belgeleri, SHA256SUMS yenilendi.
+1. Kısıt terimleri kat ve eleman kimliğine bağlandı. Sentetik kabuk −20/+8/+12 kN, sapma 0.
+2. Üst ve alt taraf ayrı toplandı. Birbirini götüren 2 kN hata ve tekrar saptandı. Kat sınırı toleransı kullanıldı.
+3. static181 → Kat sınırında düşey aktarım → Eleman katkıları ve metin raporu. R2 G/G+Q 157,29/180,97 kN, sapma <1e-8 kN. İki çözüm ve değişiklikte geçersizleştirme korundu.
+Node elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 ve Chromium mobile210 report209 geçti. Diğer testler çalıştırılmadı. Aynı çözümün iç denetimi. Fiziksel cihaz, normatif ve bağımsız mühendis kabulü açık, kesin tasarım kilitli. Sırada karma perde-kolon modelinde bağımsız serbest cisim dengesiyle her sınırın tolerans içinde doğrulanması var.
+
+## v211 · G02 açık · Deneysel karma kat dengesi
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · v210 ve v211 yerelde. GitHub v209. base68.js → minicad/index.html, mixed211-test.py, AGENTS.md, plan ve devir belgeleri, SHA256SUMS.
+1. wallTrial69 → wallReport69 → mixed211. Kat ve üstünü serbest cisim alarak tüm düşey bağlantı tepkilerini topladık. İç bağlantılar toplamda sadeleşir.
+2. W2 ve W3 için bağımsız hacim ve alan hesabı. Yalnız sentetik deneyde perde ve döşeme yüzlerine ek G ve Q uygulanır. G+Q ve 1.4G+1.6Q için 6 karşılaştırma geçti. En büyük net fark 8,51e-11 kN altında, test sınırı 1e-7 kN. Ekranda bağıl 1e-6, en az 1e-6 kN.
+3. panel211 kat ve eleman dökümü, 2 kN hata testi geçti. Chromium mixed211 wall69 mobile210 report209 ve Node elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Toplam denge tekil dağılımı kanıtlamaz. Normal etkin kesit akışı perdeleri kapsamıyor. Kesin tasarım, normatif ve mühendis kabulü kilitli. Sonraki adım simetrik karma modelde karşılıklı eleman tepkilerinin eşitliğini bağıl 1e-6 içinde sınamak.
+
+## v212 · G02 açık · Simetrik karma model
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · v210–212 yerel, GitHub v209. base68.js → minicad/index.html, symmetry212-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. wallTrial69 → mixed211 → boundary212. Kat içi tepkileri ayırmak için sınırı geçen kısıtların üst kuvvetleri toplandı.
+2. Simetrik W2 deneyinde G+Q ve 1.4G+1.6Q altında iki perde ve iki kolon bağlantısının çift farkları <1e-10 kN, bağıl sınır 1e-6. Toplam fark sınırı 1e-7 kN. Karma iki ve üç kat regresyonu geçti.
+3. panel211 ayrı kesit dökümü. Chromium symmetry212 mixed211 wall69 mobile210 report209 ve Node elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+G+Q perde başına 111 kN, kendi yüzey yüküne eşit. Simetri doğru yük paylaşımını kanıtlamaz. Sonraki deney yalnız döşeme yükünü değiştirip perde ve kolon artışlarını karşılaştırmalı. Artış toplamı ek yükle bağıl 1e-6 içinde uyuşmalı ve sıfır perde katkısının bağlantı nedeni incelenmeli. Normatif ve bağımsız kabul açık, kesin tasarım kilitli.
+
+## v213 · G02 açık · Döşeme yükü artışı
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · v210–213 yerel, GitHub v209. base68.js → minicad/index.html, slab213-test.py, links213-test.js, AGENTS.md, plan, devir ve SHA256SUMS.
+1. Simetrik W2 üst katında iki 3,70 × 3,70 m döşemeye +1 kN/m² Q. G+Q ve 1.4G+1.6Q artışları 27,38 ve 43,808 kN. İki kolon eşit pay aldı. Farklar <1e-7 kN. Perde başına artış <4e-11 kN. Bu test mevcut açığı gösteriyor, doğru paylaşım kabulü değildir.
+2. wallTrial69 → mixed211 → wallLinks213. Üst kattaki iki perde için aynı kat düşey kısıtlarında döşemeye yol yok. Dolaylı rijitlik etkileri kapsam dışı.
+3. panel211 otomatik açılan uyarı. Chromium slab213 symmetry212 mixed211 wall69 mobile210 report209 ve Node links213 elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Çözücü değişmedi. Sonraki adım perde üst kenarı ve kiriş bağlantı adaylarının neden elendiğini düğüm bazında incelemek. Doğrulanmış temas için bağımsız rijitlik modeliyle yük payı ve bağıl 1e-6 denge aranmalı. Normatif ve bağımsız mühendis kabulü açık, kesin tasarım kilitli.
+
+## v214 · G02 açık · Çakışan perde ve kolon uçları
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · v210–214 yerel, GitHub v209. build.py, base68.js → minicad/index.html, cap214-test.py, endpoints214-test.js, AGENTS.md, plan, devir ve SHA256SUMS.
+1. W2 üst perde 6,20 m, kiriş ekseni 5,95 m. Dağıtılmış aday yok. Doğrudan kiriş bağlantısının elenme nedeni henüz kesinleşmedi.
+2. Ayrı deney düğmesi → wallTrial69 → cap214 → mixed211. Aynı kat ve belgeli düşey örtüşmede iki farklı kolon üstü ile çakışan perde uçlarında yalnız düşey öteleme eşitliği. Rijit hareket ve rank kontrolleri korundu.
+3. +1 kN/m² döşeme Q artışında G+Q ve 1.4G+1.6Q için perde başına 5,450853 ve 8,721364 kN, kolon bağlantısı başına 8,239147 ve 13,182636 kN. Toplam ve simetri farkı <1e-7 kN. Chromium cap214 slab213 symmetry212 mixed211 wall69 mobile210 report209 ve Node endpoints214 links213 elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 geçti. Diğer testler, düğmeye doğrudan dokunma ve fiziksel cihaz denenmedi.
+Normal çözüm değişmedi. Bağımsız rijitlik modeliyle pay ve ağ yakınsaması incelenmeli. Bağıl denge <1e-6 gerekli, tek başına yetersiz. Sürekli kiriş bağlantısı, normatif ve mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v215 · G02 açık · Ağ hassasiyeti
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · v210–215 yerel, GitHub v209. base68.js → minicad/index.html, mesh215-test.py, panel215-test.py, compare215-test.js, endpoints214-test.js, AGENTS.md, plan, devir ve SHA256SUMS.
+1. W2 döşeme artışında 200/150/100 cm G+Q perde toplamları 10,901705 / 10,897430 / 10,819138 kN. Altı toplam farkı <1e-7 kN. mesh215 simetri BAŞARISIZ. 150 cm G+Q ve 1.4G+1.6Q çift farkları kolon 0,006661 / 0,010658 kN, perde 0,000147 / 0,000236 kN. Bağıl sınır 1e-6. Dört sapma testte açık bırakıldı.
+2. compare215 kat, birleşim, bağlantı ve kimlik eşleştirmesi. İki farklı E ile basit eksenel paralel yayda cap214 kısıt çözümü ve EA/L pay farkı <1e-10 kN. Tam W2 modeli bağımsız doğrulanmadı.
+3. wallTrial69 → mixed211 → panel215. 200 → 100 cm, 280 → 592 düğüm. Chromium panel215 cap214 slab213 symmetry212 mixed211 wall69 mobile210 report209 ve Node compare215 endpoints214 links213 elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sırada 150 cm ağda eş düğüm, üçgen ve yük simetrisi incelenecek. Tüm çiftler bağıl 1e-6 içinde olmalı. Yakınsama, normatif ve mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v216 · G02 açık · Ağ simetrisi
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · v210–216 yerel, GitHub v209. build.py → minicad/index.html, topology216-test.py, flip216-test.js, AGENTS.md, plan, devir ve SHA256SUMS.
+1. W2 150 cm ağında 180° döndürünce 4 döşemede 32 üçgen eşleşmedi. Perde ve radye eşleşti.
+2. meshImprove köşegen seçiminde yuvarlama belirsizliğini en kısa kenara göre açıya dönüştürdük. 200/150/100 cm ağlarda tüm üçgenler ve kabuk düğüm G/Q toplamları (1e-6 kN) eşleşti. mesh215 özgün bağıl 1e-6 sınırıyla geçti. 150 cm iki birleşimde en büyük çift farkı 6,36e-10 kN altında. G+Q perde artış toplamı 10,901254 kN.
+3. Üç ölçekte gerçek iyileşme ve korunan kenar sınandı. Node flip216 compare215 endpoints214 links213 elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 ve Chromium worker topology216 mesh215 panel215 cap214 slab213 symmetry212 mixed211 wall69 mobile210 report209 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sırada farklı açıklık ve asimetrik yükte aynalanmış iki modelin düşey tepkilerini bağıl 1e-6 ile karşılaştırmak var. Tam modelde yük dağılımının bağımsız doğrulaması, yakınsama, normatif ve mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v217 · G02 açık · Tek döşemenin yük etkisi
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · v210–217 yerel, GitHub v209. base68.js → minicad/index.html, mirror217-test.py, changes217-test.js, panel217-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. 350/450 cm açıklık ve aynası, 200 ve 150 cm ağ. Üst dar panelde +1 kN/m² Q. G+Q ve 1.4G+1.6Q toplam artışı 11,84 ve 18,944 kN. Bağımsız alan hesabına fark <1e-7 kN. 16 eşleşmede bağıl fark <1e-6.
+2. changes217 kat, birleşim, grup ve kimlikle işaretli tepki farklarını toplar. 150 cm G+Q uzak perde −0,371944 kN değişim gösterdi. Bu tek başına çekme anlamına gelmez.
+3. panel217 → wallTrial69 → mixed211. Geçici yük, seçim ve eski sonuç testleri geçti. Chromium panel217 mirror217 panel215 cap214 slab213 mixed211 ve Node changes217 flip216 compare215 endpoints214 links213 elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım kat sınırlarında düşey yükün moment dengesini kuvvet kolları ve bağlantı momentleriyle bağımsız sınamak. Bağıl hedef 1e-6. Tam modelde dağılım, yakınsama, normatif ve mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v218 · G02 açık · Kat sınırında moment dengesi
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · v210–218 yerel, GitHub v209. base68.js → minicad/index.html, moment218-test.js, mirror218-test.py, panel218-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. wallTrial69 → mixed211 → moment218. Üst serbest cisimde global orijine göre r × F + M. Üç eksenli elle hesap, 1 kN·m hata ve yinelenen serbestlik sınandı. Her eksende bağıl 1e-6, alt sınır 1e-6 kN·m.
+2. Aynalanan W2 üst döşeme yükü 11,84 kN, ağırlık merkezi x=1,75 veya 6,25 m ve y=2 m. G+Q ve 1.4G+1.6Q, 150 ve 200 cm ağlar. 24 karşılaştırmada en büyük fark 5,513e-10 kN·m altında, sınır 1e-6 kN·m.
+3. panel211 yük, tepki, toplam ve tolerans gösterir. Başarısız denge deney karşılaştırmalarını durdurur. Chromium mirror218 panel218 panel217 panel215 cap214 slab213 symmetry212 wall69 ve Node moment218 changes217 flip216 compare215 endpoints214 links213 elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım yatay kuvvet artıklarını da denetleyip moment dengesini ikinci bir referans noktasında bağıl 1e-6 ile sınamak. Tekil eleman dağılımı, yakınsama, normatif ve mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v219 · G02 açık · Kat noktasında denge
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · v210–219 yerel, GitHub v209. base68.js → minicad/index.html, balance219-test.js, panel219-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. wallTrial69 → mixed211 → balance219. Üç eksende kuvvet, kat düğüm sınırlarının plan merkezi ve en alt kotta moment. Elle hesap, 2 kN hata, öteleme ve net kuvveti sıfır 4 kN·m hata testi geçti.
+2. M(P)=M(O)−OP×F yük ve tepkide ayrı denetlendi. G+Q ve 1.4G+1.6Q W2/W3 altı satırda azami kuvvet artığı <2,15e-9 kN, moment artığı <1,27e-8 kN·m, taşıma farkı <6,37e-12 kN·m. Bağıl 1e-6 ve mutlak taban 1e-6. Aynı çözümün iç kontrolü.
+3. panel211 referans, eksen, yük, tepki, toplam, sınır ve moment taşıma farkını gösterir. Başarısız satır karşılaştırmayı engeller. Chromium panel219 mirror218 panel217 panel215 cap214 slab213 symmetry212 wall69 ve Node balance219 moment218 changes217 flip216 compare215 endpoints214 links213 elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım sentetik yatay yük altında kat kesmesini ve devrilme momentini bağımsız kuvvet ve kol toplamlarıyla bağıl 1e-6 içinde doğrulamak. Deprem ve rüzgâr çözümü, tam model dağılımı, normatif ve mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v220 · G02 açık · Yatay birim yük
+development 9fd18885b733f4895d86df4608266c2ceeb46c4a · v210–220 yerel, GitHub v209. base68.js → minicad/index.html, unit220-test.js, lateral220-test.py, panel220-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. unit220 ilk katın üzerindeki her katta +X veya +Y yönünde 1 kN yükü kolon üst düğümlerine eşit dağıtır. Eksik kat ve geçersiz yön reddedildi.
+2. static181 → lateral220 → contact61rSolve → moment218 ve balance219. Etkin kesit modelinde (G+Q+yatay) − (G+Q) kısıt tepkileri. R2 ve R5, 10 sınır/yön kontrolünde bağımsız toplam kuvvet ve kuvvet kolu hesabına farklar <9e-12 kN ve <7e-11 kN·m. Test sınırı 1e-6.
+3. panel220 yön değişimi ve model geçersizleştirmesi. Chromium panel220 lateral220 batch181 stale181 static181 mobile210 report209 panel219 ve Node unit220 balance219 moment218 changes217 flip216 compare215 endpoints214 links213 elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sırada eksantrik yatay yük altında kat burulma momentini kuvvet × dışmerkezlik ile 1e-6 kN·m içinde sınamak var. Bu deney deprem ve rüzgâr hesabı değildir. Perdeli etkin kesit, normatif ve mühendis kabulü açık. Kesin tasarım kilitli.
+Kullanıcı onaylı v210–v220 aktarımı · development tabanı 9fd18885b733f4895d86df4608266c2ceeb46c4a · Etkin klasör MiniCad-v220/. Önceki sürüm işaretçileri tarihsel kayıttır.

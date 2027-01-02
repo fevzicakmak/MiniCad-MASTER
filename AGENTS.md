@@ -5,7 +5,7 @@
 
 ## 1. Başlangıç ve aynı anda çalışma
 
-- Özel depo `fevzicakmak/MiniCad-MASTER`. Uzak `development` başının tam SHA değerini kaydet. Kök README, MASTER_PLAN.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md, Son_Teknik_Surum_Kaydi.md, mevcut manifesto ve güncel sürümün test kayıtlarını karşılaştır. Yerel sürüm **MiniCad-v209/**. Etkin GitHub uygulama klasörü **MiniCad-v209/**. Yerel kaynak paketinde sürüm klasörü paket köküdür. Sürüm değiştiğinde bu işaretçiyi ve devir kaydını birlikte güncelle.
+- Özel depo `fevzicakmak/MiniCad-MASTER`. Uzak `development` başının tam SHA değerini kaydet. Kök README, MASTER_PLAN.md, MiniCad_MASTER_DEVIR.md, ACIK_KONULAR.md, Son_Teknik_Surum_Kaydi.md, mevcut manifesto ve güncel sürümün test kayıtlarını karşılaştır. Yerel sürüm **MiniCad-v220/**. Etkin GitHub uygulama klasörü **MiniCad-v220/**. Yerel kaynak paketinde sürüm klasörü paket köküdür. Sürüm değiştiğinde bu işaretçiyi ve devir kaydını birlikte güncelle.
 - Yerel farkları, kaydedilmemiş işleri ve SHA256SUMS dosyasını kontrol et. Eski sürüm klasörleri, ZIP ve sohbet belleği tek başına güncellik kanıtı sayılmaz. Erişim veya geçmiş eksikse bunu bildir. Ortak taban doğrulanmadan revizyonları birleştirme.
 - İlk çalışma mesajında doğrulanan dalı, kısa SHA değerini, aktif klasörü, plan kimliğini, son kanıtı ve sıradaki işi belirt. Örtüşen işleri ayır. Her ajana ayrı dosya kapsamı ver. Başka hesaptaki yerel işler GitHub'a kaydedilene kadar görünmeyebilir.
 - Ortak kuralları yalnız proje sahibinin açık kararıyla değiştir. Kararı ve gerekçesini devir kaydına ekle. Alt klasörler yalnız kendi teknik ayrıntılarını ekleyebilir. Çelişki halinde etkilenen işi beklet ve çelişkiyi bildir.

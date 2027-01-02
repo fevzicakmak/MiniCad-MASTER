@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const links=require('vm').runInNewContext(src.slice(src.indexOf('function wallLinks213('))+';wallLinks213');
+const elements=['Perde','Kiriş','Döşeme','Perde','Temel'].map((type,key)=>({type,key,floor:key===3?0:1}));
+const nodes=elements.map(e=>({element:e.key,dofs:[0,0,e.key+1]}));
+const row=(x,y)=>({terms:[{dof:x,coef:1},{dof:y,coef:-1}]});
+const constraints=[row(1,4),row(4,3),row(1,5),row(5,3),row(2,3)];
+const run=()=>links({nodes,constraints},{elements});
+assert.equal(run()[0].slabs.length,0);
+assert.equal(run()[1].applicable,false);
+constraints.push(row(1,2));
+assert.equal(run()[0].slabs[0],2);
+constraints.at(-1).terms[0].coef=0;
+assert.equal(run()[0].slabs.length,0);
+nodes.push(nodes[0]);
+assert.throws(run);
