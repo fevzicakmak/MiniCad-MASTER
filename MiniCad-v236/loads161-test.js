@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const loads=vm.runInNewContext(source.slice(source.indexOf('function loads161('))+';loads161');
+const G=Array(24).fill(0),Q=G.slice();
+const stations=['b','a','a','f'].map((element,i)=>({element,dofs:[0,0,i*6+3]}));
+const model={mesh89:{d61:{elements:[{key:'a',floor:0},{key:'b',floor:1}],foundations:[{element:'f'}]},b61:{loads:{loadVectors:{G,Q}}}},system90:{stations,shellNodes:[],dofCount:24}};
+[-12,-6,2,-9].forEach((v,i)=>G[i*6+2]=v);Q[8]=-8;
+assert.deepEqual(JSON.parse(JSON.stringify(loads(model))),[{floor:-1,g:-9,q:0},{floor:0,g:-4,q:-8},{floor:1,g:-12,q:0}]);
+stations[1].dofs[2]=3;
+assert.throws(()=>loads(model));

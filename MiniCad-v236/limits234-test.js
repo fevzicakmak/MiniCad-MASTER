@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),s=require('fs').readFileSync('base68.js','utf8');
+const limits=require('vm').runInNewContext(s.slice(s.indexOf('function unit220('))+';limits234');
+const nodes=[[0,0,0],[0,0,3],[6,2,3],[0,4,3],[0,0,6]].map((xyzM,i)=>({element:Math.max(0,i-1),xyzM}));
+const owners=new Map([1,1,1,2].map((floor,i)=>[i,{floor,type:'Kolon'}]));
+const run=(cm,b=0)=>limits(nodes,owners,[1,b],cm,[{}, {name:'A'},{name:'B'}]);
+assert.equal(run(-200)[0],'Ortak dışmerkezlik aralığı -200 … 200 cm');
+assert.match(run(200)[2],/-200 … 400 cm/);
+assert.throws(()=>run(200.01),/X yükü/);
+assert.throws(()=>run(-200.01));
+assert.throws(()=>run(1,1),/B/);
+assert.match(run(0,1)[0],/ 0 … 0 cm/);

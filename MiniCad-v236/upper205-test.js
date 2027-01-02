@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),src=require('fs').readFileSync('base68.js','utf8');
+const run=require('vm').runInNewContext(src.slice(src.indexOf('function column198('))+';column198');
+const k={stations:[{id:1,element:'C',dofs:[1,2,3]}],constraints:['finite-area-column-translation','documented-timoshenko-collocation','other'].map((kind,i)=>({kind,terms:[{dof:3,coef:i===1?-1/12:1}]}))};
+const r={frames:[{type:'Kolon',element:'C',from:1,axes:[[0,0,1]],localEndForces:[40]}],reaction197:[0,0,41]};
+assert.equal(run(k,r,[42,24,1],true).length,0);
+k.constraints.shift();
+assert.equal(run(k,r,[24,43]).length,0);
+const [x]=run(k,r,[24,43],true);
+assert.equal(x.offset,-2);
+assert.equal(x.base,0);
+assert.equal(x.other,43);
+assert.throws(()=>run(k,r,[24,44],true));
+assert.equal(run(k,r,[0,41],true)[0].offset,0);

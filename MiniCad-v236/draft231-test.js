@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),s=require('fs').readFileSync('base68.js','utf8');
+const {floors231:key,trial231:verify}=require('vm').runInNewContext(s.slice(s.indexOf('function floors231('),s.indexOf('function draft78('))+s.slice(s.indexOf('function inputs228('))+';({floors231,trial231})');
+const f=[1,2,3].map(id=>({id,name:String(id),h:300,e:[{id}]}));
+const d={signature:key(f),loads:[0,4],cm:-2};
+verify(undefined,key(f),2);
+verify(d,key(f),2);
+for(const change of [{loads:[1]},{loads:[-1,2]},{cm:Infinity},{loads:['1',2]}])assert.throws(()=>verify({...d,...change},key(f),2));
+assert.throws(()=>verify(d,key(f.slice().reverse()),2));
+f[1].id=8;
+assert.throws(()=>verify(d,key(f),2));

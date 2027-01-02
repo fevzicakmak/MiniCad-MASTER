@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const source=require('node:fs').readFileSync(__dirname+'/base68.js','utf8');
+const peaks=vm.runInNewContext(source.slice(source.indexOf('function peaks167('))+';peaks167');
+const a={g:-10,combined:7},b={g:10,combined:-7.00000001};
+const [g,q]=peaks({members:[a,b]});
+assert.equal(g.count,2);assert.equal(g.value,-10);assert.equal(g.member,a);
+assert.equal(q.member,b);assert.equal(q.count,1);
+assert.equal(peaks({members:[{g:0,combined:0}]})[0].value,0);
+for(const members of [[],[a,{g:1,combined:NaN}]])assert.throws(()=>peaks({members}));

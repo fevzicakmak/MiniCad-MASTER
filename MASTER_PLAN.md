@@ -2023,3 +2023,75 @@ development ec42e885a2bf110de15cd6d975b747f87ae2c903 · v221–226 yerel, GitHub
 3. panel220 → render226. Mobil dokunma, iptal ve boş giriş geçti. Chromium panel226 batch226 panel225 panel224 panel223 panel222 panel221 panel220 reverse225 profile224 batch181 stale181 static181 ve Node envelope226 sign225 loads224 cumulative223 center222 weights221 unit220 balance219 moment218 changes217 flip216 compare215 endpoints214 links213 elements210 crossings209 cuts208 pair207 continuity206 upper205 coverage204 project203 geometry202 joint200 sources199 column198 transfer197 steps182 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
 Sonraki adım dört yön özetini yükler, dışmerkezlik ve kat referanslarıyla ön inceleme raporuna bağlamak. Ekran ve rapor satırları eşleşmeli, değişen girdide eski özet aktarılmamalı. Deprem ve rüzgâr tasarımı, normatif ve mühendis kabulü açık. Kesin tasarım kilitli.
 Kullanıcı onaylı v221–v226 aktarımı · development tabanı ec42e885a2bf110de15cd6d975b747f87ae2c903 · Etkin klasör MiniCad-v226/. Önceki sürüm işaretçileri tarihsel kayıttır.
+
+## v227 · G02 açık · Dört yönlü deney raporu
+development 5301acc37a4ce7b3d37f574f9ba84fa299797793 · v227 yerel, GitHub v226. base68.js → minicad/index.html, report227-test.js, report227-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. solve226 → report227 ile kat yükü, dışmerkezlik, XYZ referansı ve beş bileşende dört işaretli değer ve kritik yönler korunur.
+2. show181 → panel220 → review131 ile yalnız tam çözüm eklenir. 2+5 kN için −7 kN, TXT ve ekran aynı.
+3. Girdi değişiminde açık rapor kapanır. 3+5 kN için −8 kN, sapma gösterilen hassasiyette sıfır. Boş kayma ve model değişimi geçti. Chromium report227 panel226 batch226 panel225 panel224 batch181 stale181 static181 mobile210 report209 ve 29 Node testi geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım dört yön deneyini toplu ön inceleme formuna seçenek olarak bağlamak. Tek çalıştırmada aynı rapor üretilmeli, eksik yön açıkça belirtilmeli. Deprem ve rüzgâr tasarımı, normatif ve mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v228 · G02 açık · Tek çalıştırmada dört yön
+development 5301acc37a4ce7b3d37f574f9ba84fa299797793 · GitHub v226, yerel v227 ve v228 bekliyor. base68.js → minicad/index.html, inputs228-test.js, auto228-test.py, AGENTS.md, plan ve devir kayıtları, SHA256SUMS.
+1. Giriş kontrolü ve isteğe bağlı geçici deney yükleri. Eski akışı korumak için başlangıçta kapalı.
+2. static181 → solve226 → report227 → show181. Başlatma hatası giderildi. 2+5 kN için −7 kN, gösterilen sapma sıfır. Elle ve toplu rapor aynı.
+3. Ön kontrol hatalı alana gider. Değişiklik eski raporu kaldırır, sınırı aşan kaymada +X hatası sonucu engeller. 30 Node testi ve Chromium auto228 report227 panel226 batch226 batch181 stale181 static181 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım dört yönün ilerleme durumlarını ayrı göstermek. Hata halinde tamamlanan, başarısız ve çalıştırılmayan yönler ayrılmalı. Deprem, rüzgâr, normatif ve bağımsız mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v229 · G02 açık · Yön bazında ilerleme
+development 5301acc37a4ce7b3d37f574f9ba84fa299797793 · GitHub v226, yerel v227–229 bekliyor. base68.js → minicad/index.html, progress229-test.js, auto229-test.py, manual229-test.py, AGENTS.md, plan, devir, SHA256SUMS.
+1. solve226 → values229 her yönün kat kapsamı, denge ve sonlu tepkilerini sonraki yöne geçmeden kontrol eder. Dört hata sırası geçti.
+2. Toplu akışta status229 ilerleme ve sonucu gösterir. +X sınır hatasında kalan üç yön çalıştırılmadı.
+3. panel220 elle çalıştırmada sentetik +Y hatasında iki tamamlandı, bir başarısız, bir çalıştırılmadı. Girdi değişiminde eski durum silindi. 31 Node ve Chromium manual229 auto229 auto228 report227 panel226 batch226 batch181 stale181 static181 geçti. Beklenen durumlarla fark yok. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım uzun çözümlerde yönler arasında durdurma. İptal sonrası kısmi rapor çıkmamalı, yeni çözüm aynı girdilerle tekrar başlatılabilmeli. Deprem, rüzgâr, normatif ve bağımsız mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v230 · G02 açık · Dört yönü durdurma
+development 5301acc37a4ce7b3d37f574f9ba84fa299797793 · GitHub v226, yerel v227–230 bekliyor. base68.js → minicad/index.html, stop230-test.js, auto230-test.py, manual230-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. solve226 dört yönün her birinden önce durabilir. Sürmekte olan tek yön hesabı kesilmez. Kısmi sonuç aktarılmaz.
+2. Toplu run230 aynı girişlerle baştan çalıştı. 2+5 kN için −7 kN, gösterilen sapma sıfır.
+3. Elle yeniden başlatma ve değişen girdide temizleme geçti. manual229 ilk denemede geç etkinleşme buldu. Bekleme 180 ms yerine 100 ms yapıldı. 32 Node ve Chromium manual230 auto230 manual229 auto229 auto228 report227 panel226 batch226 batch181 stale181 static181 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım yatay deney girdilerini isteğe bağlı form taslağına bağlamak. Kat kimliği veya model değişirse eski yükler uygulanmamalı. Deprem, rüzgâr, normatif ve bağımsız mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v231 · G02 açık · Yatay deney taslağı
+development 5301acc37a4ce7b3d37f574f9ba84fa299797793 · GitHub v226, yerel v227–231 bekliyor. base68.js → minicad/index.html, draft231-test.js, form231-test.py, draft78-test.py (onay alanı etiketi), AGENTS.md, plan, devir, SHA256SUMS.
+1. draft78 → trial231 proje, model, kat sırası ve kimliğini kontrol eder. Eski taslakta deney kapalıdır.
+2. Seçili toplu deney girdileri tarayıcı taslağına girer. Geçersiz kayıt önceki taslağı korur. Geri alma boş girdiyi de korur.
+3. Yenileme → geri yükleme → yeniden onay → static181 → run230 → report227. −2,5 cm ve 2+5 kN için −7 kN, gösterilen sapma sıfır. Kat adı değişince yükleme reddedildi. 33 Node ve Chromium form231 draft78 auto230 manual230 auto229 auto228 report227 batch181 stale181 static181 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım raporda yatay girdilerin kaynağını göstermek. Taslaktan alınan, elle değiştirilen ve başlangıç değerleri kat bazında ayrılmalı. Deprem, rüzgâr, normatif ve bağımsız mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v232 · G02 açık · Yatay girdilerin kaynağı
+development 5301acc37a4ce7b3d37f574f9ba84fa299797793 · GitHub v226, yerel v227–232 bekliyor. base68.js → minicad/index.html, sources232-test.js, draft232-test.py, report227-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. report227 başlangıç, elle giriş, taslak ve bilinmeyen kaynağı ayırır. Başlangıç değerleri deney girdileridir.
+2. track232 → toplu çözüm → rapor. Taslaktan alınan ilk yükü elle değiştirince yalnız bu alanın etiketi değişti. 3+5 kN için −8 kN, gösterilen sapma sıfır.
+3. panel220 yeniden çözümde kat kaynaklarını korudu, düzenlenen dışmerkezlik elle giriş oldu. TXT ekranla aynı. 34 Node ve Chromium draft232 report227 auto229 form231 draft78 auto230 manual230 auto228 batch181 stale181 static181 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım ön kontrolde kat yükü kaynaklarını ve toplamını göstermek. Rapordaki değerler ve kaynaklarla eşleşmeli, geçersiz girdide toplam gösterilmemeli. Deprem, rüzgâr, normatif ve bağımsız mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v233 · G02 açık · Yatay yük ön kontrolü
+development 5301acc37a4ce7b3d37f574f9ba84fa299797793 · GitHub v226, yerel v227–233 bekliyor. base68.js → minicad/index.html, summary233-test.js, preview233-test.py, pre77-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. inputs228 → summary233 toplamı her yön için ayrı gösterir. Ondalık değer, sıfır kat yükü ve taşma kontrolü geçti.
+2. Ön kontrol ve report227 aynı satırları üretir. 3+5 kN için 8 kN, sapma sıfır.
+3. Boş girdide toplam, değişen modelde özet ve onay kaldırıldı. pre77 eski alan sırası nedeniyle ilk çalışmada başarısız oldu, etiketle seçim sonrası geçti. 35 Node ve Chromium preview233 pre77 draft232 report227 auto229 form231 draft78 auto230 auto228 batch181 stale181 static181 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım dışmerkezlik sınırını ön kontrolde doğrulamak. Her yüklü katta X ve Y doğrultularının izin verdiği aralık çözücüyle eşleşmeli. Deprem, rüzgâr, normatif ve bağımsız mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v234 · G02 açık · Geometrik dışmerkezlik sınırları
+development 5301acc37a4ce7b3d37f574f9ba84fa299797793 · GitHub v226, yerel v227–234 bekliyor. base68.js → minicad/index.html, limits234-test.js, bounds234-test.py, auto229-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. groups234 → limits234 → weights221. Kolon üst uçlarının enine koordinat uçları ile aritmetik ortalama farkı, oran toleransı 1e-12. Yüksüz kat ortak aralığı daraltmaz. Asimetrik sentetik örnek ±200 cm, sapma sıfır.
+2. Onaylı ağ ön kontrolünde her kat ve yük yönü için cm sınırı ve ortak aralık gösterilir. İki katlı örnekte ±175 cm.
+3. static181 → modal84 ön yük çözümünden önce sınırı denetler. 175,01 cm girişinde dört yön çalıştırılmadı, 175 cm ile tamamlandı. 36 Node ve Chromium bounds234 preview233 auto229 auto228 pre77 draft232 report227 form231 auto230 batch226 batch181 stale181 static181 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım sınırları ve belirleyici katı deney raporuna eklemek. Ön kontrol ve TXT aynı aralığı vermeli. Geometrik kontrol deneysel yük dağıtımı içindir. Deprem, rüzgâr, normatif ve bağımsız mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v235 · G02 açık · Belirleyici kat ve yönler
+development 5301acc37a4ce7b3d37f574f9ba84fa299797793 · GitHub v226, yerel v227–235 bekliyor. base68.js → minicad/index.html, governing235-test.js, report235-test.py, bounds234-test.py, AGENTS.md, plan, devir ve SHA256SUMS.
+1. limits234 alt ve üst sınırı ayrı belirler. Eşitlik toleransı metre cinsinden 1e-12 × max(1, |sınır|). Sentetik −200 cm A ve +200 cm B, sapma sıfır.
+2. static181 → bounds235 → report227. Ön kontrol, ekran ve TXT yedi satırda eşleşti.
+3. render226 sonuç paneli ve elle çözüm. İkinci yük sıfırlanınca ±175 cm yerini −306,25 … 393,75 cm aralığına bıraktı. 37 Node ve Chromium report235 bounds234 preview233 auto229 auto228 draft232 report227 form231 auto230 manual230 panel226 batch226 batch181 stale181 static181 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım deneyde katlara verilen yatay yüklerin toplamıyla dört yönün taban kesmesini raporda karşılaştırmak. İşaretli fark ve tolerans görünmeli, dengesiz sonuç aktarılmamalı. Geometrik sınırlar deney yükleri içindir. Normatif ve bağımsız mühendis kabulü açık. Kesin tasarım kilitli.
+
+## v236 · G02 açık · Dört yön taban kesme dengesi
+development 5301acc37a4ce7b3d37f574f9ba84fa299797793 · GitHub v226, yerel v227–236 bekliyor. base68.js → minicad/index.html, shear236-test.js, reject236-test.py, progress229, stop230, report227, sources232 ve report235 testleri, AGENTS.md, plan, devir ve SHA256SUMS.
+1. solve226 → shear236 kat yüklerinin işaretli toplamı + ilk kat kesit tepkisi. Mevcut sayısal tolerans 1e-6 kN. Sıfır yüklü kat ve dört işaret kontrolü geçti.
+2. report227 → balance236 bozulmuş −Y tepkisini reddetti.
+3. render226 ve TXT aynı. 3+5 kN için en büyük mutlak fark 6,154e-12 kN altında. +Y tepkisinde 0,01 kN sentetik hata sonraki yönü durdurdu. 38 Node ve Chromium report235 reject236 bounds234 preview233 auto229 draft232 report227 auto230 manual230 panel226 batch226 batch181 stale181 static181 geçti. Diğer testler ve fiziksel cihaz çalıştırılmadı.
+Sonraki adım kat yükü ve düşey kollarından beklenen devrilme momentini her yönde kesit momentiyle karşılaştırmak. İşaret ve referans aynı olmalı. Normatif ve bağımsız mühendis kabulü açık. Kesin tasarım kilitli.
+
+Kullanıcı onaylı v227–v236 aktarımı · development tabanı 5301acc37a4ce7b3d37f574f9ba84fa299797793 · Etkin klasör MiniCad-v236/ · G02 açık. 38 Node testi, derleme ve plan kontrolü tekrar geçti. v236 için önceki 14 Chromium testi geçerli. Kesin tasarım kilitli. Sıradaki iş dört yönde devrilme momenti dengesi.
